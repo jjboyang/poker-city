@@ -136,7 +136,7 @@ button:focus-visible{outline:3px solid #ffda67;outline-offset:4px}svg{vertical-a
 .tipText{font-size:30px;text-align:left;white-space:nowrap;padding-right:18px}.tipText em{font-style:normal;color:var(--gold)}
 .tip .row{gap:6px;justify-content:flex-start}
 .tip .tiny{height:58px;min-width:40px;font:900 26px/27px Georgia;padding:1px 3px}
-.tip .choose,.chip{font-size:23px;background:linear-gradient(#105073,#062541);color:#e1faff;border:2px solid #55dafa;padding:8px 19px;border-radius:22px;margin-left:auto;white-space:nowrap}
+.tip .choose{font-size:23px;background:linear-gradient(#105073,#062541);color:#e1faff;border:2px solid #55dafa;padding:8px 19px;border-radius:22px;margin-left:auto;white-space:nowrap}
 .tip .choose{margin-left:18px;box-shadow:0 0 9px #08def980;min-width:143px}
 .tip .desc{font-size:24px;color:#e5f6ff}.tip .close{font-size:29px;width:40px;height:40px;position:absolute;right:1px;top:0;color:#e4f7ff}
 #widget{display:none}

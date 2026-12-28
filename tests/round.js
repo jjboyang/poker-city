@@ -26,6 +26,7 @@
     }
   };
   let plays=0,local=0,pairCount=0;
+  const waitingFor=new Set();
   for(const [name,point] of [['boss',null],['toBlue',null],['toRed',null],['toMe',null],['blueLord',0],['myLead',3],['middle',null],['myLast',3]]){
    quick(name);seek('bid');while(phase==='bid'){
     if(botHand){ok(buttons()==='bid0,timer,bid1,bid2,bid3','bid clock');sayBid(point??0)}else step()
@@ -35,6 +36,22 @@
    doAction('cardCount');chooseDouble(true);step();
    for(let n=0;n<182&&!view;n++){
     recordCheck();markers();
+    if(name==='blueLord'){
+      ok(!$('actions').textContent.includes('和小蓝商量'),'duplicate chat over played cards');
+      const chat=$('chatKey');
+      ok(chat.offsetWidth>0&&chat.offsetHeight>0&&!chat.disabled,'missing right chat button');
+      if(phase==='play'&&!blueTurn()){
+        ok(!buttons()&&$('timer'),'opponent countdown should leave action area clear');
+        if(!waitingFor.has(player())){
+          const before=elapsed,turn=player();
+          chat.click();
+          ok(modal==='chat'&&freezeGame()&&$('scrim').querySelector('.teamTalk'),'open tactics');
+          $('scrim').querySelector('[data-a="close"]').click();
+          ok(!modal&&player()===turn&&elapsed===before,'resume same countdown');
+          waitingFor.add(turn);
+        }
+      }
+    }
     if(phase==='play'){
       plays++;
       if(canPick()){
@@ -65,5 +82,6 @@
    const coins=[...document.querySelectorAll('.teamCoin')].map(e=>Number(e.textContent.replaceAll(',','')));
    ok(coins[0]+coins[1]===0&&coins[0]===historyList[0].teamGain,'coins')
   }
+  ok(waitingFor.has(2)&&waitingFor.has(3),'both opponent turns');
   return {plays,local,pairCount}
  }

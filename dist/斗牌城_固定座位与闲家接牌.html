@@ -142,7 +142,7 @@ button:focus-visible{outline:3px solid #ffda67;outline-offset:4px}svg{vertical-a
 .tipText{font-size:30px;text-align:left;white-space:nowrap;padding-right:18px}.tipText em{font-style:normal;color:var(--gold)}
 .tip .row{gap:6px;justify-content:flex-start}
 .tip .tiny{height:58px;min-width:40px;font:900 26px/27px Georgia;padding:1px 3px}
-.tip .choose,.chip{font-size:23px;background:linear-gradient(#105073,#062541);color:#e1faff;border:2px solid #55dafa;padding:8px 19px;border-radius:22px;margin-left:auto;white-space:nowrap}
+.tip .choose{font-size:23px;background:linear-gradient(#105073,#062541);color:#e1faff;border:2px solid #55dafa;padding:8px 19px;border-radius:22px;margin-left:auto;white-space:nowrap}
 .tip .choose{margin-left:18px;box-shadow:0 0 9px #08def980;min-width:143px}
 .tip .desc{font-size:24px;color:#e5f6ff}.tip .close{font-size:29px;width:40px;height:40px;position:absolute;right:1px;top:0;color:#e4f7ff}
 #widget{display:none}
@@ -552,8 +552,6 @@ summary{cursor:pointer;color:#83dafa}.goldtext{color:var(--gold)}
 #game #hand .planned{animation:previewUp .24s cubic-bezier(.22,.76,.27,1) both}
 #game #hand.freshPreview .planned{animation-delay:.47s}
 @keyframes previewUp{0%{transform:translateY(0)}73%{transform:translateY(-36px)}100%{transform:translateY(-32px)}}
-#actions .chip.cheer{padding:10px 22px;font-size:24px;color:#e4f7ff}
-#actions .cheer svg{color:#ffd56e;margin-right:4px;vertical-align:-4px}
 #game #bench.watchingMe .observe small{font-size:18px}
 @media(prefers-reduced-motion:reduce){#game #hand .planned{animation:none!important}}
 
@@ -882,7 +880,6 @@ summary{cursor:pointer;color:#83dafa}.goldtext{color:var(--gold)}
 #game .bunch{position:absolute;left:0;top:0;width:0;height:0}
 #game .bunch b{position:absolute;left:0;top:0;translate:-50% -50%;background:#133364e8;padding:6px 15px;border-radius:40px;box-shadow:0 2px 6px #10244b80;white-space:nowrap;border:2px solid #ffdf8d;color:#fff3c2;font-size:28px}
 #game #note{top:440px;font-size:25px}
-#game .cheer{display:flex;align-items:center}
 #game .tablePlay.passed{color:white;background:none;border:0;text-shadow:0 2px 4px #10245299;font-size:34px}
 #game #chatKey{position:absolute;right:34px;top:433px;width:77px;height:77px;display:grid;place-items:center;background:linear-gradient(#aed6fc55,#245fa080);border:2px solid #c2eaff96;box-shadow:0 4px 7px #18365c4d,inset 0 2px 5px #dbf9ff60;border-radius:50%;color:#d8f3ff;z-index:11}
 #chatKey svg{filter:drop-shadow(0 3px 2px #11346573)}
@@ -1905,8 +1902,6 @@ function field(){
  if(live()){
    renderPlays();
    if(canPick())act=(p.lead?action('skip','不出')+clock()+hintButton():hintButton()+clock())+action('send','出牌','hot',true);
-   if(wait&&!delegated()&&phase==='play'&&!blueTurn())act=btn('cheer',icon('bot',25)+' 和小蓝商量','chip cheer');
-
  }else $('field').innerHTML=message?'<div class="prompt '+mode+'">'+message+(text?'<small>'+text+'</small>':'')+'</div>':'';
  actions.className=phase==='bid'?'bid':'';
  if(!(offered||phase==='double')||actions._content!==act)actions.innerHTML=act;
@@ -2217,7 +2212,13 @@ function tick(now){
 }
 function playMotion(){
  const paused=freezeGame();
- root.getAnimations({subtree:true}).forEach(a=>{if(!a.effect?.target?.closest('#scrim')){a.playbackRate=rate;if(paused)a.pause();else if(a.playState==='paused')a.play()}})
+ root.getAnimations({subtree:true}).forEach(a=>{
+  // 对已结束的动画先暂停再播放会从头重播，尤其是保留末帧的换座动画。
+  if(a.effect?.target?.closest('#scrim')||a.playState==='finished'||a.playState==='idle')return;
+  if(a.playbackRate!==rate)a.playbackRate=rate;
+  if(paused&&a.playState==='running')a.pause();
+  else if(!paused&&a.playState==='paused')a.play()
+ })
 }
 document.addEventListener('visibilitychange',()=>{oldTs=performance.now();playMotion()});
 function aiBid(s){
@@ -2290,7 +2291,7 @@ function packet(parent,x,y){
 // 毫秒。以入桌为发牌起点，以亮出底牌为翻牌起点。所有动画使用局内时钟。
 const pace={
  dealAt:350, interval:44, fall:176, gather:1280, stack:1470, open:1700, bidAt:2070,
- confirm:55, flip:325, read:1750, offer:960, flight:405, gap:100,
+ confirm:55, fullBid:1200, flip:325, read:1750, offer:960, flight:405, gap:100,
  toHand:345, nearGap:80, inspect:600, insert:365, insertGap:66
 };
 const handY=750.5;
@@ -2391,7 +2392,9 @@ function earlyAction(yes){
 }
 function confirmLord(){
  landlord=bids.indexOf(high());exchange=landlord===1?-1:2-landlord;phase='confirm';render();
- schedule(reduced?0:pace.confirm,()=>{
+ // 叫满 3 分直接结束竞叫，保留读分时间，包括减少动效模式。
+ const readBid=high()===3?pace.fullBid:(reduced?0:pace.confirm);
+ schedule(readBid,()=>{
   phase='flip';render();ping(665);
   for(const el of $('people').querySelectorAll('.dsSeat:not([hidden]):is(.land,.farm)'))changeLook(el);
   schedule(reduced?900:pace.flip+pace.read,collectBottom)
@@ -2512,7 +2515,7 @@ function completeSeats(){
      {transform:'translate('+dx+'px,'+dy+'px)'},
      {transform:'translate('+dx*.48+'px,'+(dy*.50+curve)+'px) scale(.8)',offset:.53},
      {transform:'translate(0,0) scale(1.05)',offset:.91},{transform:'none'}
-    ],765,50,'cubic-bezier(.44,.06,.28,1)','both');
+    ],765,50,'cubic-bezier(.44,.06,.28,1)');
     riseIn(status,210,612,9)
    }
    if(transfer&&id===incoming)changeLook(el,dx||dy?325:70)
@@ -3151,7 +3154,6 @@ function doAction(a){
  if(freezeGame()||phase==='done')return;
  if(a==='feedback')return showFeedback();
  if(a==='auto')return toggleAuto();
- if(a==='cheer'&&live()&&watchingBlue())return chatMenu();
 
  if(!threePassDemo&&!presetBid()&&a.startsWith('bid')&&phase==='bid'&&player()===0&&!auto)return sayBid(+a.at(-1));
  if(offered&&(a==='yes'||a==='no'))return earlyAction(a==='yes');
