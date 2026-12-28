@@ -1,0 +1,64 @@
+/* 胜负揭晓与队伍结算共用最后一帧牌桌。 */
+#game #journey[data-step=outcome],#game #journey[data-step=result]{background:linear-gradient(#06163199,#061633aa);isolation:isolate}
+.sideWin,.teamEnd{position:absolute;inset:0;overflow:hidden}
+.winBand{position:absolute;left:0;right:0;top:291px;height:318px;background:linear-gradient(90deg,transparent,#0d2557ee 28%,#113a74 49%,#0d2557ee 72%,transparent);mask-image:linear-gradient(90deg,transparent,#000 20%,#000 80%,transparent)}
+.winBand:after,.winBand:before{position:absolute;content:'';left:0;right:0;height:4px;background:linear-gradient(90deg,transparent 4%,#f3ac40aa 25%,#fff4b4 44%,white,#ffdd87 56%,#f7a93aab 75%,transparent 96%);box-shadow:0 0 12px #ffc648}
+.winBand:before{top:0}.winBand:after{bottom:0}
+.winFlare{position:absolute;top:56px;left:406px;width:788px;height:788px;opacity:.5;background:radial-gradient(closest-side,#ffea8dcc,#ff963f19 68%,transparent 98%),repeating-conic-gradient(#fff9bd66 0deg,#ffdc7740 4deg,transparent 5deg,transparent 14deg);mask-image:radial-gradient(closest-side,black 12%,transparent 98%)}
+.winBody{position:absolute;left:50%;top:161px;translate:-50% 0;text-align:center;white-space:nowrap}
+.sideHat{width:267px;height:195px;filter:drop-shadow(0 6px 7px #5b2009a0) drop-shadow(0 0 20px #ffbf36)}
+.victoryText,.endTitle{display:flex;gap:22px;align-items:center;justify-content:center}
+.victoryText{height:154px}
+.victoryText b{font-size:117px;font-weight:1000;letter-spacing:7px;line-height:1.4;filter:drop-shadow(0 5px 0 #af560c) drop-shadow(0 0 4px #381607) drop-shadow(0 5px 10px #43280699);padding-inline:10px;text-shadow:none}
+.victoryText svg,.endTitle svg{width:74px;color:#ffdc79;filter:drop-shadow(0 3px 2px #682d0cca)}
+.victoryText svg:last-child,.endTitle svg:last-child{scale:-1 1}
+.winSide{font-size:35px;line-height:62px;letter-spacing:3px;color:white;text-shadow:0 4px 4px #112653}
+.winDust{position:absolute;top:421px;left:793px;width:18px;height:23px;background:#ffe383;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%)}
+.summaryCard{position:absolute;left:60px;top:84px;width:1480px;height:589px;background:linear-gradient(155deg,#f0faff,#b9defe 67%,#9dc4f7);overflow:hidden;display:flex;align-items:stretch;border-radius:29px;border:3px solid #e4f5ff;box-shadow:0 0 0 3px #3566a9,0 18px 65px #000e2ba3,0 0 45px #379ad955,inset 0 0 0 3px #a0d6ff}
+.endScene{width:560px;position:relative;overflow:hidden;background:#174581;flex:none;clip-path:polygon(0 0,100% 0,96% 100%,0 100%)}
+.sceneArt{position:absolute;inset:0;background:var(--paint) left bottom/200.6% auto no-repeat}
+.lostGame .sceneArt{background-position:right bottom}
+.sceneArt:after{position:absolute;content:'';inset:0;background:linear-gradient(transparent 62%,#08235d33 69%,#081937ee 99%)}
+.endTitle{position:absolute;bottom:17px;left:0;right:26px;gap:14px}
+.endTitle b{font-size:84px;line-height:1.4;letter-spacing:10px;padding-left:10px;transform:skewX(-8deg);color:transparent;-webkit-text-fill-color:transparent;text-shadow:none;filter:drop-shadow(0 4px 0 #a34d09) drop-shadow(0 4px 8px #121a46);background:linear-gradient(#fffff2 19%,#ffe7a4 44%,#ffb032 68%,#fff7b1 88%);-webkit-background-clip:text;background-clip:text;font-weight:1000}
+.endTitle svg{width:48px}
+.lostGame .endTitle b{background-image:linear-gradient(#fff,#e5faff 34%,#80cfff 75%,#deffff);filter:drop-shadow(0 4px 0 #25528e) drop-shadow(0 4px 8px #041330)}
+.lostGame .endTitle svg{color:#b8e8ff}
+.reportBlock{flex:1;color:#133768;position:relative;padding:33px 42px 30px 18px;text-shadow:none}
+.reportBlock header{height:92px;border-bottom:2px solid #4475ab36;display:flex;align-items:center;gap:19px;padding:0 0 19px 13px}
+.reportBlock header strong{font-weight:1000;font-size:53px;letter-spacing:3px;text-shadow:0 2px white}
+.reportBlock header span{font-size:25px;letter-spacing:1px;background:linear-gradient(120deg,#336ab2,#134180);box-shadow:0 2px 0 white;color:#ffefba;padding:6px 19px;border-radius:30px}
+.headLine,.teamLine{display:grid;grid-template-columns:46% 22% 32%;align-items:center}
+.headLine{height:94px;color:#365c88;font-size:29px;font-weight:700}
+.headLine>span{display:flex;align-items:center;justify-content:center;gap:7px}
+.headLine>span:first-child{justify-content:flex-start;padding-left:28px}
+.prizeIcon{width:40px;height:40px;filter:drop-shadow(0 2px 1px #c6801e33)}
+.teamLine{height:146px;position:relative;border:2px solid #ffffffe0;box-shadow:0 4px 8px #24568b1f,inset 0 0 16px #fff9;background:linear-gradient(100deg,#f0f9ffdf,#d3eaffc9);border-radius:19px}
+.teamLine+.teamLine{margin-top:21px}
+.teamLine.gained{background:linear-gradient(100deg,#fffde9,#ffedb5 84%,#ffe294);border-color:#fffbe3;color:#944809}
+.teamLine>b{font:900 46px/1.2 Arial,sans-serif;letter-spacing:-1px;text-align:center;color:#446b9d}
+.teamLine.gained>b{color:#cf540e;text-shadow:0 2px 0 #fff}
+.teamLine .teamCoin{font-size:54px}
+.teamIdent{display:flex;gap:20px;align-items:center;padding-left:22px}
+.duoFaces{display:flex;align-items:center}
+.roundPic{width:93px;height:93px;display:block;border-radius:50%;overflow:hidden;position:relative;background:radial-gradient(#a4eaff,#1b6cca);border:3px solid white;box-shadow:0 3px 5px #0b448e60}
+.theirs .roundPic{background:radial-gradient(#ffe6bf,#ce3f2f)}
+.roundPic+.roundPic{width:78px;height:78px;margin-left:-24px;margin-top:22px}
+.roundPic .portrait{top:0;bottom:auto;transform-origin:50% 0;filter:none;transform:scale(.71)}
+.roundPic .me{left:42%}.roundPic .cap{left:56%}
+.roundPic .pal,.roundPic .foe{top:4px;transform:scale(-.45,.45)}
+.pairNames>div{display:flex;align-items:center;gap:10px;white-space:nowrap}
+.pairNames strong{font-size:34px}
+.pairNames span{font-size:20px;font-weight:700;padding:3px 9px;background:#5e86b920;border-radius:8px}
+.gained .pairNames span{background:#e19b2533}
+.pairNames small{display:block;font-size:25px;font-weight:600;margin-top:6px;opacity:.79}
+.endButtons{display:flex;gap:46px;position:absolute;top:728px;left:0;right:0;justify-content:center}
+#journey .endButtons .gem{width:310px;height:94px;font-size:37px}
+.endReview{position:absolute;top:751px;right:130px;font-size:25px;color:#c6e6ff;border-bottom:2px solid currentColor}
+#game .dsSeat.home .doubleTag{top:-98px;left:54px}
+#game #hand .card .id.printed{top:4px}
+#game #hand .printed .rankInk{height:74px;width:60px}
+#game #hand .printed .suitInk{width:42px;height:39px}
+#game #field .tablePlay .card>.roleCorner{pointer-events:none}
+
+

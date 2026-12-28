@@ -1,0 +1,98 @@
+/* 中心牌堆与发牌。由同一张牌在发牌位、收拢位和理牌位间移动。 */
+.drawDeck{position:absolute;left:800px;top:320px;width:0;height:0;pointer-events:none}
+.drawDeck i{position:absolute;width:132px;height:185px;left:-66px;top:calc(-92px - var(--depth)*3px);transform:perspective(560px) rotateX(54deg);background:var(--backImage) center/100% 100%;border:2px solid #edf8ff;border-radius:10px;box-shadow:0 2px 1px 1px #526f8e,0 5px 9px #061d4c55}
+#game[data-phase="deal"] #hand .card{transition:none}
+
+
+#game[data-phase="collect"] #centerKit{background:transparent;box-shadow:none;perspective:none}
+#game[data-phase="collect"] #hand .card{transition:none}
+#game[data-phase="flip"] #centerKit{perspective:none}
+#game[data-phase="flip"] .kpiece .card{border-radius:11px}
+.awardCap{position:absolute;left:715px;top:424px;width:170px;height:124px;pointer-events:none}
+.awardCap svg{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 5px 2px #833c0ea6) drop-shadow(0 0 9px #ffcb50)}
+.awardCap i{position:absolute;left:-99px;top:-122px;width:368px;height:368px;border-radius:50%;background:radial-gradient(closest-side,#fff8ad 23%,#ffc446a8 38%,transparent 94%),repeating-conic-gradient(#ffed93bb 0deg,#ffdb6442 8deg,transparent 9deg,transparent 22.5deg);mask-image:radial-gradient(closest-side,black 33%,transparent 100%)}
+#game[data-early] .prompt.strong{top:404px;font-size:34px}
+#game[data-early] #actions{top:488px}
+#game .alreadyChosen{font-weight:bold;color:#ffe9a6;font-size:35px;letter-spacing:2px;text-shadow:0 2px 4px #143466}
+
+#game[data-phase="collect"] #centerKit .kpiece,#game[data-phase="collect"] #centerKit .kpiece .card{transform:none}
+#game[data-phase="collect"] .kpiece .sideB{display:none}
+
+/* 实战头像。头像占用独立的上半区，名字在单独的底栏。 */
+#game .dsSeat .box .photo{inset:4px 4px 31px;border-radius:15px 15px 0 0}
+#game .dsSeat .who{height:32px;font-size:24px;line-height:30px;letter-spacing:1px;border-radius:0 0 15px 15px}
+#game .dsSeat .box .photo .me{top:2px;left:50%;transform:scale(.80)}
+#game .dsSeat .box .photo .cap{top:2px;left:53%;transform:scale(.82)}
+#game .dsSeat:not(.pair) .box .photo .foe{top:3px;left:50%;transform:scale(-.55,.55)}
+#game .dsSeat:not(.pair) .box .photo .pal{top:3px;left:50%;transform:scale(-.56,.56)}
+#game .dsSeat.pair:not(.sub) .ownerSkin .me{top:2px;left:50%;transform:scale(.78)}
+#game .dsSeat.pair.sub .ownerSkin .me{top:3px;left:50%;transform:scale(.93)}
+#game .dsSeat.pair.sub .blueSkin .pal{top:1px;left:50%;transform:scale(-.56,.56)}
+.dsSeat .seatSwitch{position:absolute;top:137px;left:3px;width:126px;height:49px;display:flex;align-items:center;justify-content:center;gap:7px;pointer-events:auto;font-size:25px;line-height:1;border:2px solid #88deff;border-radius:15px 15px 22px 22px;background:linear-gradient(#2ba9f4,#1371d7 50%,#0a479a);color:#fff;text-shadow:0 2px #14396a;box-shadow:0 3px 6px #13274a90,inset 0 2px 1px #ffffff44}
+.dsSeat .seatSwitch svg{filter:drop-shadow(0 2px 1px #11295064)}
+.dsSeat.managing .seatSwitch{background:linear-gradient(#ffbf39,#fa9015 50%,#db580a);border-color:#ffe884;text-shadow:0 2px #9c4110}
+.dsSeat .seatSwitch:disabled{visibility:hidden}
+.dsSeat .seatSwitch:hover{filter:brightness(1.13)}
+.dsSeat .seatSwitch:active{scale:.96}
+.dsSeat .doubleTag{position:absolute;top:106px;left:158px;white-space:nowrap;font-size:23px;line-height:33px;text-align:center;width:67px;height:36px;letter-spacing:1px;color:#fffde4;border:2px solid #ffeab0;border-radius:9px;text-shadow:0 2px 2px #992f08;background:linear-gradient(#ffb83c,#ff8f1b 50%,#f76619);box-shadow:0 2px 4px #26335288,inset 0 1px 1px #fff8;pointer-events:none}
+.dsSeat.right .doubleTag{left:-93px}
+.dsSeat.home .doubleTag{left:64px;top:-83px}
+.dsSeat.home.pair .doubleTag{left:81px;top:-92px}
+#game .dsSeat.trio.home.pair .answer{top:-143px}
+
+
+/* 记牌器 */
+#hud .plateMenu,#hud .recordKey{position:absolute;top:15px;display:flex;align-items:center;justify-content:flex-start;flex-direction:column;gap:1px;color:#f2f9ff;line-height:1.15;font-size:23px;text-shadow:0 2px 4px #122353;filter:drop-shadow(0 3px 2px #12295174);height:84px}
+#hud .plateMenu{left:20px;width:76px}
+#hud .plateMenu:after{content:'菜单'}
+#hud .recordKey{left:100px;width:99px;padding-top:2px}
+#hud .recordKey svg{height:48px}
+#hud .recordKey[aria-pressed=true]{color:#ffe688}
+#hud .recordKey:disabled{opacity:.72}
+.countStrip{position:absolute;top:18px;left:204px;height:72px;display:flex;border-radius:10px;border:1px solid #81b0df88;background:linear-gradient(#132d57ef,#162d52dc);box-shadow:0 4px 12px #142a4c52;overflow:hidden}
+.countStrip span{width:51px;display:grid;grid-template-rows:34px 36px;align-items:center;text-align:center;color:#fff;border-right:1px solid #ffffff26;font:700 25px/34px Arial,'Microsoft YaHei',sans-serif}
+.countStrip span:last-child{border:0}.countStrip b{background:#71adee38}
+.countStrip .king b{font-size:21px}.countStrip .king:first-child b{color:#ffac94}
+.countStrip em{color:#ffe38c;font-style:normal}.countStrip .empty{opacity:.43}
+#game #hud .kit .tiny.spent{filter:grayscale(1);color:#3b475a!important;opacity:.52;background:#a6b2c0;box-shadow:inset 0 0 0 1px #eff6fe5c;transition:opacity .18s ease-out}
+
+/* 出牌与提牌的共同印刷网格 */
+#game #hand .card,#game #field .tablePlay .card{background:linear-gradient(172deg,#fdfdfd,#f1f0f1 45%,#dfdfe1);border-color:#a9a8b0;overflow:hidden}
+#game.paper #hand .card,#game.paper #field .tablePlay .card{background:linear-gradient(#fffef6,#ffecc7)}
+#game #hand .card,#game #field .tablePlay .card{isolation:isolate}
+#game #hand .card:not(.joker):before{content:none;display:none}
+#game #hand .card .id.printed,#game #field .tablePlay .id.printed{z-index:3;left:0;top:0;width:min(69px,var(--span));line-height:0}
+.printed .rankInk{width:64px;height:75px;display:block;overflow:visible;font:bold 78px 'Liberation Serif','Times New Roman',serif;stroke:currentColor;stroke-width:1.6px;stroke-linejoin:round}
+.printed .suitInk{width:44px;height:42px;margin-top:1px}
+.card>.suitInk{display:none;position:absolute;right:10%;bottom:9%;width:91px;height:89px;z-index:2}
+#hand .card:last-child>.suitInk{display:block}
+#game[data-phase="deal"] #hand .card:not(:last-child)>.suitInk{display:block;visibility:hidden;width:75px;right:5%}
+#game #field .tablePlay .card{border-radius:8px;box-shadow:-2px 2px 4px #121b374a,inset 0 1px 1px white}
+#game #field .tablePlay .id.printed{top:4px;width:min(50px,var(--span))}
+.tablePlay .printed .rankInk{width:46px;height:54px}
+.tablePlay .printed .suitInk{width:33px;height:32px;margin-top:-1px}
+#game #field .tablePlay .card.joker .rank{font:900 19px/.99 'Liberation Serif',serif;letter-spacing:0}
+#game #field .tablePlay .card.joker .pip{display:block;font-size:27px}
+#game #field .tablePlay .card.joker .id{width:min(49px,var(--span));top:6px}
+#game #field .tablePlay.latest:after{display:none}
+#game #field .tablePlay{--dy:0px;filter:drop-shadow(0 3px 3px #12244d60)}
+#game #field .tablePlay.tight .printed .rankInk{width:calc(var(--span) - 3px);height:clamp(38px,calc(var(--span) + 12px),54px)}
+#game #field .tablePlay.tight .printed .suitInk{width:min(33px,calc(var(--span) - 4px));height:min(32px,calc(var(--span) - 4px))}
+#game #field .tablePlay.tight .card.joker .rank{font-size:min(19px,calc(var(--span) - 3px))}
+#game #field .tablePlay.tight .card.joker .pip{font-size:min(27px,calc(var(--span) - 3px))}
+.roleCorner{position:absolute;z-index:1;right:1px;top:25px;width:132px;height:158px;opacity:.205;pointer-events:none;background:url("{{asset:characters/landlord-mark.png}}") center/contain no-repeat}
+#game #field .tablePlay .roleCorner{right:0;top:14px;transform-origin:100% 0;transform:scale(.59);opacity:.245}
+#game #field .tablePlay .card:last-child:has(.roleCorner)>.suitInk{display:block;width:38px;height:37px;right:7px;bottom:12px}
+
+/* 小蓝建议从提示按钮正上方出现。 */
+#game #actions .clock{margin:0 5px}
+#game #actions .withBlue{overflow:visible;padding:0 0 0 3px}
+#game #actions .withBlue .helperFace{position:absolute;left:13px;top:-44px;width:77px;height:56px;overflow:hidden;z-index:-3;pointer-events:none}
+#game #actions .helperFace .pal{top:0;left:50%;transform-origin:50% 0;transform:scale(-.40,.40);filter:drop-shadow(0 2px 2px #064883)}
+#game #actions .withBlue:disabled .helperFace{display:none}
+#game #advice.atHint{top:477px;translate:0 -100%;pointer-events:none;width:max-content;max-width:610px;z-index:8}
+#game #advice .hintSpeech{display:flex;align-items:center;gap:8px;position:relative;color:#13477d;background:linear-gradient(white,#dff7ff);border:2px solid #9fe7ff;border-radius:21px 21px 21px 8px;box-shadow:0 3px 9px #0c386449;font-size:26px;font-weight:700;line-height:1.22;padding:10px 20px;white-space:normal;text-shadow:none;text-wrap:balance}
+#game #advice .hintSpeech:after{content:'';position:absolute;bottom:1px;left:-15px;background:#dff7ff;clip-path:polygon(100% 0,100% 100%,0 100%);width:19px;height:18px}
+.hintSpeech b{margin-left:7px;color:#1169bc}.hintSpeech small{font-size:22px;color:#2e6aac}
+.hintSpeech small.warn{color:#b43923}
+

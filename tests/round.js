@@ -1,0 +1,69 @@
+()=>{
+  less=true;size();
+  const ok=(q,m)=>{if(!q)throw Error(m+' '+[phase,view,example].join('/'))};
+  const step=()=>{const f=callback;callback=null;f()};
+  const seek=v=>{for(let k=0;k<210&&phase!==v&&view!==v;k++)step();ok(phase===v||view===v,'seek '+v)};
+  const buttons=() => [...$('actions').children].map(el=>el.id||el.dataset.a).join();
+  const recordNumbers=()=>[...document.querySelectorAll('.countStrip em')].map(e=>+e.textContent).reverse();
+  const recordCheck=()=>{
+    const home=ids.indexOf(watch()?1:0);
+    const external=p.hands.filter((_,n)=>n!==home).flat();
+    const expected=Array(15).fill(0);external.forEach(c=>expected[Ddz.rank(c)]++);
+    ok(expected.join()===recordNumbers().join(),'counting wrong');
+    ok([...$('hud').querySelectorAll('.kit .tiny')].every(el=>el.classList.contains('spent')===!p.hands[landlord].some(c=>c.value===Number(el.dataset.value))),'spent by identity');
+    ok(document.querySelectorAll('.dsSeat.trio .doubleTag').length===doubles.filter(v=>v).length,'double on correct actors');
+  };
+  const markers=()=>{
+    for(let i=0;i<3;i++){
+      const play=$('playedAt'+i);if(play&&!p.plays[i].pass){
+        ok(play.querySelectorAll('.roleCorner').length===(i===landlord?1:0),'role bleed');
+        ok(play.offsetHeight>=150,'small');
+        const box=play.getBoundingClientRect(),stage=root.getBoundingClientRect();
+        const x=(box.x+box.width/2-stage.x)/viewScale,y=(box.y+box.height/2-stage.y)/viewScale;
+        if(seatOf(ids[i])==='home')ok(Math.abs(x-800)<1&&Math.abs(y-512)<1,'home');
+        else ok(box.right<stage.right&&box.left>stage.left&&box.bottom<stage.top+435*viewScale,'side play')
+      }
+    }
+  };
+  let plays=0,local=0,pairCount=0;
+  for(const [name,point] of [['boss',null],['toBlue',null],['toRed',null],['toMe',null],['blueLord',0],['myLead',3],['middle',null],['myLast',3]]){
+   quick(name);seek('bid');while(phase==='bid'){
+    if(botHand){ok(buttons()==='bid0,timer,bid1,bid2,bid3','bid clock');sayBid(point??0)}else step()
+   }
+   seek('double');
+   if(!watch())ok(buttons()==='no,timer,yes','double clock');
+   doAction('cardCount');chooseDouble(true);step();
+   for(let n=0;n<182&&!view;n++){
+    recordCheck();markers();
+    if(phase==='play'){
+      plays++;
+      if(canPick()){
+       ok(buttons()===(p.lead?'skip,timer,hint,send':'hint,timer,send'),'turn clock');
+       if(myMove()&&p.legal.length){
+         local++;const time=elapsed;
+         const hint=firstHint();
+         ok(sel.size===0&&!document.querySelector('.raised')&&$('advice').innerText.includes(hintDescription(hint)), 'hint appears before pick');
+         const b=$('advice').getBoundingClientRect(),h=$('actions').querySelector('[data-a=hint]').getBoundingClientRect();
+         ok(b.x>h.x&&b.x<h.right&&b.bottom<h.y&&b.right<innerWidth&&b.top>345*viewScale,'hint anchor');
+         doAction('hint');
+         ok(!!pickedMove()&&!$('advice').textContent&&!!document.querySelector('.withBlue'),'hint');
+         ok(hint.cards.map(c=>c.value).join()===[...sel].join(), 'picked announced cards');
+         if(p.legal.length>1){
+          const k=pickedMove().key;doAction('hint');ok(k!==pickedMove().key,'no cycle')
+         }
+         ok(time===elapsed,'turn time changed');
+       }
+       if(blueTurn())pairCount++
+      }
+    }
+    step();
+   }
+   ok(view==='outcome','missing outcome');step();
+   ok(view==='result'&&document.querySelectorAll('.teamLine').length===2,'missing settlement');
+   const won=historyList[0].teamGain>0;
+   ok(document.querySelector('.teamEnd').classList.contains('won')===won,'art');
+   const coins=[...document.querySelectorAll('.teamCoin')].map(e=>Number(e.textContent.replaceAll(',','')));
+   ok(coins[0]+coins[1]===0&&coins[0]===historyList[0].teamGain,'coins')
+  }
+  return {plays,local,pairCount}
+ }

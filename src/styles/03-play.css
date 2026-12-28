@@ -1,0 +1,277 @@
+/* 让手牌和动作区使用同一尺寸基准，叫分时也不改变手牌大小。 */
+/* 每张牌保留整张宽度。按原顺序叠放，选中时只移动整张牌，不改变前后层级。 */
+#game{--handWidth:152px;--handHeight:224px}
+#game #hand{bottom:20px;height:var(--handHeight)}
+#game #hand .card{flex:none;min-width:0;width:var(--handWidth);height:var(--handHeight);margin-right:calc(var(--span) - var(--handWidth));transition:transform .16s cubic-bezier(.16,.8,.23,1),box-shadow .14s}
+#game #hand .card:last-child{margin-right:0}
+#hand .card:not(.joker) .rank{font-size:69px}
+#hand .card:not(.joker) .rank.ten{font-size:62px;letter-spacing:-4px}
+#hand .card:not(.joker) .pip{font-size:59px}
+#game #hand .card:focus-visible{outline-offset:-5px}
+#game #hand .picked{transform:translateY(-32px);box-shadow:inset 0 0 0 4px #ffbc1e,inset 0 0 13px #ffea41,0 0 13px 2px #ffb028}
+#game #hand .sug{box-shadow:inset 0 0 0 3px #23dff8,inset 0 -16px 24px #08ccff3b,0 0 9px #22cfff}
+#game #hand .planned{transform:translateY(-32px);box-shadow:inset 0 0 0 4px #07d9fc,inset 0 -9px 18px #20e7ff45,0 0 16px 2px #19ddff}
+#game #hand .planned:after{content:"";position:absolute;bottom:0;left:0;right:0;height:5px;border-radius:10px;background:#26e9ff}
+#actions:not(.bid){top:510px;height:89px;gap:17px}
+#actions:not(.bid) .clock{width:78px;height:78px}
+#actions.bid{top:554px}
+#orderStage:not(.idle) .bidCaption{top:554px}
+#tools{bottom:286px;left:20px;gap:9px}
+.flip #tools{left:auto;right:20px}
+#game .person .plate{font-size:29px}
+#game .person .plate strong{font-size:27px}
+#game .person .num{font-size:33px}
+#game .person .clock{bottom:137px}
+#game #bench.watchingMe{left:243px;right:auto;top:147px}
+#bench.watchingMe .observe{background:linear-gradient(#155ecc,#051d58);height:49px;font-size:22px;gap:10px;border-color:#7cd8ff;box-shadow:0 0 10px #268bff73}
+.watchingMe .head{scale:1.52;left:-11px;border-color:#dcf5ff}
+.watchingMe .observe small{font-size:19px;border-left:1px solid #8bd5ff88;color:#ffeba4;padding-left:10px}
+#game .watchTools{gap:9px;align-items:center}
+#tools .handOwner{display:inline-flex;gap:8px;align-items:center;justify-content:center;padding:8px 18px;border:1px solid #80e1ff;background:linear-gradient(175deg,#0b4398,#05173c);font-size:23px;border-radius:30px;white-space:nowrap;color:#f5fbff;box-shadow:0 0 7px #3994ff75}
+#tools.watchTools button{min-width:47px;padding-inline:9px}
+/* 每家只占用座位前的一块区域。新旧出牌尺寸一致。 */
+.tablePlay{position:absolute;transform:translate(-50%,-50%);isolation:isolate;display:block;width:var(--w);height:var(--h);filter:drop-shadow(0 5px 4px #01081b85)}
+.tablePlay .card{position:absolute;left:var(--dx);top:var(--dy);width:var(--cw);height:var(--ch);border-radius:8px;box-shadow:-2px 1px 4px #0002,inset 1px 1px 2px white}
+.tablePlay .id{width:min(100%,var(--span));top:5px;line-height:1}
+.tablePlay .rank{font-size:44px;letter-spacing:-1.5px;-webkit-text-stroke:.8px}
+.tablePlay .rank.ten{font-size:38px;letter-spacing:-2px}
+.tablePlay .pip{font-size:36px}
+.tablePlay .joker .rank{font-size:14px;letter-spacing:0}
+.tablePlay .joker .pip{font-size:23px;margin:0}
+.tablePlay.tight .rank{font-size:37px}
+.tablePlay.tight .rank.ten{font-size:32px}
+.tablePlay.tight .pip{font-size:32px}
+.tablePlay.dense .rank{font-size:28px}
+.tablePlay.dense .rank.ten{font-size:25px;letter-spacing:-1px}
+.tablePlay.dense .pip{font-size:22px}
+.tablePlay.dense .id{top:2px}
+.tablePlay.dense .joker .rank{font:900 21px/1 'Microsoft YaHei','PingFang SC',sans-serif;letter-spacing:0}
+.tablePlay.dense .joker .pip{display:none}
+.tablePlay.latest:after{content:"";position:absolute;bottom:-4px;left:-5px;right:-5px;height:3px;background:linear-gradient(90deg,transparent,#ffd36e 18%,white,#ffcf55 82%,transparent);filter:drop-shadow(0 1px 4px #ffb324)}
+.tablePlay.passed{display:grid;place-items:center;background:linear-gradient(white,#ffe9bd);border:2px solid #ffe1a2;color:#1b2138;border-radius:30px;font-size:27px}
+#game #advice.reply{left:325px;top:257px}
+#advice.reply .tip{width:352px;gap:11px;padding:15px 17px}
+.reply .tipText{font-size:23px;line-height:1.35;white-space:normal;padding-right:24px}
+.reply .tip .choose{margin-left:auto;font-size:21px;padding:7px 12px;min-width:auto}
+.reply .tip .tiny{min-width:35px;font-size:23px;height:54px}
+.reply .tip .desc{font-size:21px}
+#game #advice.buddy{top:303px;left:322px;pointer-events:none}
+.buddySpeech{position:relative;display:flex;justify-content:center;align-items:center;flex-direction:column;max-width:426px;min-width:259px;min-height:81px;padding:14px 24px;border-radius:24px;border:2px solid #abedff;background:linear-gradient(135deg,#0b3576f7,#041a43f5 75%);box-shadow:inset 0 0 12px #1b96ffae,0 0 12px #09bbff96,0 5px 14px #01091b87;font-size:32px;line-height:1.34;color:white;text-shadow:0 2px 4px #010921;animation:rise .21s both}
+.buddySpeech:before{content:"";position:absolute;width:26px;height:23px;left:-24px;top:53%;background:#9beaff;clip-path:polygon(100% 0,0 100%,100% 82%)}
+.buddySpeech:after{content:"";position:absolute;width:24px;height:19px;left:-20px;top:calc(53% + 2px);background:#0c3370;clip-path:polygon(100% 0,0 100%,100% 82%)}
+.buddySpeech b{color:#ffdf78;margin-left:6px}
+.buddySpeech small{font-size:21px;color:#ace4ff;margin-top:5px;white-space:nowrap}
+.buddySpeech small.warn{color:#ffdf94}
+#game .clock.proposal:not(.lastCall){box-shadow:0 2px 7px #031027,0 0 11px #f6b44490;animation:none}
+#game .clock.proposal:not(.lastCall).urgent{color:#fff5c8}
+#game .person .badge.actv{white-space:nowrap}
+#scrim .feedbackList{max-height:444px;overflow:auto;padding:0 8px;touch-action:pan-y}
+#scrim .decision{padding:13px 7px;display:flex;align-items:center;justify-content:space-between;gap:14px;font-size:24px;border-bottom:1px solid #a5d4ff47}
+.decision small{font-size:20px;color:#b4cdf6}
+.decision strong{color:#89efff;font-size:26px}
+#game .modal .feedbackIntro{font-size:22px;color:#c6dcfa}
+@media(prefers-reduced-motion:reduce){#game #hand .card{transition:none}}
+
+#game #hand .planned{animation:previewUp .24s cubic-bezier(.22,.76,.27,1) both}
+#game #hand.freshPreview .planned{animation-delay:.47s}
+@keyframes previewUp{0%{transform:translateY(0)}73%{transform:translateY(-36px)}100%{transform:translateY(-32px)}}
+#actions .chip.cheer{padding:10px 22px;font-size:24px;color:#e4f7ff}
+#actions .cheer svg{color:#ffd56e;margin-right:4px;vertical-align:-4px}
+#game #bench.watchingMe .observe small{font-size:18px}
+@media(prefers-reduced-motion:reduce){#game #hand .planned{animation:none!important}}
+
+.impact{position:absolute;inset:0;pointer-events:none;display:grid;place-items:center;background:radial-gradient(ellipse 29% 33%,#ffdc8759,transparent)}
+.impact b{font-size:122px;letter-spacing:12px;transform:skew(-12deg);color:#fff8ce;text-shadow:0 5px #b45b14,0 0 28px #ffb538,0 0 54px #ff8813}
+.impact i{position:absolute;width:870px;height:7px;left:-70px;background:linear-gradient(90deg,transparent,#47caff,#fff);box-shadow:0 0 32px #119fff}
+.impact i+ i{left:800px;background:linear-gradient(90deg,#fff,#ff4e30,transparent);box-shadow:0 0 32px #f13c19}
+@media(prefers-reduced-motion:reduce){.candidate{transition:none}}
+#journey .duel{position:absolute;inset:0}
+#journey .duel .rig{background-position:4000px 0}
+.rig .joint{position:absolute;inset:0;background-image:inherit;background-repeat:no-repeat;background-position:var(--pos);background-size:inherit;will-change:transform}
+.rig.me{--pos:0 0;--axis:43% 40%;--part:polygon(0 0,100% 0,100% 42%,52% 42%,48% 47%,46% 40%,33% 40%,34% 36%,0 36%);--rest:polygon(0 35%,34% 35%,33% 39%,47% 39%,49% 46%,52% 41%,100% 41%,100% 100%,0 100%)}
+.rig.cap{--pos:right top;--axis:53% 39%;--part:polygon(0 0,100% 0,100% 36%,62% 36%,59% 38%,54% 38%,50% 48%,46% 41%,0 41%);--rest:polygon(0 40%,46% 40%,50% 47%,54% 37%,59% 37%,62% 35%,100% 35%,100% 100%,0 100%)}
+.rig.pal{--pos:-245px -49px;--axis:76% 80%;--part:polygon(72% 73%,80% 64%,78% 57%,86% 54%,100% 54%,100% 85%,75% 85%);--rest:polygon(0 0,100% 0,100% 54%,86% 54%,78% 57%,80% 64%,72% 73%,75% 85%,100% 85%,100% 100%,0 100%)}
+.rig.foe{--pos:-440px -50px;--axis:24% 78%;--part:polygon(0 53%,16% 53%,22% 58%,23% 69%,28% 72%,24% 84%,0 84%);--rest:polygon(0 0,100% 0,100% 100%,0 100%,0 84%,24% 84%,28% 72%,23% 69%,22% 58%,16% 53%,0 53%)}
+.rig .fixed{clip-path:var(--rest)}
+.rig .limb{clip-path:var(--part);transform-origin:var(--axis)}
+.rig .servo{position:absolute;top:70%;width:18%;height:10%;border-radius:45%;background:linear-gradient(#f6ffff,#748fbd 38%,#142b56 80%,#6fa9ff);left:68%;transform:rotate(-35deg)}
+.rig.foe .servo{left:13%;transform:rotate(32deg);background:linear-gradient(#feb649,#422515 35%,#140f17 78%,#ffa535)}
+.rig .glare{position:absolute;left:51%;top:24%;width:8%;height:2%;border-radius:100%;opacity:0;background:white;box-shadow:0 0 4px 2px var(--gl),0 0 12px 3px var(--gl)}
+.rig.cap .glare{left:46%;top:22%}
+.rig.pal .glare{left:62%;top:42%;width:16%}
+.rig.foe .glare{left:39%;top:44%;width:12%}
+.impact{z-index:6;overflow:hidden}
+.impact b{z-index:2;letter-spacing:18px}
+.impact .pulse{position:absolute;left:800px;top:450px;width:360px;height:360px;translate:-50% -50%;border:7px solid #fff8cd;border-radius:50%;box-shadow:0 0 46px #ffd169,inset 0 0 20px #ff922b}
+.impact .spark{position:absolute;left:800px;top:450px;width:130px;height:4px;transform-origin:0 50%;background:linear-gradient(90deg,transparent,#fff);filter:drop-shadow(0 0 6px #ffcd57)}
+#journey .duel .actor.robot .rig{animation:none}
+#journey .duel .actor.robot{transform-origin:50% 65%}
+@media(prefers-reduced-motion:reduce){#journey[data-step="clash"] :is(.orderPrompt,.duelMark,#coinMount){display:none}}
+
+.candidate{transition:scale .22s,box-shadow .18s}
+.candidate.lit{scale:1.065;z-index:3}
+.known .candidate.lit{scale:1.11}
+.known .candidate .crown{top:-24px;left:87px}
+.bidState:empty{visibility:hidden}
+
+#actions.bid{top:555px;gap:24px}
+#game #orderStage:not(.idle) .bidRow{top:220px}
+#game #orderStage:not(.idle) .candidate{height:321px}
+#game #orderStage:not(.idle) .bidFace{width:169px;height:169px}
+#game #orderStage:not(.idle) .bidFace .portrait{scale:.92}
+#game #orderStage:not(.idle) .bidCaption{top:564px}
+#game #orderStage.known .bidState{width:195px}
+#game #orderStage.known .candidate.lit{scale:1.08}
+#game #orderStage.known .candidate .crown{top:-4px;left:0}
+#game #orderStage.known .bidHeading b{font-size:35px}
+#game .candidate .bidState:empty{visibility:hidden}
+#game #orderStage .candidate.lit{scale:1.06}
+#game #orderStage .bidHeading b{line-height:1.25}
+#dock .sceneSel{max-width:182px}
+#dock{gap:7px}
+#dock .sceneSel,#dock button{font-size:20px}
+#dock button{padding-inline:10px}
+/* 半身像的上沿出框，只有持有出牌权的角色有金环和出牌标。 */
+#game .person{
+ --frame:148px;--plateW:166px;--plateH:41px;--portraitS:.84;--inset:79px;
+ --cut:polygon(9% 0,91% 0,100% 50%,91% 100%,9% 100%,0 50%);
+ width:256px;height:270px
+}
+#game .person .base{
+ width:var(--frame);height:var(--frame);inset:auto auto 18px 50%;translate:-50% 0;
+ border-radius:100%;background:radial-gradient(ellipse at 50% 84%,var(--color),transparent 69%);
+ border:4px solid transparent;border-left-color:var(--beam);border-right-color:var(--beam);
+ filter:drop-shadow(0 0 5px var(--beam));clip-path:inset(40% 0 0)
+}
+#game .person .halo{inset:auto 5px 0;height:134px;opacity:.28}
+#game .person.active .base{
+ clip-path:none;border-color:#ffec99;border-width:3px;
+ background:radial-gradient(ellipse at 50% 70%,#ffc45c90,#87430b88 61%,#ffac2029);
+ box-shadow:0 0 0 1px #ffb62c,0 0 12px 2px #ffa20c,inset 0 0 13px 3px #ff9c0a;
+ filter:drop-shadow(0 0 6px #ff9c2977);animation:turnArrives .18s ease-out both
+}
+#game .person.active .halo{
+ inset:auto 18px -12px;height:220px;filter:blur(4px);
+ background:radial-gradient(ellipse,#ffc455ca 12%,#ff93246b 42%,transparent 70%);
+ animation:turnLight 1.5s ease-in-out infinite alternate
+}
+@keyframes turnLight{from{opacity:.5}to{opacity:.9}}
+@keyframes turnArrives{from{opacity:.45}to{opacity:1}}
+#game .person .model{height:210px;bottom:20px;transform-origin:50% 85%;animation:none}
+#game .person .model .portrait{
+ bottom:0;transform:scale(var(--portraitS));transform-origin:50% 100%;
+ width:204px;height:206px;background-size:1032px 344px;background-position:-21px 0;
+ border-radius:0 0 42% 42%;filter:drop-shadow(0 4px 4px #0103199e)
+}
+#game .person .model .portrait.cap{background-position:-806px 0}
+#game .person.robot .model .portrait{
+ background-size:851px 284px;background-position:-226px -49px;height:195px;width:188px;
+ border-radius:0 0 39% 39%
+}
+#game .person.robot .model .portrait.foe{background-position:-436px -49px}
+#game .person.active .model .portrait{
+ filter:drop-shadow(0 0 1px #fff2a4) drop-shadow(0 0 4px #ffac20)
+}
+#game .person .model .crown{
+ top:13px;left:32px;transform:rotate(-9deg) scale(.73);
+ filter:drop-shadow(0 3px 2px #673404) drop-shadow(0 0 5px #ffb71f)
+}
+#game .person.fromRight .model .crown{right:32px;left:auto;scale:-1 1}
+#game .person.robot .model .crown{margin-top:12px}
+#game .person .plate{
+ inset:auto auto 0 50%;translate:-50% 0;width:var(--plateW);height:var(--plateH);
+ gap:7px;font-size:23px;text-shadow:0 2px 2px #000c;filter:drop-shadow(0 3px 5px #0008)
+}
+#game .person .plate:before{background:linear-gradient(155deg,#ffd784,#fff4d4 27%,var(--gl) 62%,#ffdfad)}
+#game .person .plate:after{inset:2px 3px 3px;background:linear-gradient(170deg,var(--base) 4%,var(--color) 51%,var(--dim))}
+#game .person .plate .suit{font-size:24px}
+#game .person .plate strong{font-size:21px}
+#game .person .plate .lord{font-size:21px;padding:0 8px}
+#game .person .plate em{display:none}
+#game .person.active .plate{filter:drop-shadow(0 1px 5px #ffb118b0)}
+#game .person.active .plate:before{background:linear-gradient(115deg,#fff2ae,#f7a704 24%,#fffbc4 67%,#ffc247)}
+#game .person .num{
+ width:41px;height:41px;font-size:27px;bottom:62px;left:calc(50% + var(--inset));
+ box-shadow:0 2px 4px #000a;letter-spacing:-1px
+}
+#game .person.fromRight .num{left:auto;right:calc(50% + var(--inset))}
+#game .person .num:before{left:8px;top:-13px;width:11px;height:14px}
+#game .person .num:after{left:17px;top:-10px;width:11px;height:14px}
+#game .person .badge{
+ min-width:102px;bottom:37px;font-size:20px;padding:2px 11px 5px;border-radius:11px 11px 0 0;
+ background:linear-gradient(#fff7be,#ffcd52);color:#3c2006;border-color:#ffed9b
+}
+#game .person.active .badge.actv{
+ display:flex;justify-content:center;align-items:center;gap:7px;
+ bottom:38px;height:34px;width:136px;clip-path:var(--cut);
+ background:linear-gradient(#fffee1,#ffdc49 27%,#ffd420 56%,#f59a02);
+ color:#3c1a02;letter-spacing:1px;text-shadow:0 1px #fff3bb;
+ font-size:22px;font-weight:900;padding:0 0 2px;border:0;
+ -webkit-text-stroke:.8px;border-radius:0;box-shadow:inset 0 2px 1px #fffade
+}
+#game .person.active .badge:before{
+ content:"";display:inline-block;width:20px;height:16px;
+ background:#4f2500;
+ clip-path:polygon(0 0,28% 0,56% 50%,28% 100%,0 100%,28% 50%,0 0,44% 0,72% 0,100% 50%,72% 100%,44% 100%,72% 50%,44% 0);
+ animation:turnMark 1s ease-in-out infinite alternate
+}
+@keyframes turnMark{from{translate:-3px 0}to{translate:2px 0}}
+#game .person.fromRight .badge:before{scale:-1 1}
+#game .person .clock{
+ width:48px;height:48px;font-size:24px;bottom:129px;left:calc(50% + 86px);transform:none;z-index:3
+}
+#game .person.fromRight .clock{right:calc(50% + 86px);left:auto}
+#game .person .clock:after{top:-5px;height:5px;width:15px}
+#game .person .arrivalRing{bottom:17px;width:162px;height:162px}
+#game .person .land-glint{bottom:0;width:157px}
+
+/* 观战席和搭档提示不占用桌面出牌区。 */
+#game #bench.coach,#game #bench.watchingMe,#game #bench.atLeft,#game #bench.atRight{
+ top:182px;left:245px;right:auto
+}
+#game #bench.atRight{left:auto;right:245px}
+#game #bench .observe{
+ padding:0 16px 0 0;gap:9px;height:49px;font-size:22px;
+ background:linear-gradient(#0954bf,#041737);border-color:#6bd8ff;box-shadow:0 0 11px #147ff48c
+}
+#game #bench:is(.atRight,.atLeft) .observe{
+ background:linear-gradient(#a92b45,#46091f);border-color:#ffada1;box-shadow:0 0 10px #ef324f81
+}
+#game #bench.atRight .observe{flex-direction:row-reverse;padding:0 0 0 15px}
+#game #bench .head{scale:1.51;left:-8px;border-color:#f2feff;box-shadow:0 1px 4px #0008}
+#game #bench.atRight .head{left:8px}
+#game #bench .head .me,#game #bench .head .cap{transform:scale(.34);top:-2px}
+#game #bench .head .foe,#game #bench .head .pal{transform:scale(.28);top:-1px}
+#game #advice{left:345px;top:276px}
+#game #advice .tip{max-width:610px;gap:12px;padding:14px 18px}
+#game #advice .tipText{font-size:26px;white-space:normal;line-height:1.25;padding-right:24px}
+#game #advice.reply{left:316px;top:282px}
+#game #advice.reply .tip{width:383px;padding:12px 15px;gap:9px}
+#game #advice.reply .tipText{font-size:23px}
+#game #advice.reply .tip .choose{margin-left:auto}
+#game #advice.buddy{top:308px;left:316px;max-width:382px}
+#game #advice.buddy .buddySpeech{max-width:382px;font-size:29px;padding:12px 17px}
+#game #advice.buddy .buddySpeech small{font-size:20px;white-space:normal}
+#game #tools.watchTools{left:94px;right:auto;bottom:302px;pointer-events:none}
+#game #tools.watchTools .handOwner{font-size:19px;padding:4px 9px}
+#game #tools.watchTools.delegated{left:166px;translate:-50% 0;bottom:300px}
+#game #tools.watchTools.delegated .handOwner{
+ height:43px;min-width:178px;gap:9px;font-size:22px;letter-spacing:1px;
+ border:1.5px solid #89eaff;color:#f7fbff;
+ background:linear-gradient(172deg,#0b569b,#052958 54%,#031332);
+ box-shadow:inset 0 1px 5px #62e6ff75,0 0 11px #008ef580
+}
+#game #tools.watchTools.delegated svg{color:#7af2ff}
+#game #bench.watchingMe .head{pointer-events:none}
+#game:not(.inBid) #note{top:155px;padding:4px 18px;font-size:19px}
+#game #tools .handOwner{font-size:20px;padding:5px 14px}
+#game .tip:before{top:-14px;left:20px;height:14px;width:20px}
+#game .tip .close{font-size:25px}
+#game .tip .row .choose{margin-left:auto}
+#game .tip .row .tiny{flex-shrink:0}
+@media(prefers-reduced-motion:reduce){
+ #game .person.active .base,#game .person.active .halo,#game .person .badge:before,
+ #game #hand .card.planned,#journey .rig{animation:none!important}
+ #game #hand .card,#game .candidate{transition:none}
+}
+
