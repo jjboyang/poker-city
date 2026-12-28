@@ -21,7 +21,11 @@
       eq(phase,'bid','start');
       for(let k=0;k<l;k++)sayBid(0);sayBid(3);
       eq(center().querySelectorAll('.card').length,0,'final bid');
-      eq(turnTime,55,'confirm time');next();
+      eq(turnTime,1200,'full bid reading time');
+      clockStep(1150);
+      eq(phase,'confirm','keep bid visible before reveal');
+      eq($('p'+line[l]).querySelector('.answer')?.textContent,'3 分','winning bid');
+      clockStep(50);
       eq(phase,'flip','reveal');
       eq([...center().children].every(c=>c.getAnimations().some(m=>m.effect.getTiming().duration===325&&m.effect.getTiming().delay===0)),true,'flip as one');
       eq(turnTime,2075,'flip plus read');

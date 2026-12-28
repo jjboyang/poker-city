@@ -50,7 +50,13 @@ function tick(now){
 }
 function playMotion(){
  const paused=freezeGame();
- root.getAnimations({subtree:true}).forEach(a=>{if(!a.effect?.target?.closest('#scrim')){a.playbackRate=rate;if(paused)a.pause();else if(a.playState==='paused')a.play()}})
+ root.getAnimations({subtree:true}).forEach(a=>{
+  // 对已结束的动画先暂停再播放会从头重播，尤其是保留末帧的换座动画。
+  if(a.effect?.target?.closest('#scrim')||a.playState==='finished'||a.playState==='idle')return;
+  if(a.playbackRate!==rate)a.playbackRate=rate;
+  if(paused&&a.playState==='running')a.pause();
+  else if(!paused&&a.playState==='paused')a.play()
+ })
 }
 document.addEventListener('visibilitychange',()=>{oldTs=performance.now();playMotion()});
 function aiBid(s){
