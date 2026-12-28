@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parent
 SRC = ROOT / "src"
 ASSETS = ROOT / "assets"
 OUT = ROOT / "dist" / "斗牌城_固定座位与闲家接牌.html"
-MIME = {".png": "image/png", ".webp": "image/webp"}
+MIME = {".jpg": "image/jpeg", ".png": "image/png", ".webp": "image/webp"}
 
 
 def concatenate(directory, extension):
@@ -33,6 +33,11 @@ def build():
         if page.count(tag) != 1:
             raise ValueError(f"Expected one {tag} in the template")
         page = page.replace(tag, concatenate(directory, ext))
+    # Lucky sources share a private scope and only expose their table adapter.
+    if page.count("/* {{lucky}} */") != 1:
+        raise ValueError("Expected one lucky module in startup")
+    parts = concatenate("lucky", "js")
+    page = page.replace("/* {{lucky}} */", "const lucky=(()=>{\n" + parts + "\n})();")
     page = re.sub(r"\{\{asset:([^}]+)\}\}", embed, page)
     if "{{asset:" in page:
         raise ValueError("Unresolved image path")

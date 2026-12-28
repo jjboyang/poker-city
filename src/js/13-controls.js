@@ -65,6 +65,7 @@ function toggleAuto(){
  if(swap)animateHandoff()
 }
 function doAction(a){
+ if(lucky.route(a))return;
  if(a==='original'){classical=false;return arenaMatch()}
  if(a==='match')classical=true;
  if(a==='matchMenu'&&view==='classic')return dialog('match','匹配设置','<div class="row">'+minor('matchSpeed','速度 '+rate+'×')+minor('close','继续匹配')+'</div>');
@@ -73,9 +74,9 @@ function doAction(a){
  if(quick(a))return;
  if(a==='chat'&&!view&&!freezeGame())return chatMenu();
  if(a.startsWith('plan-')&&modal==='chat')return giveOrder(a.slice(5));
- if(a==='threePass')return begin(6,{line:[0,2,1],demo:true});
+ if(a==='threePass'){begin(6,{line:[0,2,1],demo:true});practice=true;return}
  if(a==='redeal'){
-  begin(6,{line:[0,2,1]});$('flight').replaceChildren();phase='bid';bids=[0,0,null];slot=2;return sayBid(0)
+  begin(6,{line:[0,2,1]});practice=true;$('flight').replaceChildren();phase='bid';bids=[0,0,null];slot=2;return sayBid(0)
  }
  if(a==='again'&&threePassDemo&&!view)return doAction('threePass');
  if(/^s[0-578]$/.test(a))return begin(+a[1]);

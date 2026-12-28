@@ -50,7 +50,13 @@ function tick(now){
 }
 function playMotion(){
  const paused=freezeGame();
- root.getAnimations({subtree:true}).forEach(a=>{if(!a.effect?.target?.closest('#scrim')){a.playbackRate=rate;if(paused)a.pause();else if(a.playState==='paused')a.play()}})
+ for(const a of root.getAnimations({subtree:true})){
+  // 关闭底牌弹层时不要重放已结束的换装、换座动画。
+  if(a.effect?.target?.closest('#scrim,#lc')||a.playState==='finished'||a.playState==='idle')continue;
+  if(a.playbackRate!==rate)a.playbackRate=rate;
+  if(paused&&a.playState==='running')a.pause();
+  else if(!paused&&a.playState==='paused')a.play()
+ }
 }
 document.addEventListener('visibilitychange',()=>{oldTs=performance.now();playMotion()});
 function aiBid(s){
@@ -77,8 +83,9 @@ function begin(i,opts={}){
  callback=null;modal='';hold=false;root.classList.remove('paused');moveDrag=null;matchId=i;auto=false;phase='bid';landlord=-1;p=null;slot=0;mult=1;exchange=-1;advice=null;sel.clear();hint=0;shownHint=null;
  $('scrim').replaceChildren();$('note').replaceChildren();$('bubble').replaceChildren();$('flight').replaceChildren();
  if(!opts.keep){
-   resetMatch(i!==6);matchId=i;
+   resetMatch(i!==6||!!opts.snapshot);matchId=i;
  }
+ lucky.enterTable();
  round=historyList.length+1;opening=boardPoints();points=opening.slice();
  ids=(opts.line||[[1,2,0],[0,2,1],[1,2,0],[1,2,0],[3,1,2],[3,1,2],nextOrder(true),[2,1,3],[1,2,0]][i]).slice();
  initialIds=ids.slice();

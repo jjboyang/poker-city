@@ -20,7 +20,7 @@ function sparkle(x,y,s,a=1){fade(a,()=>local(x,y,()=>{halo(0,0,2.5,'#ffcb50a0');
 function sparkles(x,y,r,n,f){for(let i=0;i<n;i++){const a=i*2.4,d=r*(.5+.5*((i*17)%23)/23),v=(f+i*.618)%1;sparkle(x+d*cos(a),y+d*.77*sin(a)-v*32,3+sin(i*13)*2+4*arc(v),arc(v)**2)}}
 function line(x,y,w,col='#fff4ce'){const f=gr(x-w/2,0,x+w/2,0,col+'00',col,col+'00');box(x-w/2,y-1,w,2,1,f)}
 function atlasClip(x,y,sx,sy,sw,sh,dw=sw,dh=sh,r=0){g.save();if(r){box(x,y,dw,dh,r);g.clip()}g.drawImage(atlas,sx,sy,sw,sh,x,y,dw,dh);g.restore()}
-const tiles={},people=[{name:'我',s:[32,760,110,79],x:84,y:782},{name:'小蓝',s:[32,244,111,82],x:84,y:287},{name:'凌锋',s:[1423,104,56,56],x:1388,y:127},{name:'小金',s:[1531,242,111,84],x:1517,y:287}];
+const tiles={},people=[{name:'我',s:[32,760,110,79],x:84,y:782},{name:'小蓝',s:[32,244,111,82],x:84,y:287},{name:nm[3],s:[1423,104,56,56],x:1388,y:127},{name:'小金',s:[1531,242,111,84],x:1517,y:287}];
 function back(x,y,w,angle=0,scale=1,drop=true){local(x,y,()=>{if(drop)shadow('#0b173577',w*.08,w*.04);g.drawImage(deckback,-w*.5,-w*.7,w,w*1.4);off()},1,scale,angle)}
 function button(label,x,y,w,h,col='blue',press=0){const pal={blue:['#b5efff','#69c3fa','#297bdb','#1851ad','#2b5188'],warm:['#fff1a9','#ffd95d','#ffa122','#f47613','#ab4c05'],quiet:['#dfedff','#b8cee7','#7698c3','#5275ab','#395483'],aqua:['#b8ffff','#74e7f6','#34b8da','#188cb9','#19618c'],dim:['#dcdde2','#c4c9d1','#a2a9b5','#818a9c','#626b7f']}[col];local(x,y,()=>{const r=h*.45;shadow('#1a234958',7,5);box(-w/2,-h/2+4,w,h,r,pal[4]);off();box(-w/2,-h/2,w,h,r,V(-h/2,h/2,...pal.slice(0,4)),pal[4],1.8);box(2-w/2,2-h/2,w-4,h-4,r-2,null,pal[0],2.4);box(10-w/2,5-h/2,w-20,h*.32,h*.13,V(-h/2,-h*.14,'#ffffff62','#ffffff03'));txt(label,0,-1,Math.round(h*.457),{c:col==='dim'?'#eeeef0':'white',stroke:pal[4],sw:2.3,sh:pal[4],dy:2,blur:3})},1-press*.06)}
 function face(i,x,y,d,active=0,unknown=0,role=''){
@@ -60,7 +60,7 @@ function teamName(i,f,unknown=false){
  let x=mix(i?1260:340,i?1002:598,f),y=mix(123,55,f),s=mix(1,.802,f);
  local(x,y,()=>{
    if(f<1)fade(1-f,()=>{shadow('#1f253656',9,4);box(-177,-40,354,80,27,i?gr(-177,0,177,0,'#6e2c47d8','#672439ab'):'#123d75b8',i?'#fed0cbd4':'#c6ecffd4',1.8);off()});
-   const v=i?-1:1;txt(i?(unknown?'等待对手':'流光牌馆'):'星桥牌馆',-v*56,0,38,{width:175,c:unknown?'#eadce5':'white',sh:'#13163880'});
+   const v=i?-1:1;txt(i?(unknown?'等待对手':titles[1]):'星桥牌馆',-v*56,0,38,{width:175,c:unknown?'#eadce5':'white',sh:'#13163880'});
    box(v*99-48,-20,96,40,12,i?'#7021379d':'#1a498490',i?'#ffc7bd':'#bcddff',1.7);txt(i?'守擂':'攻擂',v*99,0,28,{width:59,sh:false})
  },s)
 }
@@ -109,7 +109,7 @@ function match(){
   local(800,539,()=>{g.scale(1,.15);halo(0,0,115-43*arc(v),'#1020456c')});
   coin(800,yf,pi*(blue(lineup[0])?8:7)*(v*.74+sm(v)*.26),z);
   fade(e(4.44,4.74),()=>{sparkles(800,414,203,13,t*.61);sparkle(724,339,11+3*sin(t*8));line(800,589,585,'#fff4d0');box(573,549,454,76,30,gr(573,0,1027,0,'#1d366d00','#1f3f81ed','#1d417bfa','#1f3a77e8','#1d366d00'));
-   txt((blue(lineup[0])?'星桥':'流光')+'牌馆先叫',800,586,43,{c:gold,stroke:'#57392e',sw:3});order(800,682,1)})
+   txt(titles[blue(lineup[0])?0:1]+'先叫',800,586,43,{c:gold,stroke:'#57392e',sw:3});order(800,682,1)})
  })
 
  for(const i of [1,3,0,2]){

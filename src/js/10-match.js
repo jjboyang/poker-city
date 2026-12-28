@@ -38,11 +38,12 @@ function actor(id,x,rig=false){
  return `<div class="actor ${team(id)} ${id===1||id===2?'robot':''}" style="--x:${x}px"><i class="portrait ${art[id]}${rig?' rig':''}">${rig?'<span class="joint fixed"></span>'+([1,2].includes(id)?'<span class="servo"></span>':'')+'<span class="joint limb"></span><span class="glare"></span>':''}</i><div class="tagplate">${suit(id)}　${nm[id]}</div></div>`
 }
 function home(){
+ lucky.start(false);
  resetMatch();showFlow('home',panorama()+`<section class="baseHome blue">${actor(0,268)+actor(1,600)}${crest()}<div class="gild">星桥牌馆</div><div class="homeStat">牌馆名望　${num(profileFame)}</div>${gem('match','开始攻擂')}</section>`)
 }
 function arenaMatch(forced=''){
  resetMatch(!!forced);
- showFlow('versus',panorama()+`<section class="duel" aria-label="星桥牌馆对阵流光牌馆">
+ showFlow('versus',panorama()+`<section class="duel" aria-label="星桥牌馆对阵${titles[1]}">
  ${crestPanel(0)+crestPanel(1)}${actor(0,164,true)+actor(3,1436,true)+actor(1,448,true)+actor(2,1152,true)}
  <div class="duelMark"><div class="vsSpace"><b class="gild">VS</b></div></div>
  <div id="coinMount" aria-hidden="true"></div>

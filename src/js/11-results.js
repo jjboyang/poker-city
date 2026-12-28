@@ -16,6 +16,7 @@ function finish(){
  r.fame=won?fameStep:-fameStep;
  r.outcome=r.lordWins?'地主方胜利':'农民方胜利';
  if(!practice&&appliedResult!==r){profileFame+=r.fame;appliedResult=r}
+ lucky.settle(r);
  ping(won?523:349,.35);ping(won?659:294,.35,.15);ping(won?784:220,.55,.32);
  announceWinner(r)
 }
@@ -25,7 +26,7 @@ function announceWinner(r){
   <div class="winBand"></div><div class="winFlare"></div>
   <div class="winBody"><div class="sideHat">${winners.map(id=>dressed(id,r.lordWins)).join('')}</div>
   <div class="victoryText">${branch}<b class="gild">${r.outcome}</b>${branch}</div>
-  <div class="winSide">${r.teamGain>0?'我方':'对方'}　·　${r.teamGain>0?'我 和 小蓝':'凌锋 和 小金'}</div></div>
+  <div class="winSide">${r.teamGain>0?'我方':'对方'}　·　${r.teamGain>0?'我 和 小蓝':nm[3]+' 和 小金'}</div></div>
  </section>`);
  root.classList.remove('inFlow');
  const el=$('journey').firstElementChild;
@@ -62,13 +63,15 @@ function resultPage(r){
  <div class="headLine"><span>对局队伍</span><span>${cupIcon}名望</span><span>${goldIcon}金币</span></div>
  <div role="list" class="teams">${teamLine(r,true)}${teamLine(r,false)}</div>
  </section></div>
- <div class="endButtons">${gem('home','返回','ink')}${gem('match','重新匹配')}</div>
+ <div class="luckyReceipt"><div id="earned9" hidden></div><div id="lcLine"></div></div>
+ <div id="lcActions" class="endButtons">${gem('home','回馆','ink')}${gem('match','重新匹配')}</div>
  ${feedback.length?btn('feedback','配合记录','endReview'):''}</section>`);
  root.classList.remove('inFlow');
  const box=$('journey');
  motion(box.querySelector('.summaryCard'),[{opacity:0,scale:'.95',translate:'0 33px'},{opacity:1,scale:'1',translate:'0 0'}],310);
  box.querySelectorAll('.teamLine').forEach((el,i)=>riseIn(el,245,150+i*105,16));
- riseIn(box.querySelector('.endButtons'),275,315,18)
+ riseIn(box.querySelector('.endButtons'),275,315,18);
+ lucky.presentRound(r)
 }
 
 function previewEnd(positive){
@@ -99,7 +102,7 @@ function exampleHand(){
 function quick(a){
  const chosen={boss:[2,0,3],middle:[1,2,0],fig:[2,0,3],toBlue:[2,0,3],toMe:[3,1,2],toRed:[1,2,0],blueLord:[3,1,2],myLead:[0,2,1],myLast:[1,2,0]}[a];
  if(!chosen)return false;
- resetMatch(false);blueFirst=blue(chosen[0]);
+ resetMatch(true);blueFirst=blue(chosen[0]);
  begin(6,{line:chosen,keep:true,example:a,snapshot:['fig','toBlue','boss'].includes(a)?exampleHand():null});return true
 }
 function matchClassic(){
@@ -120,12 +123,13 @@ function match(forced=''){
  return arenaMatch(forced)
 }
 function drawDock(){
- const menuList=[['','演示场景'],['fig','我次叫 · 自由叫分'],['boss','我当地主 · 托管'],['toBlue','小蓝接牌'],['toMe','我接牌'],['toRed','我交牌后观战'],['blueLord','小蓝当地主'],['middle','对方次叫当地主'],['myLead','我首叫'],['myLast','我末叫'],['redeal','全员不叫'],['threePass','连续三轮不叫'],['s3','地主出牌 · 托管'],['s7','帮小蓝改牌'],['s8','农民出牌'],['winDemo','结算 · 我方胜利'],['lossDemo','结算 · 我方失败'],['original','竞技场匹配']];
+ lucky.refresh();
+ const menuList=[['','演示场景'],['fig','我次叫 · 自由叫分'],['boss','我当地主 · 托管'],['toBlue','小蓝接牌'],['toMe','我接牌'],['toRed','我交牌后观战'],['blueLord','小蓝当地主'],['middle','对方次叫当地主'],['myLead','我首叫'],['myLast','我末叫'],['redeal','全员不叫'],['threePass','连续三轮不叫'],['s3','地主出牌 · 托管'],['s7','帮小蓝改牌'],['s8','农民出牌'],['winDemo','结算 · 我方胜利'],['lossDemo','结算 · 我方失败'],['original','竞技场匹配'],...lucky.scenes];
  const pre=['home','versus','toss','locked','clash','classic'].includes(view);
  const settings=pre?prefDrop('coinMode','抛币结果',[['defend','对方先叫'],['attack','我方先叫'],['random','随机抛币']],coinMode)+prefDrop('leadMode','我方先叫时首发',[[0,'本人首发'],[1,'小蓝首发']],leadMode):'';
  const controls=!view?btn('again',icon('again',21)+'重来')+btn('manual',manual&&matchId!==7?'手动 · 不限时':'倒计时',manual&&matchId!==7?'on':'',matchId===7):'';
  const paused=btn('pause',icon(hold?'play':'pause',20)+(hold?'继续':'暂停'),hold?'on':'',['result','home'].includes(view));
- $('dock').innerHTML=btn('match',icon('play',20)+'匹配入场','gold')+settings+prefDrop('jump','跳转到演示场景',menuList,'')+(pre?'':btn('boss','我当地主',example==='boss'?'on':'')+btn('toBlue','小蓝接牌',example==='toBlue'?'on':'')+btn('blueLord','小蓝地主',example==='blueLord'?'on':''))+'<span class="filler"></span>'+controls+paused+btn('rate',rate+'×')+btn('less',icon('full',22),'',false,'aria-label="隐藏演示栏"')
+ $('dock').innerHTML=btn('match',icon('play',20)+'匹配入场','gold')+lucky.shortcuts(pre)+settings+prefDrop('jump','跳转到演示场景',menuList,'')+(pre?'':btn('boss','我当地主',example==='boss'?'on':'')+btn('toBlue','小蓝接牌',example==='toBlue'?'on':'')+btn('blueLord','小蓝地主',example==='blueLord'?'on':''))+'<span class="filler"></span>'+controls+paused+btn('rate',rate+'×')+btn('less',icon('full',22),'',false,'aria-label="隐藏演示栏"')
 }
 function menu(){
  const bidding=sealed();
