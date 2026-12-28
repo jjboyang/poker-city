@@ -50,13 +50,14 @@ function tick(now){
 }
 function playMotion(){
  const paused=freezeGame();
- for(const a of root.getAnimations({subtree:true})){
-  // 关闭底牌弹层时不要重放已结束的换装、换座动画。
-  if(a.effect?.target?.closest('#scrim,#lc')||a.playState==='finished'||a.playState==='idle')continue;
+ root.getAnimations({subtree:true}).forEach(a=>{
+  // 对已结束的动画先暂停再播放会从头重播，尤其是保留末帧的换座动画。
+  // 弹层与幸运底牌按自己的节奏播放，牌桌暂停、变速只影响牌局。
+  if(a.effect?.target?.closest('#scrim,#lc')||a.playState==='finished'||a.playState==='idle')return;
   if(a.playbackRate!==rate)a.playbackRate=rate;
   if(paused&&a.playState==='running')a.pause();
   else if(!paused&&a.playState==='paused')a.play()
- }
+ })
 }
 document.addEventListener('visibilitychange',()=>{oldTs=performance.now();playMotion()});
 function aiBid(s){

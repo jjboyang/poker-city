@@ -1,7 +1,7 @@
 // 毫秒。以入桌为发牌起点，以亮出底牌为翻牌起点。所有动画使用局内时钟。
 const pace={
  dealAt:350, interval:44, fall:176, gather:1280, stack:1470, open:1700, bidAt:2070,
- confirm:55, flip:325, read:1750, offer:960, flight:405, gap:100,
+ confirm:55, fullBid:1200, flip:325, read:1750, offer:960, flight:405, gap:100,
  toHand:345, nearGap:80, inspect:600, insert:365, insertGap:66
 };
 const handY=750.5;
@@ -102,7 +102,9 @@ function earlyAction(yes){
 }
 function confirmLord(){
  landlord=bids.indexOf(high());exchange=landlord===1?-1:2-landlord;phase='confirm';render();
- schedule(reduced?0:pace.confirm,()=>{
+ // 叫满 3 分直接结束竞叫，保留读分时间，包括减少动效模式。
+ const readBid=high()===3?pace.fullBid:(reduced?0:pace.confirm);
+ schedule(readBid,()=>{
   phase='flip';render();ping(665);
   for(const el of $('people').querySelectorAll('.dsSeat:not([hidden]):is(.land,.farm)'))changeLook(el);
   schedule(reduced?900:pace.flip+pace.read,collectBottom)
@@ -223,7 +225,7 @@ function completeSeats(){
      {transform:'translate('+dx+'px,'+dy+'px)'},
      {transform:'translate('+dx*.48+'px,'+(dy*.50+curve)+'px) scale(.8)',offset:.53},
      {transform:'translate(0,0) scale(1.05)',offset:.91},{transform:'none'}
-    ],765,50,'cubic-bezier(.44,.06,.28,1)','both');
+    ],765,50,'cubic-bezier(.44,.06,.28,1)');
     riseIn(status,210,612,9)
    }
    if(transfer&&id===incoming)changeLook(el,dx||dy?325:70)

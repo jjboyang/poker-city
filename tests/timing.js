@@ -5,6 +5,8 @@
     const val=h=>h.map(c=>c.value).join();
     const clockStep=(ms)=>{while(ms>0){const step=Math.min(ms,20);tick(oldTs+step);ms-=step}};
     manual=false;
+    // 虚拟帧从整毫秒开始，避免累计 1200 毫秒时因小数误差少算一帧。
+    oldTs=Math.trunc(oldTs);
     // 单帧调用定时器，验证动画并发时牌权、牌数和加倍选择
     const raf=requestAnimationFrame;window.requestAnimationFrame=()=>{};
     for(let a=0;a<4;a++)for(let b=0;b<4;b++)if(blue(a)!==blue(b))for(let l=0;l<3;l++){
@@ -21,7 +23,11 @@
       eq(phase,'bid','start');
       for(let k=0;k<l;k++)sayBid(0);sayBid(3);
       eq(center().querySelectorAll('.card').length,0,'final bid');
-      eq(turnTime,55,'confirm time');next();
+      eq(turnTime,1200,'full bid reading time');
+      clockStep(1150);
+      eq(phase,'confirm','keep bid visible before reveal');
+      eq($('p'+line[l]).querySelector('.answer')?.textContent,'3 分','winning bid');
+      clockStep(50);
       eq(phase,'flip','reveal');
       eq([...center().children].every(c=>c.getAnimations().some(m=>m.effect.getTiming().duration===325&&m.effect.getTiming().delay===0)),true,'flip as one');
       eq(turnTime,2075,'flip plus read');

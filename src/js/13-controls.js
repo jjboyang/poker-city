@@ -104,7 +104,6 @@ function doAction(a){
  if(freezeGame()||phase==='done')return;
  if(a==='feedback')return showFeedback();
  if(a==='auto')return toggleAuto();
- if(a==='cheer'&&live()&&watchingBlue())return chatMenu();
 
  if(!threePassDemo&&!presetBid()&&a.startsWith('bid')&&phase==='bid'&&player()===0&&!auto)return sayBid(+a.at(-1));
  if(offered&&(a==='yes'||a==='no'))return earlyAction(a==='yes');

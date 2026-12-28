@@ -75,8 +75,6 @@
 #game #hand .planned{animation:previewUp .24s cubic-bezier(.22,.76,.27,1) both}
 #game #hand.freshPreview .planned{animation-delay:.47s}
 @keyframes previewUp{0%{transform:translateY(0)}73%{transform:translateY(-36px)}100%{transform:translateY(-32px)}}
-#actions .chip.cheer{padding:10px 22px;font-size:24px;color:#e4f7ff}
-#actions .cheer svg{color:#ffd56e;margin-right:4px;vertical-align:-4px}
 #game #bench.watchingMe .observe small{font-size:18px}
 @media(prefers-reduced-motion:reduce){#game #hand .planned{animation:none!important}}
 

@@ -102,8 +102,6 @@ function field(){
  if(live()){
    renderPlays();
    if(canPick())act=(p.lead?action('skip','不出')+clock()+hintButton():hintButton()+clock())+action('send','出牌','hot',true);
-   if(wait&&!delegated()&&phase==='play'&&!blueTurn())act=btn('cheer',icon('bot',25)+' 和小蓝商量','chip cheer');
-
  }else $('field').innerHTML=message?'<div class="prompt '+mode+'">'+message+(text?'<small>'+text+'</small>':'')+'</div>':'';
  actions.className=phase==='bid'?'bid':'';
  if(!(offered||phase==='double')||actions._content!==act)actions.innerHTML=act;
