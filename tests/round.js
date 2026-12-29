@@ -71,7 +71,7 @@
       if(canPick()){
        ok(buttons()===(p.lead?'skip,timer,hint,send':'hint,timer,send'),'turn clock');
        const key=$('actions').querySelector('[data-a=hint]');
-       ok(!!key.querySelector('.helperFace')===(ids[landlord]<2)&&key.textContent==='提示','hint by role');
+       ok(!!key.querySelector('.helperFace')===(ids[landlord]<2&&!delegated())&&key.textContent==='提示','hint by role');
        if(myMove()&&p.legal.length){
          local++;const time=elapsed;
          const hint=firstHint();

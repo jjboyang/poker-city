@@ -19,83 +19,6 @@ function finish(){
  ping(won?523:349,.35);ping(won?659:294,.35,.15);ping(won?784:220,.55,.32);
  announceWinner(r)
 }
-// 红狮和蓝鹰沿用入场队徽。两个阵营始终左右固定，击破方向由本局胜方决定。
-function crestClash(stage,won){
- const direction=won?1:-1,hit=675,burst=990;
- const fx=(el,frames,ms,delay=0,easing='linear')=>motion(el,frames,ms,delay,easing,'both');
- const pose=(x,s,tilt=0)=>({transform:'translateX('+x+'px) rotate('+tilt+'deg) scale('+s+')'});
- for(const side of [-1,1]){
-  const wins=side!==direction;
-  const group=document.createElement('div');
-  group.className='rush '+(side<0?'blue':'red')+(wins?' breaksThrough':' shattered');
-  group.innerHTML='<div class="rushTrail"></div><div class="rushBadge">'+crest()+'</div>';
-  stage.append(group);
-  const rest=side*114;
-  const drive=[
-   {...pose(side*1020,.75,side*14),opacity:0,easing:'ease-out'},
-   {...pose(side*360,1.08,-side*5),opacity:1,offset:.47,easing:'ease-in'},
-   {...pose(rest,1),offset:.65},{...pose(side*137,.94,side*6),offset:.72},
-   {...pose(side*115,1.02,-side*2),offset:.88},{...pose(rest,1),offset:1}
-  ];
-  fx(group,drive,900,hit-585);
-  const badge=group.querySelector('.rushBadge'),trail=group.firstElementChild;
-  if(wins){
-   motion(group,[pose(rest,1),{...pose(direction*69,1.18,-side*8),offset:.39},pose(direction*1010,1.04,-side*12)],460,burst,'ease-in','forwards');
-   fx(badge,[{opacity:1},{opacity:.96,offset:.67},{opacity:0}],435,burst);
-   fx(trail,[{scale:'1 1'},{scale:'1.65 2.3',opacity:1,offset:.64},{scale:'2 3.3',opacity:0}],545,burst)
-  }else{
-   // 仍是一面盾。击破那一帧才切成不规则碎片，沿着胜方的冲击方向飞散。
-   const edges=[[0,0],[36,0],[68,0],[100,0],[100,42],[100,100],[50,100],[0,100],[0,51]];
-   for(let i=0;i<edges.length;i++){
-    const a=edges[i],b=edges[(i+1)%edges.length],mid=[(a[0]+b[0])/2,(a[1]+b[1])/2];
-    const shard=badge.cloneNode(true);
-    shard.style.clipPath='polygon(47% 46%,'+a.join('% ')+'%,'+b.join('% ')+'%)';
-    group.append(shard);
-    const dx=side*(280+i%3*148)+(mid[0]-50)*4,dy=(mid[1]-49)*(6+i%4*1.6);
-    fx(shard,[{opacity:0,transform:'none'},{opacity:1,offset:.005},{opacity:.96,offset:.45},
-     {opacity:0,transform:'translate('+dx+'px,'+dy+'px) rotate('+(i%2?115:-107)+'deg) scale(.32)'}],430+i%4*45,burst,'ease-out')
-   }
-   fx(badge,[{opacity:1,filter:'brightness(1)'},{opacity:1,filter:'brightness(2.2)',offset:.98},{opacity:0}],112,burst-112);
-   fx(trail,[{opacity:1},{opacity:0,translate:side*500+'px 0',scale:'1 .18'}],245,burst,'ease-in')
-  }
- }
- stage.insertAdjacentHTML('beforeend','<div class="impactLight"></div><div class="impactWave"></div><div class="lightCut"></div>');
- fx(stage.querySelector('.impactLight'),[{opacity:0,scale:.3},{opacity:1,scale:1,offset:.14},{opacity:.47,scale:.65,offset:.48},{opacity:1,scale:1.6,offset:.64},{opacity:0,scale:'4 1.65'}],585,hit-30);
- fx(stage.querySelector('.impactWave'),[{scale:.05,opacity:0},{scale:.12,opacity:1,offset:.05},{scale:1.15,opacity:0}],410,hit,'ease-out');
- fx(stage.querySelector('.lightCut'),[{opacity:0,scale:'1 .18'},{opacity:1,scale:'1 1',offset:.24},{opacity:.75,offset:.78},{opacity:0,scale:'2.2 1.5'}],414,hit-20);
- fx(stage,[0,-10,8,-4,2,0].map(x=>({translate:x+'px '+x*.6+'px'})),185,hit);
- for(let i=0;i<46;i++){
-  const spark=document.createElement('i'),second=i%2;
-  spark.className='clashSpark';stage.append(spark);
-  const angle=i*2.4,d=210+i*37%395,dx=d*(Math.cos(angle)+(second?direction*.8:0)),dy=d*Math.sin(angle);
-  const line='rotate('+Math.atan2(dy,dx)+'rad)';
-  fx(spark,[{transform:line+' scaleX(.1)',opacity:0},{opacity:1,offset:.17},{opacity:.9,offset:.54},
-   {transform:'translate('+dx+'px,'+dy+'px) '+line+' scaleX('+(i%3+1)*.57+')',opacity:0}],375+i%7*42,(second?burst:hit)+i%5*15,'ease-out')
- }
-}
-function announceWinner(r){
- const won=r.teamGain>0,showAt=1370;
- showFlow('outcome',`<section class="sideWin ${won?'won':'lostGame'}" role="status">
-  <div class="clashStage" aria-hidden="true"></div>
-  <div class="winBand"></div><div class="winFlare"></div>
-  <div class="victoryText">${branch}<b class="gild">${r.outcome}</b>${branch}</div>
- </section>`);
- root.classList.remove('inFlow');
- const el=$('journey').firstElementChild;
- if(reduced)return schedule(760,()=>resultPage(r));
- crestClash(el.querySelector('.clashStage'),won);
- motion($('journey'),[{opacity:0},{opacity:1}],300);
- motion(el.querySelector('.winBand'),[{scale:'1 0.02',opacity:0},{scale:'1 .16',opacity:1,offset:.35},{scale:'1 1'}],295,showAt-70);
- motion(el.querySelector('.winFlare'),[{scale:'.08',opacity:0,rotate:'0deg'},{scale:'1.1',opacity:1,rotate:'13deg',offset:.27},{scale:'1.27',opacity:.5,rotate:'38deg'}],1460,showAt-60,'ease-out');
- motion(el.querySelector('.victoryText'),[{opacity:0,scale:'1.5'},{opacity:1,scale:'.94',offset:.65},{scale:'1'}],354,showAt+38);
- for(let i=0;i<28;i++){
-  const mote=document.createElement('i'),x=i%2?1:-1,y=Math.sin(i*3.7)*235;
-  mote.className='winDust';el.append(mote);
-  motion(mote,[{opacity:0,scale:'.24',translate:'0 0'},{opacity:1,offset:.29},{opacity:0,translate:x*(294+(i*97%400))+'px '+y+'px',scale:'1'}],780+i%6*95,showAt+55+i*10,'ease-out','both')
- }
- motion(el,[{opacity:1},{opacity:0,scale:1.08}],235,showAt+1275,'ease-in','both');
- schedule(showAt+1500,()=>resultPage(r))
-}
 const fameIcon=`<svg class="prizeIcon" viewBox="0 0 72 60" aria-hidden="true">
  <defs>
  <linearGradient id="fameFace" x2=".2" y2="1"><stop stop-color="#55b1ff"/><stop offset=".44" stop-color="#2670d7"/><stop offset="1" stop-color="#173b92"/></linearGradient>
@@ -128,9 +51,9 @@ function toggleFactors(open){
   motion(panel,[{opacity:0,scale:'.95'},{opacity:1,scale:'1'}],145)
  }
 }
-function resultPage(r){
+function resultMarkup(r){
  const won=r.teamGain>0,score=signed(r.teamGain);
- showFlow('result',`<section class="teamEnd ${won?'won':'lostGame'}" aria-label="本局结算">
+ return `<section class="teamEnd ${won?'won':'lostGame'}" aria-label="本局结算">
  <div class="summaryCard">
   <div class="endScene" aria-hidden="true"><div class="sceneArt"></div></div>
   <section class="reportBlock">
@@ -146,12 +69,8 @@ function resultPage(r){
  </div>
  ${factorPanel(r)}
  <div class="endButtons">${btn('home','结束攻擂','leaveArena')}${btn('match','继续攻擂','retryArena')}</div>
- </section>`);
- root.classList.remove('inFlow');
- const box=$('journey');
- motion(box.querySelector('.summaryCard'),[{opacity:0,scale:'.95',translate:'0 33px'},{opacity:1,scale:'1',translate:'0 0'}],310);
- box.querySelectorAll('.rewardLine,.roundStats').forEach((el,i)=>riseIn(el,225,110+i*65,12));
- riseIn(box.querySelector('.endButtons'),275,295,18)
+ <canvas id="reel" width="1600" height="900" aria-hidden="true"></canvas>
+ </section>`
 }
 
 function previewEnd(positive){

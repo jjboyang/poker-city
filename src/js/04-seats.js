@@ -176,6 +176,6 @@ function actors(){
 
 let shownHint=null;
 function hintButton(){
- if(!ourLord())return action('hint','提示','cool',!p.legal.length);
+ if(!ourLord()||delegated())return action('hint','提示','cool',!p.legal.length);
  return action('hint','<span class="helperFace" aria-hidden="true"><i class="portrait pal"></i></span><span>提示</span>','cool withBlue',!p.legal.length)
 }

@@ -42,6 +42,7 @@ function tick(now){
 
  if(callback&&!document.hidden&&!freezeGame()&&!(botHand&&manual&&matchId!==7)){
   elapsed+=dt;
+  if(view==="outcome"&&!reduced)paintOutcome(elapsed);
   if(!view&&phase==='flip'&&ids[landlord]!==0&&elapsed>=pace.offer&&!offered)offerDuringReveal();
   if(offered&&earlyPick===null&&!manual)offerElapsed+=dt;
   timing();

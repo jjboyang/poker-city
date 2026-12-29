@@ -16,7 +16,8 @@ function hintIntent(m){
 function renderBench(){
  const tip=$('advice'),key=$('actions').querySelector('[data-a="hint"]');
  tip.replaceChildren();tip.className='';tip.removeAttribute('style');
- if(!key||!canPick()||partnerCall)return;
+ // 本人当地主并交给小蓝后保留普通提示键，不再向本人解释预选牌或改牌。
+ if(!key||!canPick()||partnerCall||delegated())return;
  let text='';
  if(blueTurn()&&proposal)text=sayPlan();
  else if(myMove()&&!sel.size&&!shownHint&&p.legal.length){

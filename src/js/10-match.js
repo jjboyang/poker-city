@@ -19,6 +19,7 @@ function resetMatch(demo=false){
  points=opening=boardPoints();snapshot=null;initialIds=[];matchId=6;ids=[];p=null;landlord=-1;bids=[];
 }
 function showFlow(name,markup){
+ outcomeFrame=null;
  clearStrategy();clearBoosts();
  proposal=null;
  clearExits();counting=null;callback=null;moveDrag=null;modal='';hold=false;phase='journey';view=name;
@@ -28,6 +29,7 @@ function showFlow(name,markup){
  drawDock();playMotion()
 }
 function leaveFlow(){
+ outcomeFrame=null;
  view='';counting=null;$('journey').replaceChildren();root.classList.remove('inFlow')
 }
 function crestPanel(k,value){

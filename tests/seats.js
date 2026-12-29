@@ -116,7 +116,8 @@
    cases.push(line.join('')+' @'+lord+' -> '+names());
    if(lord===0||ids[landlord]===0)toggleAuto();
    until('outcome',230);
-   ok($('journey').querySelector('.victoryText').innerText.includes(p.winner==='landlord'?'地主方胜利':'农民方胜利'),'faction');advance();
+   const ourWin=historyList[0].teamGain>0;
+   ok($('journey').querySelector('header strong').textContent===(ourWin?'胜利':'失败'),'local outcome');advance();
    ok(view==='result'&&$('journey').querySelector('.teamCoin').innerText===signed(historyList[0].teamGain),'teams');
    ok(historyList.length===1&&callback===null&&$('journey').querySelectorAll('.rewardLine').length===2,'single hand');
    ok(!/三局|第.*局|加赛|VS|累计|下局/.test($('journey').innerText),'extra fields in result');
