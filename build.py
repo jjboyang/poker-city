@@ -2,6 +2,7 @@
 
 import argparse
 import base64
+import json
 from pathlib import Path
 import re
 
@@ -9,13 +10,21 @@ ROOT = Path(__file__).resolve().parent
 SRC = ROOT / "src"
 ASSETS = ROOT / "assets"
 OUT = ROOT / "dist" / "斗牌城_固定座位与闲家接牌.html"
-MIME = {".png": "image/png", ".webp": "image/webp"}
+AGENT = SRC / "agent"
+AGENT_OUT = OUT.with_name("斗牌城_Agent升级与晋升.html")
+MIME = {".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp"}
 
 
-def concatenate(directory, extension):
+def concatenate(directory, extension, overrides=None):
     parts = sorted((SRC / directory).glob("*." + extension))
     if not parts:
         raise ValueError(f"Missing {directory} files")
+    if overrides:
+        variants = {path.name: path for path in overrides.glob("*." + extension)}
+        unknown = variants.keys() - {path.name for path in parts}
+        if unknown:
+            raise ValueError(f"Unknown arena modules: {sorted(unknown)}")
+        parts = [variants.get(path.name, path) for path in parts]
     return "".join(path.read_text(encoding="utf-8") for path in parts)
 
 
@@ -27,28 +36,66 @@ def embed(match):
     return f"data:{MIME[path.suffix]};base64,{data}"
 
 
-def build():
+def build(integrated=False):
     page = (SRC / "index.template.html").read_text(encoding="utf-8")
-    for tag, directory, ext in [("{{styles}}", "styles", "css"), ("{{scripts}}", "js", "js")]:
+    arena = AGENT / "arena"
+    styles = concatenate("styles", "css")
+    scripts = concatenate("js", "js", arena / "js" if integrated else None)
+    if integrated:
+        styles += (arena / "settlement.css").read_text(encoding="utf-8")
+        # Keep the strict-mode directive at the start of the embedded game.
+        directive = '\n"use strict";\n'
+        if not scripts.startswith(directive):
+            raise ValueError("Expected the arena strict-mode directive")
+        bridge = (arena / "bridge.js").read_text(encoding="utf-8")
+        scripts = directive + bridge + scripts[len(directive):]
+    for tag, content in [("{{styles}}", styles), ("{{scripts}}", scripts)]:
         if page.count(tag) != 1:
             raise ValueError(f"Expected one {tag} in the template")
-        page = page.replace(tag, concatenate(directory, ext))
+        page = page.replace(tag, content)
+    return embed_assets(page)
+
+
+def embed_assets(page):
     page = re.sub(r"\{\{asset:([^}]+)\}\}", embed, page)
     if "{{asset:" in page:
         raise ValueError("Unresolved image path")
     return page.encode("utf-8")
 
 
+def build_agent():
+    page = (AGENT / "index.template.html").read_text(encoding="utf-8")
+    for path in sorted((AGENT / "styles").glob("*.css")):
+        key = path.stem.split("-", 1)[1]
+        tag = "{{style:" + key + "}}"
+        if page.count(tag) != 1:
+            raise ValueError(f"Expected one {tag} in the agent template")
+        page = page.replace(tag, path.read_text(encoding="utf-8"))
+    if "{{style:" in page or page.count("{{scripts}}") != 1:
+        raise ValueError("Unresolved agent template")
+    page = page.replace("{{scripts}}", concatenate("agent/js", "js"))
+    if page.count("{{arena}}") != 1:
+        raise ValueError("Expected one embedded arena")
+    # Escape HTML delimiters so the nested script cannot close the outer one.
+    arena = build(integrated=True).decode("utf-8")
+    literal = json.dumps(arena, ensure_ascii=False).replace("<", r"\u003c")
+    return embed_assets(page.replace("{{arena}}", literal))
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Compare with dist without writing")
+    parser.add_argument("--target", choices=("all", "arena", "agent"), default="all")
     args = parser.parse_args()
-    html = build()
-    if args.check:
-        if not OUT.exists() or OUT.read_bytes() != html:
-            raise SystemExit("dist is out of date. Run python build.py")
-        print(f"Verified: {OUT.name} ({len(html):,} bytes)")
-    else:
-        OUT.parent.mkdir(exist_ok=True)
-        OUT.write_bytes(html)
-        print(f"Built: {OUT.name} ({len(html):,} bytes)")
+    for target, path, builder in [("arena", OUT, build), ("agent", AGENT_OUT, build_agent)]:
+        if args.target not in ("all", target):
+            continue
+        html = builder()
+        if args.check:
+            if not path.exists() or path.read_bytes() != html:
+                raise SystemExit(f"{path.name} is out of date. Run python build.py")
+            print(f"Verified: {path.name} ({len(html):,} bytes)")
+        else:
+            path.parent.mkdir(exist_ok=True)
+            path.write_bytes(html)
+            print(f"Built: {path.name} ({len(html):,} bytes)")

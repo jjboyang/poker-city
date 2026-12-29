@@ -1,0 +1,59 @@
+#scene .cultivation .switchTrial{gap:8px;padding:0 13px;font:650 20px "PingFang SC","Microsoft YaHei",sans-serif;border:1.5px solid #ccedff;color:#fff;text-shadow:0 2px #16375c}
+#scene .switchTrial .sigil{height:22px;width:22px}
+.switchTrial b{color:#ffe9a1;font:800 18px Arial;letter-spacing:.3px;padding-left:8px;border-left:1px solid #a4cff28c}
+.switchTrial:after{position:absolute;inset:-6px;content:""}
+.switchTrial{position:relative}
+.simulator{display:flex;flex-direction:column;justify-content:space-between;padding:14px 19px 10px;background:linear-gradient(165deg,#1f416dcd,#122e58ba)}
+.simHeading strong{display:flex;align-items:center;gap:9px;font-size:23px;color:white}.simHeading svg{width:30px;height:30px}
+.simHeading>span{color:#9df0cf;font-size:20px}
+.simNumber{display:flex;align-items:center;justify-content:center;gap:24px}
+.simNumber label{display:flex;align-items:center;justify-content:center;gap:6px;background:#112d53;height:65px;width:188px;border-radius:15px;box-shadow:inset 0 3px 6px #0c2046;border:1.5px solid #6a91bd;color:#cde6ff;font-size:21px}
+#simCount{width:91px;font:bold 40px/1.2 Arial;text-align:center;color:white;background:none;border:0;padding:0;outline:0;user-select:text;-webkit-user-select:text}
+.simNumber label:focus-within{border-color:#ffe7a0}
+.simStep{width:58px;height:56px;border:1.5px solid #bdedff;border-radius:18px;color:white;font:bold 37px/1 Arial;box-shadow:0 3px #102447,inset 0 2px 3px #fff6;background:linear-gradient(#7dc4ff,#3369b3);text-shadow:0 2px #153668}
+.presetLine{display:flex;gap:10px}
+.quickGame{flex:1;height:48px;font-size:20px;border:1px solid #90b9e5a6;background:linear-gradient(#456897,#295488);border-radius:13px;box-shadow:0 2px 3px #0d244b88;text-shadow:0 2px #132d59}
+.quickGame:nth-last-child(-n+2){flex:1.22}
+.quickGame[aria-pressed=true]{background:linear-gradient(#fff2bd,#ffce62);border-color:#fff3cb;color:#6f3e13;text-shadow:none;box-shadow:0 2px #b37532}
+#simPreview{height:41px;border-top:1px solid #94bce05e;color:#d3e6ff;font-size:19px;padding-top:9px;white-space:nowrap}
+#simPreview b{color:#ffe294;font-size:21px}
+#simPreview em{color:#7bedc7;font-style:normal}
+.cityBox.trialPanel{width:800px;padding:26px 35px 30px}
+.cityBox.trialPanel h2{margin:0 0 19px}
+.trialPanel .planOptions{display:grid;grid-template-columns:1fr 1fr;gap:17px}
+.trialPanel .planOption{display:flex;align-items:center;gap:12px;padding:12px 16px 12px 10px;border:2px solid #7797bc;background:linear-gradient(130deg,#355e94,#18345de0);border-radius:16px;box-shadow:inset 0 2px 6px #add9ff40,0 4px 6px #071f4e73;text-align:left;text-shadow:0 2px 3px #143153}
+.trialPanel .planOption[aria-pressed=true]{border-color:#ffeaac;background:linear-gradient(106deg,#366da4,#254274 65%,#616185);box-shadow:inset 0 1px 7px #ffde8266,0 0 11px #ffdb8044}
+.optionArt{height:77px;width:83px;display:grid;place-items:center;background:radial-gradient(ellipse,#76e3ff60,transparent 73%)}
+.optionArt svg{width:76px;height:76px;filter:drop-shadow(0 5px 4px #09214988)}
+.optionCopy{display:grid;gap:6px}.optionCopy strong{font-size:24px;color:white}
+.optionCopy small{font:800 19px Arial;color:#ffe49e}.optionCopy em{font:600 18px Arial;color:#c2e4ff;padding-left:10px}
+.planOption i{margin-left:auto;display:grid;place-items:center;border-radius:50%;width:27px;height:27px;border:2px solid #84aecf;background:#0e2a51}
+.planOption[aria-pressed=true] i{background:linear-gradient(#fff7cd,#ffd66e);border-color:#ffe18b}
+.planOption[aria-pressed=true] i:before{content:"";width:12px;height:6px;transform:translateY(-2px) rotate(-45deg);border-left:3px solid #804717;border-bottom:3px solid #804717}
+.trialPanel .subNote{margin:17px 0 0!important;font-size:19px;color:#c6dfff}
+.trialPanel .actions{margin-top:19px}
+.trialPanel .modeNote{background:#102a4e7a;padding:21px;margin-top:19px;border-radius:15px;font-size:22px}
+.trialPanel .previewRaidA{display:flex;width:100%;align-items:center;gap:13px;margin-top:15px;padding:0 23px;min-height:76px;border-radius:16px;border:2px solid #86b5e2;background:linear-gradient(115deg,#345f99,#203e70);box-shadow:inset 0 2px 4px #bfe4ff45,0 3px 5px #07183442;color:#fff;font-size:24px;font-weight:700;text-shadow:0 2px 2px #102449}
+.trialPanel .previewRaidA svg{width:36px;height:36px}
+.trialPanel .previewRaidA small{margin-left:auto;font-size:20px;font-weight:600;color:#ffe3a0}
+.trialPanel .previewRaidA span{color:#ffe3a0;font:700 33px/1 Arial}
+.trialPanel .simulator{height:255px;margin-top:18px;padding:12px 23px}
+.trialPanel .simHeading svg{width:26px;height:26px;color:#ffdf95}
+.trialPanel .simNumber label{height:60px}.trialPanel .simNumber{gap:16px}
+.trialPanel .simNumber .simStep{width:61px;height:55px}
+.trialPanel .quickGame{font-size:21px}
+.trialPanel #simPreview{font-size:21px}.trialPanel #simPreview b{font-size:23px}
+.overview .actions svg.hallGlyph{width:33px;height:33px;filter:drop-shadow(0 2px 1px #612a00a6)}
+#scene .autoProfile .levelstrip .track i{animation:none;transition:none}
+.autoProfile .levelstrip>small{min-width:125px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.autoProfile .levelstrip strong{white-space:nowrap;transform-origin:center}
+.autoProfile .basic{position:relative}
+.profileEarn{position:absolute;bottom:calc(100% + 10px);left:50%;transform:translate(-50%,8px) scale(.95);opacity:0;pointer-events:none;display:flex;align-items:center;justify-content:center;gap:18px;white-space:nowrap;padding:8px 26px;border:1.6px solid #a4e7ff;border-radius:28px;color:#fff;font-size:22px;text-shadow:0 2px #13315a;box-shadow:inset 0 2px 4px #e2f8ff4a,0 5px 12px #14366955;background:linear-gradient(#295782f5,#102951fa);transition:transform .22s,opacity .2s}
+.profileEarn strong{color:#95ffdb;font:750 25px "PingFang SC",sans-serif}
+.earning .profileEarn,.gained .profileEarn{opacity:1;transform:translate(-50%,0)}
+.earning .levelstrip .track i:after{content:"";position:absolute;right:-3px;height:100%;width:8px;background:white;box-shadow:0 0 14px 5px #fff0ae;border-radius:8px}
+.gained .profileEarn.gainLevel{background:linear-gradient(120deg,#1e3c6b,#436492,#1b3c69);border-color:#ffe293;box-shadow:inset 0 1px 5px #fff3cd77,0 0 12px #ffe8949c}
+.profileEarn.gainLevel span{color:#ffe395;font-size:25px;font-weight:bold}
+.profileEarn.gainLevel:before,.profileEarn.gainLevel:after{content:'✦';color:#fff1a1;text-shadow:0 0 8px #ffba45}
+.statFloat{position:absolute;left:50%;bottom:0;transform:translate(-50%,100%);border-radius:18px;padding:3px 16px;color:#a6ffdc;white-space:nowrap;background:linear-gradient(#173d69,#102846);border:1px solid #80bbd7;font-size:19px;box-shadow:0 2px 4px #032b5d6b;animation:statEarn 1.65s both;pointer-events:none}
+@keyframes statEarn{0%{opacity:0;translate:0 8px}18%,80%{opacity:1;translate:0 0}100%{opacity:0;translate:0 -4px}}

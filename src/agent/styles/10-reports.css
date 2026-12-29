@@ -1,0 +1,34 @@
+
+.visitShade{background:#101c3bb8;backdrop-filter:blur(8px)}
+.bulletin{position:relative;width:905px;height:626px;top:23px;padding:62px 34px 34px;border-radius:41px;border:4px solid #78402a;background:linear-gradient(170deg,#fff5cc,#ffdda3 38%,#efae72);box-shadow:inset 0 6px 2px #fffce5,inset 0 -8px 3px #d3894a,0 15px 29px #130f2466;color:#562e20;text-shadow:none;animation:boardPop .32s cubic-bezier(.21,.92,.34,1.14)}
+@keyframes boardPop{from{opacity:0;transform:scale(.9) translateY(22px)}}
+.bulletin header{position:absolute;width:442px;top:-47px;left:50%;transform:translateX(-50%);filter:drop-shadow(0 5px 2px #73320850)}
+.bulletin header:before,.bulletin header:after{content:"";position:absolute;top:30px;left:-56px;width:112px;height:80px;clip-path:polygon(0 5%,100% 0,100% 82%,54% 100%,0 95%,14% 50%);background:linear-gradient(165deg,#fa5f37,#b12519 68%,#791525 70%)}
+.bulletin header:after{left:auto;right:-56px;transform:scaleX(-1)}
+.bulletin h2{margin:0;position:relative;z-index:1;line-height:82px;text-align:center;font-size:44px;font-weight:900;letter-spacing:4px;color:#fffbe5;border:3px solid #98221a;border-radius:23px 23px 14px 14px;background:linear-gradient(#ff8054,#ef412f 42%,#ca2219);text-shadow:0 4px #9c241c,0 1px 4px #691223;box-shadow:inset 0 4px #ffbe86,inset 0 -5px #af171b,0 4px #811818}
+.bulletin h2:before,.bulletin h2:after{content:'◆';font:24px Arial;color:#ffcd72;margin:0 42px;vertical-align:5px}
+.visitClose{position:absolute;top:-23px;right:-18px;border-radius:50%;border:4px solid #fff9de;box-shadow:0 0 0 3px #8a311f,0 6px 10px #60200e88,inset 0 4px #ffb590,inset 0 -4px #b21f19;width:78px;height:78px;background:linear-gradient(#ff8562,#e62e20 64%,#d1261e);font:900 64px/62px Arial;color:white;text-shadow:0 3px #aa281e;display:grid;place-items:center}
+.visitWell{height:100%;padding:5px 4px 5px 11px;border-radius:24px;background:#cf9569;box-shadow:inset 0 5px 6px #74371d8c,0 2px 1px #fff5cf}
+.visitList{overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;height:100%;border-radius:17px;padding:10px 10px 10px 4px;scrollbar-color:#ffdb9d #b57b523d;scrollbar-width:thin}
+.visit{display:grid;grid-template-columns:124px 1fr 144px;align-items:center;background:linear-gradient(#fff8e5,#ffe7c8);border-radius:18px;border:2px solid #ad6941;box-shadow:inset 0 3px #fffef4,inset 0 -5px #edc299,0 4px 3px #7e361f44;height:117px;overflow:hidden;text-align:left;animation:visitPop .28s ease-out calc(var(--order)*45ms) backwards}
+@keyframes visitPop{from{transform:translateY(9px);opacity:0}}
+.visit+.visit{margin-top:11px}
+.guest{justify-self:center;width:89px;height:89px;border-radius:18px;background:var(--portrait) center top/cover no-repeat,linear-gradient(145deg,#88defa,#3977ab);border:4px solid #fffdf5;box-shadow:0 0 0 2px #b67a48,0 3px 4px #6b331c66}
+.visitCopy>div{display:flex;align-items:center;gap:17px}.visitCopy strong{font-size:29px;font-weight:900;line-height:36px}.visitCopy span{padding:1px 13px 2px;font-size:20px;border-radius:18px;background:#ffdfae;color:#aa4a1b;border:1px solid #edbd83;font-weight:700}
+.held .visitCopy span,.safe .visitCopy span{background:#d6f2d8;border-color:#9ed0a3;color:#19715a}.breach .visitCopy span{background:#ffded1;color:#b53221;border-color:#f1ac98}
+.visitCopy p{font-size:25px;font-weight:600;margin:7px 0 0;line-height:33px;color:#76442b}
+.visitCopy b{font-size:29px;color:#d4441a;font-weight:900}
+.visit aside{height:100%;border-left:2px solid #e4b995;background:#d48c4522;box-shadow:inset 2px 0 #fff8df99;display:grid;justify-items:center;align-content:center;gap:2px}
+.visit aside i{display:grid;place-items:center;width:68px;height:65px;filter:drop-shadow(0 3px 2px #91452c4d)}.visit aside img.icon,.visit aside svg{width:66px;height:65px;object-fit:contain}
+.visit time{font-weight:700;font-size:20px;color:#8a5335;line-height:27px}
+.trialPanel .examShortcut.visitDebug{left:34px;right:auto}
+@media(prefers-reduced-motion:reduce){.visit,.bulletin{animation:none}}
+
+.cityBox.trialPanel h2{justify-content:center;padding:0;letter-spacing:0;font-size:29px}
+.visit aside img.icon{height:73px;width:73px;transform:translate(-3px,-7px)}
+.guest0{--portrait:url({{asset:agent/guest-0.png}})}
+.guest1{--portrait:url({{asset:agent/guest-1.png}})}
+.guest2{--portrait:url({{asset:agent/guest-2.png}})}
+.guest3{--portrait:url({{asset:agent/guest-3.png}})}
+.guest4{--portrait:url({{asset:agent/guest-4.png}})}
+.guest5{--portrait:url({{asset:agent/guest-5.png}})}

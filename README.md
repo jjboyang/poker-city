@@ -1,4 +1,34 @@
-# 斗牌城 · 单局攻擂
+# 斗牌城 · 单局攻擂与 Agent 成长
+
+[融合版试玩文件](dist/斗牌城_Agent升级与晋升.html) · [融合版源码](src/agent/) · [美术资源](assets/agent/)
+
+在 GitHub 文件页点击 **Download raw file**，下载后可直接用浏览器打开。融合版从大厅进入，包含牌馆攻擂、培养、晋升考试、见闻册、好友集、纪念册、离线见闻和守擂战报。默认使用 PLAN A，在大厅的「调试」里可以切换成长方案。
+
+## 融合版开发
+
+使用 Python 3 标准库在仓库根目录构建。默认同时生成两个 HTML，单独更新融合版可用 `python3 build.py --target agent`，单独更新攻擂版可用 `python3 build.py --target arena`。
+
+```sh
+python3 build.py
+python3 build.py --check
+node tests/agent-growth.cjs
+node tests/agent-settlement.cjs
+node tests/agent-preview.cjs
+```
+
+三个 Node.js 用例检查连续 28 局的成长提示、结算入账、调试预览和返回大厅。生成文件由构建脚本维护，修改源文件后请一并更新对应的 `dist/` 文件。
+
+| 功能 | 维护位置 |
+| --- | --- |
+| 入口与样式 | [模板](src/agent/index.template.html) 按标签引入 [样式](src/agent/styles/)，脚本按文件名顺序拼接 |
+| 生活、好友与照片 | [事件](src/agent/js/02-life-events.js)、[奖励](src/agent/js/06-life.js)、[见闻册](src/agent/js/07-album.js) |
+| 培养与晋升 | [培养](src/agent/js/05-training.js)、[残局](src/agent/js/09-endgame.js)、[考试](src/agent/js/10-exam.js)、[成长方案](src/agent/js/11-plans.js) |
+| 战报与大厅 | [战报](src/agent/js/14-reports.js)、[大厅](src/agent/js/16-lobby.js) |
+| 攻擂结算 | [大厅接收结算](src/agent/js/15-arena.js)、[对局消息](src/agent/arena/bridge.js)、[成长信息条](src/agent/arena/settlement.css) |
+
+融合版从 [单局攻擂源码](src/js/) 构建嵌入牌桌，复用攻擂模板、样式和素材。[融合版牌桌目录](src/agent/arena/js/) 下的同名模块优先于共享模块，仅在融合版中使用。修改这些模块对应的单局逻辑时，需同时检查两个版本。
+
+## 单局攻擂
 
 [下载离线原型](https://raw.githubusercontent.com/jjboyang/poker-city/main/dist/斗牌城_固定座位与闲家接牌.html) · [美术资源目录](assets/) · [交互源码](src/) · [回归测试](tests/)
 

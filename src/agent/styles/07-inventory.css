@@ -1,0 +1,42 @@
+
+.haul .hArt .xpGem{display:grid;width:112px;height:112px;font-size:40px}
+.calmGifts *{animation:none!important}
+.lvFlight,.lvFocusLayer,.lvStage{position:absolute;inset:0;pointer-events:none}
+.lvFlight{z-index:9}
+.lvFlight>div{position:absolute;top:0;left:0}
+.lvCoin,.lvXp{width:80px;height:80px;margin:-40px;filter:drop-shadow(0 0 9px #ffdf85)}
+.lvXp{z-index:1}
+.lvCoin img.icon,.lvXp .xpGem{width:100%;height:100%}
+.lvDelta{font:bold 28px Arial;color:#ffed9d;text-shadow:0 2px 3px #442d1c,0 0 7px #553116;white-space:nowrap}
+.lvSeed,.lvTail{width:21px;height:21px;margin:-10px;border-radius:50%;background:#fffee7;box-shadow:0 0 7px #fff,0 0 14px 5px #65eaff;position:absolute;left:0;top:0}
+.lvFocusLayer{z-index:-1;background:radial-gradient(ellipse 52% 70% at 46% 46%,#0c2753ab,#0a224a6b 75%,#10254533)}
+.hPal .hitXP{left:62%;top:42%}
+.lvStage{isolation:isolate;z-index:1}
+.lvPose{position:absolute;left:-437.5px;top:0;width:760px;height:490px;background:var(--matchPal) no-repeat 0 0 /1050px auto;clip-path:polygon(58% 0,100% 0,100% 100%,54% 100%,58% 48%,56.4% 44%,56.4% 28%,59% 24%);transform-origin:80% 94%}
+.lvFlash,.lvBloom,.lvAura,.lvSun{position:absolute;left:202px;top:215px;width:224px;height:224px;margin:-112px;background:radial-gradient(closest-side,white,#fff8bd 17%,#ffd15a96 35%,#ffe58400)}
+.lvFlash:after,.lvBloom:after{content:'';position:absolute;inset:46% -29%;background:radial-gradient(closest-side,#fff,#fff9,transparent);transform:rotate(-12deg)}
+.lvAura{left:-86px;top:-52px;width:513px;height:535px;margin:0;z-index:-1;background:radial-gradient(closest-side,transparent 28%,#7aefff36 55%,transparent 81%)}
+.lvCircle{position:absolute;bottom:2px;left:-52px;width:456px;height:93px;border:4px solid #fff6bf;border-radius:50%;box-shadow:0 0 13px 4px #69ecff,inset 0 0 16px #54f5ff}
+.lvCircle:before{content:'';position:absolute;inset:8px 33px;border:3px solid #bcffff;border-radius:50%}
+.lvTrick{position:absolute;left:-44px;top:-59px;padding:6px;width:88px;height:118px;border-radius:11px;background:linear-gradient(135deg,#fff8b7,#df8e22,#fff8ce);box-shadow:0 0 16px #fffcc1,0 0 30px #83f4ff;z-index:2}
+.lvTrick div{border-radius:8px;display:grid;place-items:center;width:100%;height:100%;background:linear-gradient(139deg,#5ddffe,#3267bd 50%,#133978 51%,#386bc6);color:#ffe18a;font:700 68px Georgia;box-shadow:inset 0 0 0 4px #225192,inset 0 0 0 6px #ffc751}
+.lvTail{background:#fff7bd;box-shadow:0 0 12px 4px #ffcd4c,0 0 18px #ffec85}
+.lvBloom,.lvSun,.lvTwinkle,.lvSuit{position:absolute;left:565px;top:208px}
+.lvSun{width:620px;height:620px;margin:-310px;background:repeating-conic-gradient(#ffeda085 0deg,#fffbd759 5deg,transparent 6deg,transparent 15deg);mask-image:radial-gradient(circle closest-side,#000 0%,transparent 97%)}
+.lvTwinkle,.lvSuit{color:#ffdf7d;font-size:34px;width:36px;height:36px;line-height:1;text-align:center;margin:-18px;filter:drop-shadow(0 0 6px #ffbc35)}
+.lvTwinkle{background:#fffbd7;clip-path:polygon(50% 0,61% 36%,94% 50%,61% 62%,50% 100%,39% 62%,6% 50%,39% 36%)}
+.lvTicket{width:424px;position:absolute;z-index:3;left:353px;top:38px;display:flex;align-items:center;flex-direction:column;filter:drop-shadow(0 5px 6px #09214b75);text-align:center}
+.lvMedal{height:124px;display:flex;justify-content:center}
+.lvWings{width:260px;height:130px}
+.lvRibbon{margin-top:-28px;position:relative;font-weight:850;font-size:29px;color:#fff8df;letter-spacing:1px;padding:5px 38px 8px;line-height:1.2;white-space:nowrap;background:linear-gradient(#fff9bf,#e09729);clip-path:polygon(0 9%,24% 3%,50% 0%,76% 3%,100% 9%,94% 53%,100% 99%,50% 92%,0 99%,6% 53%);isolation:isolate}
+.lvRibbon:before{content:'';position:absolute;inset:3px 5px 4px;background:linear-gradient(#4fb4ed,#2263b6 48%,#123d8d 51%,#3266c0);clip-path:inherit;z-index:-1}
+.lvNew{display:flex;justify-content:center;align-items:baseline;gap:6px;line-height:1.08;font:1000 italic 62px/1.1 Arial,sans-serif;letter-spacing:-2.5px;color:#ffef9c;-webkit-text-stroke:9px #173567;paint-order:stroke fill;filter:drop-shadow(0 4px 0 #12294b);text-shadow:none}
+.lvNew b{font-size:105px;letter-spacing:-5px;color:#fff1a1}
+.lvNew em{font-style:normal;font-size:23px;color:white;letter-spacing:0;margin-left:14px;align-self:center;border:2px solid #fff5be;border-radius:16px;padding:6px 10px;background:#117c83;-webkit-text-stroke:0}
+.lvTicket .boostB{background:linear-gradient(#315991,#112f5a 80%);border:2px solid #a9dfff;border-radius:36px;box-shadow:inset 0 2px 5px #c9e4ff63;margin-top:13px;padding:11px 21px;gap:19px;color:white;white-space:nowrap}
+.lvTicket .boostB span{font-size:24px;gap:7px}
+.lvTicket .boostB b{font-size:28px}
+.lvTicket .boostB span+span{border-left:1px solid #bad8ff73;padding-left:18px}
+.haul,.haulVeil{overflow:clip}
+.haul .haulHint{pointer-events:auto}
+

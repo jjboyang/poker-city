@@ -1,0 +1,25 @@
+
+.cityBox.trialPanel h2{justify-content:flex-start;padding-left:6px;line-height:42px}
+.trialPanel .examShortcut{position:absolute;right:34px;top:21px;display:flex;gap:9px;align-items:center;padding:0 18px;height:49px;border-radius:26px;border:1.6px solid #ffebbc;background:linear-gradient(#fff6ce,#ffda73 62%,#ffc04c);color:#62390d;box-shadow:inset 0 2px 4px #fff9,0 3px 0 #95612e,0 5px 9px #10234788;font-size:22px;font-weight:700}
+.trialPanel:has(.debugFoot) .examShortcut{top:17px}
+.examShortcut svg{width:28px;height:28px;filter:drop-shadow(0 1px 1px #71421070)}
+.examShortcut span,.quickPlay b{font:700 32px/1 Arial}
+.cityBox.examPicker{width:784px;padding:31px 38px 30px}
+.examPicker .examChoices{display:grid;gap:17px;text-align:left}
+.examChoices>div{background:linear-gradient(110deg,#446da6,#264978 75%,#335d91);box-shadow:0 4px 9px #10254d77,inset 0 1px 6px #caeaff4d;border:2px solid #85abd9;border-radius:19px;overflow:hidden}
+.examChoice{display:flex;align-items:center;width:100%;gap:22px;padding:18px 25px;text-align:left;text-shadow:0 2px 3px #172e54;color:white}
+.examChoice:hover{background:#abdfff16}
+.examChoice .palPic{display:block;width:102px;height:102px;border:3px solid #ffe4a3;box-shadow:0 4px 8px #0e1b3f80;flex:none;border-radius:50%}
+.examChoiceText{display:grid;gap:4px;flex:1;line-height:1.3}
+.examChoiceText small{font-size:21px;color:#ffe2a1;font-weight:650}
+.examChoiceText strong{font-size:30px}
+.examChoiceText span,.examPicker .endDebug span{font-size:20px;color:#d3e7ff;font-weight:500}
+.examChoice .quickPlay{display:flex;align-items:center;justify-content:center;gap:8px;min-width:120px;height:54px;border-radius:32px;background:linear-gradient(#fff6bb,#ffd35a 65%,#ffbd3d);border:2px solid #ffedbc;box-shadow:0 3px 0 #ac6a21,0 5px 9px #10234766;color:#62390d;font-size:24px;font-weight:700;text-shadow:none}
+.examPicker .endDebug{background:#102c5166;padding:12px 25px;justify-content:flex-start;border-top:1px solid #bbdafa55;gap:24px}
+.examPicker .endDebug input{width:194px;height:50px;font-size:22px}
+.examPicker .subNote{margin:18px 0 0!important;font-size:21px}
+.examPicker .actions{margin-top:17px}
+.examPicker .examChoiceText strong{color:#fff}
+.examPicker input[aria-invalid=true]{border-color:#ffc188}
+.examPicker input[aria-invalid=true]+span{color:#ffda9a}
+

@@ -1,0 +1,2 @@
+const arenaDocument={{arena}};
+bootLife();

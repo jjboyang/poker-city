@@ -1,0 +1,120 @@
+
+
+.abShade{background:#0d21396e;backdrop-filter:blur(6px)}
+.abBook.lifeSheet,.abDetail.lifeSheet{border:3px solid #ead5a4;border-radius:38px;background:linear-gradient(125deg,#263f76,#193262 52%,#223d72);box-shadow:0 7px 0 #132747,0 14px 24px #081e4077,inset 0 0 0 4px #122651,inset 0 0 0 5px #b0bfda88,inset 0 0 30px #06193c99}
+.abBook.lifeSheet{width:calc(1240px + var(--extra)*.45);height:684px;grid-template-columns:364px 1fr;gap:0;padding:0}
+.abBook aside{border-radius:34px;box-shadow:inset -6px 0 17px #0c1c43aa,4px 0 8px #0a183b99,inset 0 0 0 5px #193359,inset 0 0 0 6px #aac9ea6b;background:linear-gradient(115deg,#172f5c,#315494 60%,#153266);padding:0 26px;text-align:center;min-width:0}
+.abBook h2,.abDetail h2{margin:0;font-size:36px;justify-content:center}
+.abBook h2{height:81px;gap:18px;letter-spacing:3px}
+.abBook h2 svg{width:51px;height:51px;transform:rotate(-9deg)}
+.abCover{position:relative;height:346px;border-radius:25px;border:4px solid #7bb7f7;box-shadow:0 0 0 3px #172f62,0 6px 10px #06163680}
+.abPicture,.abSprite{display:block;width:100%;height:100%;background-repeat:no-repeat;border-radius:inherit}
+.abPicture{background-size:300% 200%}
+.abCover i{border-radius:20px}
+.abCover b{position:absolute;bottom:-21px;left:19%;width:62%;font-size:29px;letter-spacing:4px;line-height:48px;background:linear-gradient(#fff9e7,#ffdfae);border:2px solid #fff6dc;box-shadow:0 4px 0 #9b6f40,0 6px 6px #17315477;color:#202d4b;border-radius:14px;transform:rotate(-2deg)}
+.abCover b:before,.abCover b:after{content:"✦";color:#ce8f33;font-size:19px;margin:0 10px}
+.abStatus{margin:35px auto 10px;background:linear-gradient(#beffe8,#54eecb);color:#142f51;box-shadow:0 2px 2px #071b3a;border:2px solid #d2ffe9;width:118px;border-radius:22px;line-height:34px;font-size:23px}
+.abPower{display:flex;justify-content:center;align-items:center;width:100%;gap:9px;font-size:23px;color:#d9efff;height:48px}
+.abPower strong{color:#fff;font-size:25px}.abPower>*:first-child{width:30px;height:34px}
+.abGauge,.abProgress{border:2px solid #6791be;background:#0e234a;border-radius:19px;box-shadow:inset 0 3px 3px #0a214a66;overflow:hidden;height:22px;margin:0 9px}
+.abGauge i,.abProgress i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#87ff80,#33efed);box-shadow:inset 0 3px 3px #fff9}
+.abBook .fastTime{margin-top:14px;padding:0;border:0}.abBook .jump{height:53px;font-size:21px}
+.abRings{position:absolute;left:338px;inset-block:135px 45px;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none;z-index:5}
+.abRings i{width:55px;height:20px;border-radius:50%;border-top:11px solid #d9e5f2;box-shadow:0 -2px #fff;filter:drop-shadow(0 4px 2px #112344cc)}
+.abRight{padding:10px 17px 6px 8px;display:grid;grid-template-rows:84px minmax(0,1fr) 88px;min-width:0;min-height:0}
+.abRight nav{display:flex;gap:14px;align-items:end;padding:0 0 0 44px}
+.abTab,.abClose{border:2px solid #88adde;background:linear-gradient(#587aba,#2e508f 52%,#213f79);color:white;box-shadow:0 1px 4px #0c214b88,inset 0 2px 4px #c9e5ff55}
+.abTab{position:relative;flex:1;height:60px;border-radius:21px 21px 0 0;font-size:27px;text-shadow:0 2px 2px #132c58;font-weight:800}
+.abTab.chosen{background:linear-gradient(#fff8e2,#ffda91);color:#142849;border-color:#ffe2a8;text-shadow:0 1px white;box-shadow:inset 0 0 0 2px #edc284,inset 0 6px 3px #fff9,0 3px 4px #67421255;z-index:2}
+.abTab.chosen:after{content:"";position:absolute;width:19px;height:19px;bottom:-10px;left:calc(50% - 10px);background:#ffdc97;transform:rotate(45deg);box-shadow:2px 2px 2px #a57c4670}
+.abClose{flex:none;width:55px;height:55px;line-height:42px;font:600 43px/45px Arial;border-radius:50%;color:#fff5dd;border-color:#ffe6b1;align-self:flex-start;margin:6px 0 0}
+.abRed{position:absolute;right:7px;top:-5px;display:block;width:22px;height:22px;border-radius:50%;border:2px solid #ffddbb;background:radial-gradient(circle at 35% 25%,#ffb39a,#ff4349 50%,#d82a0d);box-shadow:0 2px 4px #5c272677}
+.abPaper,.abGiftBody,.abClue,.abSpread{color:#182e52;border:3px solid #fffaf2;border-radius:20px;background:radial-gradient(ellipse,#fffcf6,#fcf4e9 75%,#f8eadb);box-shadow:0 5px 0 #cebaa4,0 9px 11px #0d1d40aa,inset 0 0 0 1.5px #d9c5ac,inset 0 0 12px #f0dfca}
+.abPaper{overflow:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#c4af92 transparent}
+.abLeaf{height:100%;padding:0 28px 0 36px;animation:abOpen .28s ease-out both;transform-origin:left center}
+@keyframes abOpen{from{opacity:.5;transform:perspective(1800px) rotateY(-8deg) translateX(8px)}}
+.abRow{display:grid;grid-template-columns:155px 1fr auto;gap:21px;align-items:center;height:33.333%;border-bottom:2px dashed #b9bfca}
+.abRow:last-child{border-bottom:none}
+.abSnap{position:relative;display:block;width:100%;touch-action:pan-y}
+.abStamp{display:block;width:100%;height:124px;background:white;padding:8px;border:1px solid #deccb5;border-radius:8px;box-shadow:0 3px 4px #7a5e403d;outline:3px dotted #fffdf6;outline-offset:-2px;transform:rotate(-1deg)}
+.abStamp i{border-radius:4px}
+.abStamp .abPicture,.abMount .abPicture{background-size:300% 250%}
+.abStamp .abPicture,.abMount .abPicture{background-position-y:var(--abY)!important}
+.abRow:nth-child(even) .abStamp{transform:rotate(1deg)}
+.abCopy{min-width:0}.abCopy:last-child{grid-column:2/-1}
+.abCopy strong{display:flex;align-items:center;gap:12px;font-weight:800;font-size:27px;line-height:1.24;color:#112549}
+.abCopy em{font:700 17px/28px inherit;background:#ffe19d;color:#95511d;border-radius:12px;padding:2px 7px;font-size:18px;font-style:normal}
+.abCopy time{display:block;color:#627494;font-size:19px;margin:3px 0}
+.abCopy p{font-size:21px;font-weight:600;line-height:1.33;margin:4px 0 0;text-wrap:pretty}
+.abWin{width:202px;display:grid;grid-template-columns:58px 1fr;gap:9px;align-items:center;padding:10px;background:#f2e6d5b8;border:1.5px solid #e7d4be;border-radius:16px}
+.abWin>i,.abGift>i{display:grid;place-items:center;width:55px;height:55px;filter:drop-shadow(0 2px 2px #8657284d)}
+.abWin>i>*:not(.journalArt),.abGift>i>*:not(.journalArt){width:100%;height:100%;object-fit:contain}
+.abWin svg path{fill:#4fdb7e;stroke:#028957;stroke-width:1.2}
+.abWin span{font-size:19px;line-height:1.24}.abWin b{display:block;font-size:25px;color:#087763}.abWin b{white-space:nowrap}.abWin small{font-size:17px;color:#73675f}
+.abWin.paid{background:transparent;border-color:transparent;opacity:.73}
+.abRight footer{display:flex;align-items:center;gap:22px;padding:8px 22px 0 42px;font-size:23px}
+.abRight footer>span{margin-right:auto}
+.abRight footer b{color:#ffe6a9;font-size:26px}
+.abRight footer .cta{width:264px;font-size:27px}
+.abTurn{position:relative;color:#ffe19c;padding:8px 18px}
+.abTurn .abRed{right:-5px;top:-1px}
+.abPresent .abRed{right:29px;top:3px}.abPresent{position:relative;height:140px;width:187px;border-left:2px solid #decebb;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.abPresent .abSprite{height:85px;width:108px;mix-blend-mode:multiply}
+.abPresent span{background:#ecdec9;color:#5d462c;border-radius:28px;width:137px;line-height:39px;font-size:21px}
+.abPresent.ripe span{background:linear-gradient(#fffacb,#ffce4d 72%,#ffb021);box-shadow:0 3px 0 #ae6427,inset 0 0 0 2px #ffe28a,0 4px 6px #93632055;border:2px solid #ffd35c;color:#6a370b;font-size:23px;font-weight:800}
+.ripe .abSprite{animation:abWiggle 3s ease-in-out infinite;transform-origin:center bottom}
+@keyframes abWiggle{6%,18%{transform:rotate(-5deg)}12%{transform:rotate(6deg)}0%,24%,100%{transform:none}}
+.abHeart{color:#e9456d;font-size:25px;background:#f6e4d8;border-radius:22px;padding:1px 13px}.abHeart b{font-size:21px;color:#502f37;vertical-align:2px}
+.abProgress{margin:11px 0 8px;height:20px;border:2px solid #e9ceb9;background:#eddfcf;box-shadow:inset 0 2px 4px #5c37274a}
+.abProgress i{background:linear-gradient(#ff9fa8,#ff5477);animation:abFill .45s ease-out both;transform-origin:left}
+@keyframes abFill{from{transform:scaleX(.85)}}
+.abStar{font-size:59px;color:#ffc547;text-shadow:0 3px #b67c24}
+
+
+.abGrid{height:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:20px;padding:22px 0}
+.abMount{position:relative;background:#fffefd;border:1px solid #e5d2bd;border-radius:9px;box-shadow:0 4px 4px #643c2955;padding:9px 9px 0;display:grid;grid-template-rows:1fr 43px;align-items:center;transform:rotate(-1deg);font-size:23px}
+.abMount:nth-child(2n){transform:rotate(1.2deg)}
+.abMount:not(.missing):before{content:'';position:absolute;top:-6px;left:26%;width:44%;height:19px;transform:rotate(-6deg);background:repeating-linear-gradient(55deg,#ffc984dc 0 9px,#ffe09bce 9px 19px)}
+.abMount:nth-child(2n):before{filter:hue-rotate(175deg)}
+.abMount.missing{background:#f7e9d7;color:#875636;border:3px dashed #ceb497;box-shadow:inset 0 0 0 5px #fff4e2}
+.abLock{display:flex;align-items:center;justify-content:center;filter:sepia(1);opacity:.55}.abLock svg{width:88px;height:88px}
+.abGrid.special{grid-template-rows:335px;align-content:center}
+.abGrid.special .abPicture{background-size:300% 200%;background-position-y:100%!important}
+.abDetail.lifeSheet{width:920px;height:auto;display:flex;flex-direction:column;align-items:center;gap:23px;padding:22px 34px 33px}
+.abDetail.lifeSheet header{width:100%;padding:0}.abDetail h2{font-size:30px;padding-left:16px}
+.abDetail header button{margin:0}
+.abSpread,.abClue,.abGiftBody{width:100%;padding:23px;text-align:center}
+.abSpread{display:grid;grid-template-columns:408px 1fr;align-items:center;gap:26px}
+.abSpread>div{height:408px;padding:9px;background:white;border-radius:7px;box-shadow:0 3px 9px #6b4a3966;transform:rotate(-1deg);animation:abOpen .3s ease-out}
+.abSpread section{text-align:left;padding:16px;font-size:26px;line-height:1.6}.abSpread time{color:#867053;font-size:22px}.abSpread b{display:block;text-align:right}
+.abFlips,.abPeople,.abGiftBody>div{display:flex;align-items:center;gap:24px}
+.abFlips .cta{min-width:200px}
+.abClue{padding:45px;font-size:26px}.abClue svg{margin:0 auto 15px;width:85px;height:85px}.abClue p{margin:20px auto}
+.abPeople{gap:10px}.abWho{position:relative;padding:9px 38px;border-radius:28px;background:#12294e;color:#d4e9ff;font-size:24px}.abWho.on{background:linear-gradient(#fffbc9,#ffd363);color:#593316}
+.abGiftBody strong{font-size:26px}.abGiftBody>div{margin:20px 0;gap:16px}
+.abGift{flex:1;display:flex;align-items:center;flex-direction:column;gap:8px;border:1px solid #dcc1a1;border-radius:16px;background:#f8ecda;padding:16px}
+.abGift>i{height:80px;width:80px}.abGift small{font-size:20px;color:#98531e}
+.abGiftBody p{margin:0}.abLetter{position:absolute;bottom:98px;width:100%;left:0;color:#fff0c0;text-shadow:0 2px 3px #061537;text-align:center;font-size:24px;animation:hFade .25s .25s both}
+@media(prefers-reduced-motion:reduce){.abLetter{animation:none}}
+
+
+.abLock{flex-direction:column;gap:9px;filter:none;opacity:1;font-style:normal;font-size:20px;color:#936740}
+.abLock .abSprite{width:150px;height:122px;border:5px solid white;border-radius:14px;box-shadow:0 2px 5px #90592344;filter:sepia(.4);opacity:.8;margin-bottom:10px}
+.abLock .jIcon{filter:sepia(.9);opacity:.64;width:72px;height:72px}
+.abCup{font:78px/.91 Georgia;color:#d7b78f;filter:drop-shadow(0 2px white)}
+.friendRow:first-child .abPresent .abSprite{clip-path:polygon(0 0,79% 0,79% 29%,100% 29%,100% 100%,0 100%)}
+.abDetail.lifeSheet>.cta{min-width:245px}
+.abCopy p,.abSpread p{text-wrap:balance}
+.abRow{height:auto;min-height:33.333%;padding:9px 0}
+.abCopy strong{flex-wrap:wrap;gap:6px 12px}
+.abCopy strong em{line-height:1.2}
+.abRings{left:342px;inset-block:151px 84px}
+.abRings i{height:24px;width:48px;border:none;background:radial-gradient(ellipse at 50% 116%,transparent 51%,#637597 54%,#b5c2d2 62%,#fff 72%,#8e96a8 81%);box-shadow:none}
+.abRings i:after,.abRings i:before{content:"";top:10px;width:16px;height:16px;background:#0b2246;border-radius:50%;border:2px solid #abbbce;position:absolute;z-index:-1}
+.abRings i{position:relative}.abRings i:after{right:-3px}.abRings i:before{left:-3px}
+.abRight footer .cta:disabled{opacity:.75}
+.abPaper:focus-visible{outline:2px solid #fff}
+
+.abSprite{background-image:url({{asset:agent/album-sprites.png}})}
+.abPicture{background-image:url({{asset:agent/album-photos.png}})}
+.abPicture.abFriends{background-image:url({{asset:agent/album-friends.png}})}

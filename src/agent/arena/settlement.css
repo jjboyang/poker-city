@@ -1,0 +1,40 @@
+.teamEnd .hallPayout{position:absolute;left:341px;top:596px;transform:translateX(-50%);padding:6px 18px;border-radius:24px;background:#131f39b8;color:#fff6dc;font-size:23px;font-weight:700;z-index:2;pointer-events:none}
+/* Fit the additional status inside the existing report. Keep the canvas title and buttons fixed. */
+.teamEnd:has(.levelRibbon) .reportBlock header{height:136px}
+.teamEnd:has(.levelRibbon) .rewardLine{height:83px}
+.teamEnd:has(.levelRibbon) .rewardLine+.rewardLine{margin-top:14px}
+.teamEnd:has(.levelRibbon) .roundStats{margin-top:20px}
+.teamEnd:has(.levelRibbon) #factorPanel{bottom:449px;padding-block:6px}
+.teamEnd:has(.levelRibbon) #factorPanel>strong{padding-bottom:2px;font-size:28px}
+.teamEnd:has(.levelRibbon) #factorPanel ul{max-height:108px;margin-block:1px}
+.teamEnd:has(.levelRibbon) #factorPanel li,.teamEnd:has(.levelRibbon) #factorPanel footer{min-height:36px}
+.teamEnd:has(.levelRibbon) #factorPanel footer{padding-top:2px}
+.teamEnd:has(.levelRibbon) #factorPanel footer b{font-size:28px}
+.teamEnd:has(.levelRibbon) #factorPanel ul:has(li:nth-child(4)){scrollbar-width:thin;scrollbar-color:var(--rule) transparent}
+.teamEnd .levelRibbon{
+ --line:#d28c25;--fill:255,210,101;--deep:#8e490c;--accent:#bb5009;--shine:#fff8be;--light:#ffb928;
+ position:relative;isolation:isolate;display:flex;justify-content:center;align-items:center;gap:12px;
+ height:68px;margin-top:23px;white-space:nowrap;color:var(--deep);font-size:30px;font-weight:800;
+ background:linear-gradient(90deg,transparent,rgba(var(--fill),.40) 23%,rgba(var(--fill),.52) 50%,rgba(var(--fill),.40) 77%,transparent);
+ pointer-events:none;text-shadow:0 1px 1px #fff9;overflow:hidden
+}
+.teamEnd.lostGame .levelRibbon{--line:#6194c1;--fill:158,208,255;--deep:#235385;--accent:#155da4;--shine:#e6ffff;--light:#77d6ff}
+.levelRibbon:before,.levelRibbon:after{content:"";position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,transparent 1%,var(--line) 36%,var(--line) 64%,transparent 99%);opacity:.62}
+.levelRibbon:after{top:auto;bottom:0}
+.levelRibbon .rays{position:relative;flex:1;max-width:115px;height:2px;margin-right:14px;background:linear-gradient(90deg,transparent,var(--line))}
+.levelRibbon .rays:last-child{transform:scaleX(-1);margin:0 0 0 14px}
+.levelRibbon .rays:after{content:"";position:absolute;right:-5px;top:-4px;width:10px;height:10px;background:var(--line);transform:rotate(45deg);box-shadow:0 0 7px var(--shine)}
+.levelRibbon .upMark{width:40px;height:44px;filter:drop-shadow(0 2px 1px #42240225)}
+.levelRibbon .change{display:flex;gap:15px;align-items:center;margin-left:10px;font:700 30px/1 Arial,sans-serif}
+.levelRibbon .target{color:var(--accent);font-size:36px;font-weight:900}
+.levelRibbon .change svg{width:37px;height:26px;color:var(--accent)}
+.levelRibbon .glint{position:absolute;inset:0;z-index:-1;background:linear-gradient(110deg,transparent 42%,#ffffffa1 50%,transparent 58%);transform:translateX(80%)}
+.teamEnd[inert] .levelRibbon{visibility:hidden}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.stillH) .teamEnd:not([inert]) .levelRibbon{animation:ribbonShow .30s ease-out both}
+ body:not(.stillH) .teamEnd:not([inert]) .levelRibbon .glint{animation:ribbonShine .78s .12s ease-out backwards}
+ body:not(.stillH) .teamEnd:not([inert]) .levelRibbon .upMark{animation:levelStep .48s .08s ease-out backwards}
+}
+@keyframes ribbonShow{from{opacity:0;transform:translateY(7px)}}
+@keyframes ribbonShine{from{transform:translateX(-80%)}}
+@keyframes levelStep{0%{transform:translateY(5px)}50%{transform:translateY(-4px)}100%{transform:none}}

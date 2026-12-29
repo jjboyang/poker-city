@@ -1,0 +1,50 @@
+/* 离线见闻 · 领取演出。沿用 Cocos Award 图集 */
+.haul{position:absolute;inset:0;z-index:20;overflow:hidden;color:white;text-align:center;cursor:pointer;touch-action:manipulation;isolation:isolate}
+.haul *{pointer-events:none}
+.haulVeil{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 49%,#203955ad,#061531da 76%);backdrop-filter:blur(5px);animation:hFade .16s both}
+.haulRay{position:absolute;left:50%;top:50%;width:1130px;height:1130px;margin:-565px;opacity:.7;background:radial-gradient(closest-side,#ffeda16b,#ffc65624 50%,transparent),repeating-conic-gradient(#ffd37444 0deg,transparent 7deg 17deg);mask-image:radial-gradient(closest-side,#000,transparent 94%);animation:hRay 26s linear infinite}
+.haulStage{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:49px;padding-bottom:36px}
+.hAtlas{background-image:var(--prizeArt);background-repeat:no-repeat;display:block}
+.hTitle{width:898px;aspect-ratio:1236/176;position:relative;animation:hTitle .36s .025s both;filter:drop-shadow(0 8px 6px #1a102779)}
+.hGlint,.hFlare{position:absolute;z-index:3}
+.hGlint{width:42px;aspect-ratio:176/172;animation:hGlint .53s calc(var(--d,0ms) + 165ms) both}
+.hGlint:first-of-type{top:-12%;right:-10%}
+.hGlint:last-child{bottom:11%;left:-11%;width:32px;animation-delay:calc(var(--d,0ms) + 345ms)}
+.hTitle .hGlint:first-of-type{right:29%;top:-8%;width:68px}
+.hTitle .hGlint:last-child{bottom:1%;left:30%;width:47px}
+.hFlare{width:139%;aspect-ratio:1024/164;bottom:20%;left:-19.5%;animation:hFlare .42s calc(var(--d,0ms) + 110ms) both}
+.hTitle .hFlare{width:66%;left:17%;bottom:-22%}
+.hGroup{display:grid;justify-content:center;gap:30px 32px;--card:210px;--label:26px;--num:42px}
+.hGroup.count5{--card:202px}
+.hGroup.count6{--card:182px;--label:23px;column-gap:26px}
+.hLine{display:flex;justify-content:center;gap:inherit}
+.hGift{position:relative;width:var(--card);animation:hLand .35s var(--d) both;filter:drop-shadow(0 9px 7px #06122588)}
+.hFace{width:100%;aspect-ratio:216/230;position:relative}
+.hFace .hArt{position:absolute;inset:1% 8% 26%;display:grid;place-items:center;animation:hLift .39s calc(var(--d) + 139ms) both}
+.haul .hArt>*{width:81%;max-height:100%;object-fit:contain;display:block;filter:drop-shadow(1px 5px 3px #120e3980)}
+.haul .hArt svg.manual,.haul .hArt img.icon{width:91%;height:100%;position:absolute}
+.haul .hArt .journalArt{width:78%}
+.haul .hArt .journalArt[style*="211/214"]{width:87%}
+.hFace strong{position:absolute;inset:73% 0 2%;display:grid;place-items:center;white-space:nowrap;font-size:var(--label);font-weight:700;text-shadow:0 2px 2px #081634}
+.hAmount{line-height:1.12;display:block;margin-top:7px;color:#ffdf79;font-size:var(--num);font-weight:1000;letter-spacing:1px;font-family:"Arial Rounded MT Bold",Arial,sans-serif;-webkit-text-stroke:5px #633711;paint-order:stroke fill;text-shadow:0 4px #653310,0 6px 6px #061530;animation:hNumber .26s calc(var(--d) + 115ms) both}
+.haul.many .haulStage{gap:21px;padding-bottom:41px}
+.haul.many .hTitle{width:706px}
+.haul.many .hGroup{--card:166px;--num:33px;--label:21px;row-gap:20px}
+.haul.many .hAmount{margin-top:4px}
+.haulHint{position:absolute;bottom:30px;left:0;right:0;color:#e0eeff;font-weight:600;font-size:24px;text-shadow:0 2px 4px #061530;animation:hFade .23s .57s both}
+.haulHint:before,.haulHint:after{content:'';display:inline-block;vertical-align:middle;width:80px;height:2px;background:linear-gradient(90deg,transparent,#def2ff99);margin:0 16px}
+.haulHint:after{transform:scaleX(-1)}
+.hPurse{position:absolute;display:flex;align-items:center;justify-content:center;gap:9px;white-space:nowrap;transform:translate(-50%,-50%);border-radius:40px;background:linear-gradient(#2b6397,#123463);border:2px solid #cbe6ff;box-shadow:inset 0 2px 4px #abddff65,0 3px 12px #07153188;font:700 22px Arial;padding:0 15px 0 9px;height:42px;font-variant-numeric:tabular-nums;animation:hFade .2s both}
+.hPurse img.icon{width:28px;height:28px;object-fit:contain}
+.hPurse i{position:absolute;top:48px;font:bold 26px Arial;color:#ffe77b;text-shadow:0 2px 4px #5f340f}
+.haul .hFly{width:60px;height:60px;position:absolute;object-fit:contain;left:-30px;top:-30px;filter:drop-shadow(0 0 7px #ffd252)}
+.hShard{position:absolute;left:50%;top:50%;width:8px;height:17px;border-radius:2px;opacity:0}
+@keyframes hFade{from{opacity:0}to{opacity:1}}
+@keyframes hRay{to{transform:rotate(100deg)}}
+@keyframes hTitle{0%{opacity:0;transform:scale(1.48)}56%{opacity:1;transform:scale(.96)}80%{transform:scale(1.03)}100%{transform:scale(1)}}
+@keyframes hLand{0%{opacity:0;transform:translateY(56px) scale(.48)}51%{opacity:1;transform:translateY(-9px) scale(1.085)}78%{transform:translateY(3px) scale(.976)}100%{transform:none}}
+@keyframes hLift{0%,100%{transform:none}42%{transform:translateY(-9px) rotate(-4deg)}}
+@keyframes hNumber{from{opacity:0;transform:scale(1.6)}68%{transform:scale(.93);opacity:1}to{transform:scale(1)}}
+@keyframes hGlint{0%,100%{transform:scale(0) rotate(0)}35%{transform:scale(1) rotate(23deg)}100%{transform:scale(0) rotate(70deg)}}
+@keyframes hFlare{0%,100%{opacity:0;transform:scaleX(.06)}39%{opacity:1;transform:scaleX(1)}}
+@media (prefers-reduced-motion:reduce){.haul *{animation:none!important}.haul .hFlare,.haul .hGlint{display:none}}
