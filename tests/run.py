@@ -15,6 +15,8 @@ CASES = [
     ("seats", 1280, 780),
     ("seats", 390, 844),
     ("timing", 1280, 780),
+    ("insert", 1280, 780),
+    ("insert", 390, 844),
     ("chat-motion", 1040, 585),
     ("interaction", 1280, 780),
     ("tactics", 1040, 585),
@@ -25,7 +27,7 @@ CASES = [
 def run(browser, suite, width, height):
     page = browser.new_page(
         viewport={"width": width, "height": height},
-        reduced_motion="no-preference" if suite in ("timing", "chat-motion", "interaction") else "reduce",
+        reduced_motion="no-preference" if suite in ("timing", "insert", "chat-motion", "interaction") else "reduce",
         offline=True,
     )
     errors = []

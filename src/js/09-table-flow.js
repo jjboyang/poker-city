@@ -2,7 +2,7 @@
 const pace={
  dealAt:350, interval:44, fall:176, gather:1280, stack:1470, open:1700, bidAt:2070,
  confirm:55, fullBid:1200, flip:325, read:1750, offer:960, flight:405, gap:100,
- toHand:345, nearGap:80, inspect:600, insert:365, insertGap:66
+ toHand:520, spreadAt:125, inspect:380, settle:170
 };
 const handY=750.5;
 function startDeal(){
@@ -110,28 +110,49 @@ function confirmLord(){
   schedule(reduced?900:pace.flip+pace.read,collectBottom)
  })
 }
-// 先把三张亮牌停在手牌上沿，整排手牌保持不动。停顿结束后才让位、按点数插入。
+// 在牌桌坐标系里记录起点，避免横竖屏旋转、缩放影响轨迹。
 function collectMine(sorted,finish){
- const nodes=[...$('centerKit').children];
- const waitY=491,zoom=1.13;
- const at=(dx,dy,s,opacity=1)=>({transform:'translate('+dx+'px,'+dy+'px) scale('+s+')',opacity});
- const waiting=nodes.map((el,i)=>{
-   const end=at((i-1)*23,waitY-312,zoom);
-   motion(el,[at(0,0,1),end],pace.toHand,i*pace.nearGap,'cubic-bezier(.26,.06,.19,1)','both');
-   return end
+ const hand=$('hand'),kit=$('centerKit');
+ const before=new Map([...hand.children].map(el=>[el,{
+  x:el.offsetLeft-hand.offsetWidth/2,label:el.querySelector('.id').offsetWidth
+ }]));
+ const from=new Map([...kit.children].map(el=>[+el.querySelector('.card').dataset.v,{
+  x:kit.offsetLeft-kit.offsetWidth/2+el.offsetLeft+el.offsetWidth/2,
+  y:kit.offsetTop-kit.offsetHeight/2+el.offsetTop+el.offsetHeight/2,
+  w:el.offsetWidth,h:el.offsetHeight
+ }]));
+ const spread=pace.toHand-pace.spreadAt,dropAt=pace.toHand+pace.inspect,total=dropAt+pace.settle;
+ showHand({incoming:sorted});
+ const height=hand.offsetHeight,raised='translateY(-'+Math.round(height*.19)+'px)';
+ const centerY=hand.offsetTop+height/2;
+ // 与本次 tick 同帧起算，避免等浏览器下一帧启动合成时落后于加倍按钮。
+ const start=document.timeline.currentTime;
+ const animate=(...args)=>{
+  const animation=motion(...args);
+  if(animation?.playState==='running'&&start!=null)animation.startTime=start
+ };
+ animate(hand.querySelector('.roleCorner'),[{opacity:0},{opacity:1}],70,dropAt+30,'linear');
+ const slide=(el,dx)=>animate(el,[{translate:dx+'px 0'},{translate:'0 0'}],spread,pace.spreadAt,'cubic-bezier(.25,.12,.45,1)');
+ [...hand.children].forEach((el,i)=>{
+  const origin=from.get(+el.dataset.v),left=el.offsetLeft-hand.offsetWidth/2;
+  if(!origin){
+   // 先保留原来 17 张牌的位置，再让出空位。点数栏也随牌距一起收窄。
+   const old=before.get(el),label=el.querySelector('.id');
+   slide(el,old.x-left);
+   slide(label,(old.label-label.offsetWidth)/2);
+   return
+  }
+  const dx=origin.x-hand.offsetLeft-left-handWidth/2,dy=origin.y-centerY;
+  // 飞行时三张牌在最上层，抵达后按手牌顺序叠放，露出牌头再一起落平。
+  animate(el,[{zIndex:i+1},{zIndex:i+1}],pace.toHand,0,'linear','none');
+  animate(el,[
+   {transform:'translate('+dx+'px,'+dy+'px) scale('+origin.w/handWidth+','+origin.h/height+')',easing:'cubic-bezier(.32,.52,.68,1)'},
+   {transform:raised,offset:pace.toHand/total},
+   {transform:raised,offset:dropAt/total,easing:'ease-in-out'},
+   {transform:'translateY(0)'}
+  ],total,0,'linear')
  });
- schedule(pace.toHand+2*pace.nearGap+pace.inspect,()=>{
-  showHand({incoming:sorted});
-  nodes.forEach((el,i)=>{
-   const ix=sorted.indexOf(bottom[i]),dest=handLeft(sorted)+ix*handSpan(sorted)+handWidth/2;
-   const dx=dest-800-(i-1)*132,dy=handY-312;
-   el.style.transform=waiting[i].transform;
-   el.getAnimations().forEach(a=>a.cancel());
-   motion(el,[waiting[i],{...at(dx*.89+(i-1)*2.53,waitY-312+73,1.34),offset:.53},
-    {...at(dx,dy-12,1.50),offset:.9},at(dx,dy,1.52,0)],pace.insert,i*pace.insertGap,'cubic-bezier(.41,.04,.31,1)','both')
-  });
-  schedule(pace.insert+2*pace.insertGap+16,finish)
- })
+ schedule(total,finish)
 }
 function collectBottom(){
  const target=ids[landlord],local=target===0;

@@ -54,15 +54,16 @@
 #game #hud .kit .tiny.spent{filter:grayscale(1);color:#3b475a!important;opacity:.52;background:#a6b2c0;box-shadow:inset 0 0 0 1px #eff6fe5c;transition:opacity .18s ease-out}
 
 /* 出牌与提牌的共同印刷网格 */
-#game #hand .card,#game #field .tablePlay .card{background:linear-gradient(172deg,#fdfdfd,#f1f0f1 45%,#dfdfe1);border-color:#a9a8b0;overflow:hidden}
-#game.paper #hand .card,#game.paper #field .tablePlay .card{background:linear-gradient(#fffef6,#ffecc7)}
-#game #hand .card,#game #field .tablePlay .card{isolation:isolate}
+#game :is(#hand,.kpiece.toHand) .card,#game #field .tablePlay .card{background:linear-gradient(172deg,#fdfdfd,#f1f0f1 45%,#dfdfe1);border-color:#a9a8b0;overflow:hidden}
+#game.paper :is(#hand,.kpiece.toHand) .card,#game.paper #field .tablePlay .card{background:linear-gradient(#fffef6,#ffecc7)}
+#game :is(#hand,.kpiece.toHand) .card,#game #field .tablePlay .card{isolation:isolate}
 #game #hand .card:not(.joker):before{content:none;display:none}
-#game #hand .card .id.printed,#game #field .tablePlay .id.printed{z-index:3;left:0;top:0;width:min(69px,var(--span));line-height:0}
+#game :is(#hand,.kpiece.toHand) .card .id.printed,#game #field .tablePlay .id.printed{z-index:3;left:0;top:0;width:min(69px,var(--span));line-height:0}
 .printed .rankInk{width:64px;height:75px;display:block;overflow:visible;font:bold 78px 'Liberation Serif','Times New Roman',serif;stroke:currentColor;stroke-width:1.6px;stroke-linejoin:round}
 .printed .suitInk{width:44px;height:42px;margin-top:1px}
 .card>.suitInk{display:none;position:absolute;right:10%;bottom:9%;width:91px;height:89px;z-index:2}
-#hand .card:last-child>.suitInk{display:block}
+#hand .card:last-child>.suitInk,.kpiece.toHand .card>.suitInk,
+#game[data-phase="collect"] #hand .card>.suitInk{display:block}
 #game[data-phase="deal"] #hand .card:not(:last-child)>.suitInk{display:block;visibility:hidden;width:75px;right:5%}
 #game #field .tablePlay .card{border-radius:8px;box-shadow:-2px 2px 4px #121b374a,inset 0 1px 1px white}
 #game #field .tablePlay .id.printed{top:4px;width:min(50px,var(--span))}

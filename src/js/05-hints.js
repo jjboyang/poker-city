@@ -65,7 +65,14 @@ function dealCards(){
  if(phase==='flip')bottom.forEach((c,k)=>{
   const el=kit.children[k];if(el.classList.contains('revealed'))return;
   el.getAnimations().forEach(anim=>anim.cancel());
-  el.insertAdjacentHTML('beforeend',card(c,k));
+  // 自己当地主时，翻开的正面就是稍后移入手牌的同一张牌。
+  const local=ids[landlord]===0&&!reduced;
+  el.classList.toggle('toHand',local);
+  el.insertAdjacentHTML('beforeend',card(c,k,local?'hand':'show'));
+  if(local){
+   el.lastElementChild.disabled=true;
+   el.style.setProperty('--span',handSpan(hands[landlord].concat(bottom))+'px')
+  }
   el.setAttribute('aria-label',c.rank+c.suit);el.classList.add('revealed');
   motion(el,[{transform:'rotateY(0deg)'},{transform:'rotateY(90deg)',offset:.51},{transform:'rotateY(180deg)'}],pace.flip,0,'ease-in-out');
   motion(el.querySelector('.card'),[{boxShadow:'0 0 0 transparent'},{boxShadow:'0 0 0 4px #fff49a,0 0 22px 5px #ffc535, inset 0 0 8px #ffd838',offset:.33},{boxShadow:'0 0 0 transparent'}],505,pace.flip+20,'ease-out','none')

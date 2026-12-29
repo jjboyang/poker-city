@@ -812,10 +812,12 @@ summary{cursor:pointer;color:#83dafa}.goldtext{color:var(--gold)}
 #game .clock.urgent{color:#ce2020}
 #game #centerKit{position:absolute;z-index:3;left:800px;top:312px;translate:-50% -50%;display:flex;gap:12px;perspective:1200px;pointer-events:none;padding:11px 13px;background:#15284868;border-radius:17px;box-shadow:0 1px 1px #f4faff47,inset 0 1px 4px #00133050}
 #game #centerKit:empty{display:none}
-.kpiece{width:120px;height:168px;position:relative;transform-style:preserve-3d}
+.kpiece{--span:65px;width:120px;height:168px;position:relative;transform-style:preserve-3d}
 .kpiece .sideB,.kpiece .card{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .kpiece .sideB,.packet{display:block;border-radius:12px;background:var(--backImage) center/100% 100% no-repeat;box-shadow:0 4px 7px #0c1b3c6b,inset 0 0 0 2px #e3faff}
-.kpiece .card{transform:rotateY(180deg);--span:65px}
+.kpiece .card{transform:rotateY(180deg)}
+.kpiece.toHand .card{inset:50% auto auto 50%;translate:-50% -50%;width:var(--handWidth);height:var(--handHeight);transform:rotateY(180deg) scale(calc(120 / 182),calc(168 / 259))}
+.kpiece.toHand .card:after{display:none}
 .kpiece.revealed{transform:rotateY(180deg)}
 .kpiece .id{left:1px;top:8px}
 .kpiece .card:not(.joker) .rank{font-size:60px}
@@ -824,16 +826,16 @@ summary{cursor:pointer;color:#83dafa}.goldtext{color:var(--gold)}
 .kpiece .joker .pip{font-size:29px}
 .kpiece .card:not(.joker):after,#hand .card:not(.joker):before{content:attr(data-suit);position:absolute;bottom:6%;right:8%;font:900 54px/1 "DejaVu Sans","Times New Roman",serif;color:inherit}
 #game #hand{left:827px;bottom:20px}
-#game #hand .card{border-radius:11px;border:1.5px solid #abaeb9;background:linear-gradient(175deg,#fffeff 10%,#f3f2f3 45%,#dfdfe2 96%);box-shadow:-2px 2px 5px #1318314d,0 4px 3px #181a4066,inset 1px 1px 1px white}
+#game :is(#hand,.kpiece.toHand) .card{border-radius:11px;border:1.5px solid #abaeb9;background:linear-gradient(175deg,#fffeff 10%,#f3f2f3 45%,#dfdfe2 96%);box-shadow:-2px 2px 5px #1318314d,0 4px 3px #181a4066,inset 1px 1px 1px white}
 #game.paper #hand .card{background:linear-gradient(#fffdf3,#ffecc6)}
-#game #hand .id{width:min(72px,var(--span));top:3px}
+#game :is(#hand,.kpiece.toHand) .id{width:min(72px,var(--span));top:3px}
 #game #hand .card:not(.joker) .rank{font-size:77px;line-height:1.05;letter-spacing:-4px;padding-right:3px;transform:scaleX(.87);-webkit-text-stroke:1.3px}
 #game #hand .card:not(.joker) .rank.ten{font-size:67px;line-height:1.2;letter-spacing:-6px;transform:scaleX(.8)}
 #game #hand .card:not(.joker) .pip{font-size:53px;line-height:.95;margin-top:-2px}
 #game #hand .card.heart,.card.heart{color:#c31d27!important}
 #game #hand .card:not(.joker):before{font-size:106px;right:9%;bottom:9%}
-#game #hand .card.joker .rank{font-size:32px;line-height:1.12}
-#game #hand .card.joker .pip{font-size:46px}
+#game :is(#hand,.kpiece.toHand) .card.joker .rank{font-size:32px;line-height:1.12}
+#game :is(#hand,.kpiece.toHand) .card.joker .pip{font-size:46px}
 #game #hand .card.picked{box-shadow:inset 0 0 0 5px #ffb620,0 0 15px 2px #ffc742}
 #game #hand .card.planned,#game #hand .card.sug{box-shadow:inset 0 0 0 4px #1deaff,0 0 14px 1px #27dfff}
 #game #hand .card.sug:after{height:6px}
@@ -926,7 +928,7 @@ summary{cursor:pointer;color:#83dafa}.goldtext{color:var(--gold)}
 #game #advice.reply .tip{width:max-content}
 #game #advice .tipText em{font-style:normal}
 #game #flight:empty{display:none}
-#game #centerKit .kpiece .card{background:linear-gradient(#fff,#eeeef2)}
+#game #centerKit .kpiece:not(.toHand) .card{background:linear-gradient(#fff,#eeeef2)}
 #game #hud .kit .tiny{flex:none}
 #game .dsSeat.top .timerSlot .clock{scale:.89}
 #game #hud .kit{max-width:327px}
@@ -1117,15 +1119,16 @@ summary{cursor:pointer;color:#83dafa}.goldtext{color:var(--gold)}
 #game #hud .kit .tiny.spent{filter:grayscale(1);color:#3b475a!important;opacity:.52;background:#a6b2c0;box-shadow:inset 0 0 0 1px #eff6fe5c;transition:opacity .18s ease-out}
 
 /* 出牌与提牌的共同印刷网格 */
-#game #hand .card,#game #field .tablePlay .card{background:linear-gradient(172deg,#fdfdfd,#f1f0f1 45%,#dfdfe1);border-color:#a9a8b0;overflow:hidden}
-#game.paper #hand .card,#game.paper #field .tablePlay .card{background:linear-gradient(#fffef6,#ffecc7)}
-#game #hand .card,#game #field .tablePlay .card{isolation:isolate}
+#game :is(#hand,.kpiece.toHand) .card,#game #field .tablePlay .card{background:linear-gradient(172deg,#fdfdfd,#f1f0f1 45%,#dfdfe1);border-color:#a9a8b0;overflow:hidden}
+#game.paper :is(#hand,.kpiece.toHand) .card,#game.paper #field .tablePlay .card{background:linear-gradient(#fffef6,#ffecc7)}
+#game :is(#hand,.kpiece.toHand) .card,#game #field .tablePlay .card{isolation:isolate}
 #game #hand .card:not(.joker):before{content:none;display:none}
-#game #hand .card .id.printed,#game #field .tablePlay .id.printed{z-index:3;left:0;top:0;width:min(69px,var(--span));line-height:0}
+#game :is(#hand,.kpiece.toHand) .card .id.printed,#game #field .tablePlay .id.printed{z-index:3;left:0;top:0;width:min(69px,var(--span));line-height:0}
 .printed .rankInk{width:64px;height:75px;display:block;overflow:visible;font:bold 78px 'Liberation Serif','Times New Roman',serif;stroke:currentColor;stroke-width:1.6px;stroke-linejoin:round}
 .printed .suitInk{width:44px;height:42px;margin-top:1px}
 .card>.suitInk{display:none;position:absolute;right:10%;bottom:9%;width:91px;height:89px;z-index:2}
-#hand .card:last-child>.suitInk{display:block}
+#hand .card:last-child>.suitInk,.kpiece.toHand .card>.suitInk,
+#game[data-phase="collect"] #hand .card>.suitInk{display:block}
 #game[data-phase="deal"] #hand .card:not(:last-child)>.suitInk{display:block;visibility:hidden;width:75px;right:5%}
 #game #field .tablePlay .card{border-radius:8px;box-shadow:-2px 2px 4px #121b374a,inset 0 1px 1px white}
 #game #field .tablePlay .id.printed{top:4px;width:min(50px,var(--span))}
@@ -1214,9 +1217,9 @@ summary{cursor:pointer;color:#83dafa}.goldtext{color:var(--gold)}
 .pairNames small{display:block;font-size:25px;font-weight:600;margin-top:6px;opacity:.79}
 .endButtons{display:flex;gap:46px;position:absolute;top:728px;left:0;right:0;justify-content:center}
 #journey .endButtons .gem{width:310px;height:94px;font-size:37px}
-#game #hand .card .id.printed{top:4px}
-#game #hand .printed .rankInk{height:74px;width:60px}
-#game #hand .printed .suitInk{width:42px;height:39px}
+#game :is(#hand,.kpiece.toHand) .card .id.printed{top:4px}
+#game :is(#hand,.kpiece.toHand) .printed .rankInk{height:74px;width:60px}
+#game :is(#hand,.kpiece.toHand) .printed .suitInk{width:42px;height:39px}
 
 
 /* 四列分别为我、小蓝、小金、凌锋。上排地主，下排农民。 */
@@ -1859,7 +1862,14 @@ function dealCards(){
  if(phase==='flip')bottom.forEach((c,k)=>{
   const el=kit.children[k];if(el.classList.contains('revealed'))return;
   el.getAnimations().forEach(anim=>anim.cancel());
-  el.insertAdjacentHTML('beforeend',card(c,k));
+  // 自己当地主时，翻开的正面就是稍后移入手牌的同一张牌。
+  const local=ids[landlord]===0&&!reduced;
+  el.classList.toggle('toHand',local);
+  el.insertAdjacentHTML('beforeend',card(c,k,local?'hand':'show'));
+  if(local){
+   el.lastElementChild.disabled=true;
+   el.style.setProperty('--span',handSpan(hands[landlord].concat(bottom))+'px')
+  }
   el.setAttribute('aria-label',c.rank+c.suit);el.classList.add('revealed');
   motion(el,[{transform:'rotateY(0deg)'},{transform:'rotateY(90deg)',offset:.51},{transform:'rotateY(180deg)'}],pace.flip,0,'ease-in-out');
   motion(el.querySelector('.card'),[{boxShadow:'0 0 0 transparent'},{boxShadow:'0 0 0 4px #fff49a,0 0 22px 5px #ffc535, inset 0 0 8px #ffd838',offset:.33},{boxShadow:'0 0 0 transparent'}],505,pace.flip+20,'ease-out','none')
@@ -1933,7 +1943,7 @@ function markHand(hand,slot){
  for(const mark of hand.querySelectorAll('.roleCorner')){
   if(mark.parentElement!==last||role!=='地主')mark.remove()
  }
- if(last&&role==='地主'&&!last.querySelector('.roleCorner'))last.insertAdjacentHTML('beforeend',roleCorner())
+ if(last&&role==='地主'&&phase!=='flip'&&!last.querySelector('.roleCorner'))last.insertAdjacentHTML('beforeend',roleCorner())
 }
 // 记牌器仅扣除本视角已知的手牌和公开打出的牌。留在地主手中的底牌仍计入余牌。
 let recorderOpen=false;
@@ -1970,29 +1980,17 @@ function showHand({deal=false,incoming=null,delay=0}={}){
  hand.setAttribute('aria-label',watchingBlue()?'小蓝的手牌':'我的手牌');
  const span=handSpan(list),id=list.map(c=>c.value).join(',')+'-'+owner;
  if(id!==hand._id||deal){
-  const keep=incoming?new Map([...hand.children].map(el=>[+el.dataset.v,{el,x:el.offsetLeft+hand.offsetLeft-hand.offsetWidth/2}])):null;
   hand.style.setProperty('--span',span+'px');
-  if(keep){
-    const next=document.createDocumentFragment();
-    list.forEach((c,i)=>{
-     const prev=keep.get(c.value);
-     if(prev)next.append(prev.el);
-     else{const t=document.createElement('template');t.innerHTML=card(c,i,'hand');next.append(t.content)}
-    });
-    hand.replaceChildren(next)
+  if(incoming){
+   const kit=$('centerKit');
+   const nodes=new Map([...hand.children,...kit.querySelectorAll('.card')].map(el=>[+el.dataset.v,el]));
+   hand.replaceChildren(...list.map(c=>nodes.get(c.value)));
+   kit.replaceChildren()
   }else hand.innerHTML=list.map((c,i)=>card(c,i,'hand')).join('');
   hand._id=id;
   [...hand.children].forEach((el,i)=>{
-    const prev=keep?.get(+el.dataset.v);
     el.style.setProperty('--k',i);
-    if(prev){
-      const dx=prev.x-(handLeft(list)+i*span);
-      motion(el,[{translate:dx+'px 0'},{translate:'0 0'}],249,0,'ease-in-out')
-    }else if(incoming){
-      const arrival=pace.insert+bottom.indexOf(list[i])*pace.insertGap;
-      motion(el,[{opacity:0},{opacity:1}],50,arrival-53,'linear');
-      motion(el,[{boxShadow:'inset 0 0 0 3px #ffca38,0 0 10px #ffbf31'},{boxShadow:'inset 0 0 0 0 transparent'}],355,arrival-20,'ease-out','none')
-    }else if(deal)motion(el,[{opacity:0,translate:'36px 70px',rotate:'3deg'},{opacity:1,translate:'0 0',rotate:'0deg'}],230,delay+i*19)
+    if(deal)motion(el,[{opacity:0,translate:'36px 70px',rotate:'3deg'},{opacity:1,translate:'0 0',rotate:'0deg'}],230,delay+i*19)
   })
  }
  markHand(hand,s);
@@ -2286,7 +2284,7 @@ function packet(parent,x,y){
 const pace={
  dealAt:350, interval:44, fall:176, gather:1280, stack:1470, open:1700, bidAt:2070,
  confirm:55, fullBid:1200, flip:325, read:1750, offer:960, flight:405, gap:100,
- toHand:345, nearGap:80, inspect:600, insert:365, insertGap:66
+ toHand:520, spreadAt:125, inspect:380, settle:170
 };
 const handY=750.5;
 function startDeal(){
@@ -2394,28 +2392,49 @@ function confirmLord(){
   schedule(reduced?900:pace.flip+pace.read,collectBottom)
  })
 }
-// 先把三张亮牌停在手牌上沿，整排手牌保持不动。停顿结束后才让位、按点数插入。
+// 在牌桌坐标系里记录起点，避免横竖屏旋转、缩放影响轨迹。
 function collectMine(sorted,finish){
- const nodes=[...$('centerKit').children];
- const waitY=491,zoom=1.13;
- const at=(dx,dy,s,opacity=1)=>({transform:'translate('+dx+'px,'+dy+'px) scale('+s+')',opacity});
- const waiting=nodes.map((el,i)=>{
-   const end=at((i-1)*23,waitY-312,zoom);
-   motion(el,[at(0,0,1),end],pace.toHand,i*pace.nearGap,'cubic-bezier(.26,.06,.19,1)','both');
-   return end
+ const hand=$('hand'),kit=$('centerKit');
+ const before=new Map([...hand.children].map(el=>[el,{
+  x:el.offsetLeft-hand.offsetWidth/2,label:el.querySelector('.id').offsetWidth
+ }]));
+ const from=new Map([...kit.children].map(el=>[+el.querySelector('.card').dataset.v,{
+  x:kit.offsetLeft-kit.offsetWidth/2+el.offsetLeft+el.offsetWidth/2,
+  y:kit.offsetTop-kit.offsetHeight/2+el.offsetTop+el.offsetHeight/2,
+  w:el.offsetWidth,h:el.offsetHeight
+ }]));
+ const spread=pace.toHand-pace.spreadAt,dropAt=pace.toHand+pace.inspect,total=dropAt+pace.settle;
+ showHand({incoming:sorted});
+ const height=hand.offsetHeight,raised='translateY(-'+Math.round(height*.19)+'px)';
+ const centerY=hand.offsetTop+height/2;
+ // 与本次 tick 同帧起算，避免等浏览器下一帧启动合成时落后于加倍按钮。
+ const start=document.timeline.currentTime;
+ const animate=(...args)=>{
+  const animation=motion(...args);
+  if(animation?.playState==='running'&&start!=null)animation.startTime=start
+ };
+ animate(hand.querySelector('.roleCorner'),[{opacity:0},{opacity:1}],70,dropAt+30,'linear');
+ const slide=(el,dx)=>animate(el,[{translate:dx+'px 0'},{translate:'0 0'}],spread,pace.spreadAt,'cubic-bezier(.25,.12,.45,1)');
+ [...hand.children].forEach((el,i)=>{
+  const origin=from.get(+el.dataset.v),left=el.offsetLeft-hand.offsetWidth/2;
+  if(!origin){
+   // 先保留原来 17 张牌的位置，再让出空位。点数栏也随牌距一起收窄。
+   const old=before.get(el),label=el.querySelector('.id');
+   slide(el,old.x-left);
+   slide(label,(old.label-label.offsetWidth)/2);
+   return
+  }
+  const dx=origin.x-hand.offsetLeft-left-handWidth/2,dy=origin.y-centerY;
+  // 飞行时三张牌在最上层，抵达后按手牌顺序叠放，露出牌头再一起落平。
+  animate(el,[{zIndex:i+1},{zIndex:i+1}],pace.toHand,0,'linear','none');
+  animate(el,[
+   {transform:'translate('+dx+'px,'+dy+'px) scale('+origin.w/handWidth+','+origin.h/height+')',easing:'cubic-bezier(.32,.52,.68,1)'},
+   {transform:raised,offset:pace.toHand/total},
+   {transform:raised,offset:dropAt/total,easing:'ease-in-out'},
+   {transform:'translateY(0)'}
+  ],total,0,'linear')
  });
- schedule(pace.toHand+2*pace.nearGap+pace.inspect,()=>{
-  showHand({incoming:sorted});
-  nodes.forEach((el,i)=>{
-   const ix=sorted.indexOf(bottom[i]),dest=handLeft(sorted)+ix*handSpan(sorted)+handWidth/2;
-   const dx=dest-800-(i-1)*132,dy=handY-312;
-   el.style.transform=waiting[i].transform;
-   el.getAnimations().forEach(a=>a.cancel());
-   motion(el,[waiting[i],{...at(dx*.89+(i-1)*2.53,waitY-312+73,1.34),offset:.53},
-    {...at(dx,dy-12,1.50),offset:.9},at(dx,dy,1.52,0)],pace.insert,i*pace.insertGap,'cubic-bezier(.41,.04,.31,1)','both')
-  });
-  schedule(pace.insert+2*pace.insertGap+16,finish)
- })
+ schedule(total,finish)
 }
 function collectBottom(){
  const target=ids[landlord],local=target===0;
