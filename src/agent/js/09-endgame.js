@@ -189,10 +189,12 @@ function endMove(cards){
  if(ex.over)timer=setTimeout(()=>{if(exam===ex&&!dialog&&screen==='table')endResult()},840);
  else schedule()
 }
-function endResult(){
+function endResult(simulated=false){
  const ex=exam,ok=ex.passed,m=ex.miss;
- const review=m?'<div class="hintStrip">'+portraitMini()+'<div><strong>小蓝复盘 · 第 '+m.move+' 手</strong><p>'+(ex.hand.history[2*m.move-2].manual?'咱们改成了':'我选了')+'「'+endTitle(m.played)+'」。<br>换成「'+endTitle(m.better)+'」还有胜算。</p></div></div>':'';
- const note=ex.preview?(ok?'残局获胜！本次试玩不影响档案。':'莱昂先出完了手牌。本次试玩不影响档案。'):ok?(ex.assists?'你和小蓝一起赢下残局！':'小蓝独立赢下残局！')+'可以晋升为 <b>'+ranks[ex.target]+'</b> 了。':'莱昂先出完了手牌。成长进度已保留，可以再次挑战。';
+ const review=!ok&&m?'<div class="hintStrip">'+portraitMini()+'<div><strong>小蓝复盘 · 第 '+m.move+' 手</strong><p>'+(ex.hand.history[2*m.move-2].manual?'咱们改成了':'我选了')+'「'+endTitle(m.played)+'」。<br>换成「'+endTitle(m.better)+'」还有胜算。</p></div></div>':'';
+ const note=simulated
+  ?(ex.preview?'模拟过关成功。本次试玩不影响档案。':'模拟过关成功，可以晋升为 <b>'+ranks[ex.target]+'</b> 了。')
+  :ex.preview?(ok?'残局获胜！本次试玩不影响档案。':'莱昂先出完了手牌。本次试玩不影响档案。'):ok?(ex.assists?'你和小蓝一起赢下残局！':'小蓝独立赢下残局！')+'可以晋升为 <b>'+ranks[ex.target]+'</b> 了。':'莱昂先出完了手牌。成长进度已保留，可以再次挑战。';
  show('result',ok?'小蓝通过残局考核':'残局挑战未通过', '<p class="subNote duelNote">'+note+'</p>'+(ok?'':review),ex.preview?previewActions(true):ok?act(btn('promote','确认晋升')):act(btn('abandon','返回考场','cta blue'),ex.allowSwap?btn('swapEnd','换个残局','cta blue'):'',btn('againEnd','再次挑战')),ok)
 }
 function endInput(id){
@@ -204,6 +206,14 @@ function endInput(id){
   if(id==='swapEnd'&&ex.allowSwap&&dialog==='result')return launchEnd(drawProblem(ex.puzzle.id),ex.preview,true)
  }
  if(dialog||ex.over)return;
+ if(id==='simulateEndPass'){
+  if(!ex.preview&&!eligible(ex.target))return;
+  freezeBlue(ex);
+  h.winner=0;
+  prepareBlue(ex);
+  $('toast').style.opacity=0;
+  return endResult(true)
+ }
  if(['leave','restartEnd','endRules'].includes(id)){
   freezeBlue(ex);
   if(id==='endRules')return guide('小蓝的残局考试',helpRows([[hallGlyph('hand'),'小蓝自主出牌','双方明牌，小蓝先出。它先出完手牌就能通过考试。'],[hallGlyph('swords'),'倒计时内随时干预','小蓝抬起准备出的牌。点牌、滑选或点「干预出牌」可暂停倒计时。'],[hallGlyph('lens'),'只改这一手','确认后小蓝继续打。想取消干预，点「交还小蓝」。没有牌能压时自动不出。']]));
@@ -230,7 +240,7 @@ function endLayout(){
  return `<div class="matchDesk endDesk">
  <div class="felt" data-act="clearHand"><span>♠</span></div>
  <div class="nav cultivation"><div class="title">${btn('leave','<i></i>','navBack',false,'aria-label="退出残局考核"')}${exam.preview?'考试试玩':'晋升考试'}${btn('endRules','i','navInfo',false,'aria-label="残局规则"')}<span class="sub">考生 · 小蓝</span></div>
- <div class="row">${btn('restartEnd','<span aria-hidden="true">↻</span> 重开本局','matchOption')}</div></div>
+ <div class="row">${btn('simulateEndPass','<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 5v14l10-7zm10 0v14l10-7z"/></svg>模拟过关','matchOption endSimulate')}${btn('restartEnd','<span aria-hidden="true">↻</span> 重开本局','matchOption')}</div></div>
  <div class="endSeal"><i>♠</i> 残局对弈 <i>♠</i></div>
  <div id="openTop" role="group" aria-label="莱昂的手牌"></div>
  <div class="matchPlayer pos2 exam3" id="endOther"><div class="bodyCrop"><div class="matchBody"></div></div>
