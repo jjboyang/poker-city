@@ -1,0 +1,676 @@
+/* 1600 × 900 牌桌。幸运底牌与系统时间右对齐，避让顶座和左右叫分。 */
+#game.inFlow > #lc {
+  display: block;
+}
+#lc:has(#lcMask:not([hidden])) {
+  z-index: 120;
+}
+#lcEntry:is([data-place='table'],[data-place='classic']) {
+  left:auto;
+  right:125px;
+  top:13px;
+  width:72px;
+  height:72px;
+  filter:drop-shadow(0 2px 4px #06173778);
+}
+#lcEntry:is([data-place='table'],[data-place='classic']) small {
+  right:auto;
+  left:50%;
+  top:calc(100% + 2px);
+  translate:-50% 0;
+  padding:2px 9px;
+  font-size:19px;
+  line-height:1.18;
+  letter-spacing:.3px;
+  font-variant-numeric:tabular-nums;
+  background:#0b2144c9;
+  border-color:#b0daf681;
+  color:#ffe19a;
+  pointer-events:auto;
+}
+#game:has(#hud .goAuto) #lcEntry[data-place='table'] {right:228px}
+#lcEntry:is([data-place='table'],[data-place='classic']):focus-visible {outline:3px solid #d7faff;outline-offset:4px}
+#lcEntry canvas {
+  display: block;
+}
+#game #lcBank.home {
+  top: 22px;
+  left: 26px;
+  gap: 8px;
+  max-width: 1330px;
+  flex-wrap: wrap;
+}
+#game #lcBank.home button {
+  font-size: 23px;
+  padding: 5px 13px;
+}
+#game #lcBank.home img {
+  width: 40px;
+  height: 40px;
+}
+#game #lcBank.final {
+  left: 60px;
+  top: 14px;
+}
+#dock:where(:not(.matching)) {
+  gap: 9px;
+  padding-inline: 14px;
+}
+#dock:where(:not(.matching)) .sceneSel {
+  min-width: 175px;
+  width: 209px;
+}
+#dock:where(:not(.matching)) button {
+  padding-inline: 13px;
+}
+#dock .lcLab {
+  color: #ffe2a4;
+  border: 1px solid #b5d7f372;
+  background: linear-gradient(#213959, #10203b);
+}
+#dock.lcBusy {
+  pointer-events: none;
+}
+#lc .lcFlex {
+  flex-wrap: wrap;
+}
+#lc .lcBox {
+  max-height: 874px;
+  overflow: auto;
+}
+#lc .lcLabBox .lcFlex {
+  gap: 12px;
+}
+#lc .lcLabBox .lcPill {
+  min-width: 130px;
+  font-size: 24px;
+  padding: 10px 16px;
+}
+#lc .lcBox.lcLabBox:not(.bonus7) .lcTile {
+  min-height: 143px;
+}
+#lc .lcBox.lcLabBox:not(.bonus7) .lcTile img {
+  width: 66px;
+  height: 66px;
+}
+#lc .lcBox.lcLabBox.bonus7 .lcTile {
+  min-height: 131px;
+}
+#lc .lcBox.lcLabBox.bonus7 .lcGrid {
+  gap: 13px;
+}
+#lc .lcBox.lcLabBox.bonus7 .lcTile img {
+  width: 65px;
+  height: 65px;
+}
+#lc .lcBox .lcX {
+  display: grid;
+  place-items: center;
+  line-height: 1;
+}
+#lcMask #lcCanvas[hidden] {
+  display: none;
+}
+/* 画布按 1600 × 900 同比缩放。除两个实际按钮外，点击均交给画布。 */
+#lcPane:has(> .lcInfoControls) {pointer-events:none}
+.lcInfoControls {
+  position:absolute;
+  inset:0;
+  text-align:center;
+}
+.lcTierTime {
+  position:absolute;
+  top:616px;
+  left:50%;
+  translate:-50% 0;
+  height:49px;
+  padding:0 22px;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  border-radius:26px;
+  border:1.5px solid #9bd6ff70;
+  background:linear-gradient(#061a3dac,#0a2a50ab);
+  color:#f6fbff;
+  text-shadow:0 2px 2px #031329;
+  font:800 30px/1 Arial,sans-serif;
+  font-variant-numeric:tabular-nums;
+  letter-spacing:1px;
+}
+.lcTierTime svg {width:29px;height:29px;color:#c6eaff}
+.lcInfoControls .infoReturn {
+  position:absolute;
+  left:50%;
+  top:759px;
+  margin-left:-151.5px;
+  width:303px;
+  height:80px;
+  font-size:36px;
+}
+#lcAgentHelp {
+  position:absolute;
+  left:319px;
+  top:703px;
+  width:190px;
+  height:50px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  font-size:24px;
+  white-space:nowrap;
+}
+#lcAgentHelp i {
+  width:26px;
+  height:26px;
+  border-radius:50%;
+  background:#e9f9ff;
+  color:#155493;
+  font:900 21px/26px Arial;
+  text-shadow:none;
+}
+.lcRoundType {
+  position: absolute;
+  right: 62px;
+  top: 23px;
+  font-size: 26px;
+  font-weight: 700;
+  color: #ffe8ab;
+  text-shadow: 0 2px 4px #061532;
+}
+#journey .teamEnd:has(.luckyReceipt) .summaryCard {
+  top: 86px;
+  height: 551px;
+}
+#journey .teamEnd:has(.luckyReceipt) .reportBlock {
+  padding-block: 0;
+}
+.luckyReceipt {
+  position: absolute;
+  top: 649px;
+  left: 80px;
+  right: 80px;
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  height: 87px;
+  background: linear-gradient(100deg, #051c48ed, #123665ed);
+  border: 1px solid #92bfea80;
+  border-radius: 23px;
+}
+.luckyReceipt #lcLine {
+  height: 100%;
+  border: 0;
+  background: none;
+  gap: 28px;
+}
+.luckyReceipt #lcLine button {
+  gap: 22px;
+  font-size: 28px;
+  font-weight: 800;
+}
+.luckyReceipt #lcLine img {
+  width: 57px;
+  height: 65px;
+}
+.luckyReceipt #lcLine .lcTrack {
+  margin-left: -6px;
+  text-align: center;
+  cursor: default;
+  width: 268px;
+  height: 34px;
+}
+.luckyReceipt #lcLine .clock9 {
+  color: #d5ebff;
+}
+.luckyReceipt .sum9 {
+  display: flex;
+  align-items: center;
+  color: white;
+  gap: 12px;
+  font-size: 27px;
+  font-weight: 800;
+}
+.luckyReceipt .sum9 strong {
+  color: #ffdf65;
+  font-size: 43px;
+  text-shadow: 0 2px #673315;
+}
+.luckyReceipt .sum9 small {
+  color: #ffe3ab;
+  font: 700 27px Arial;
+}
+.luckyReceipt .sum9 img {
+  width: 54px;
+  height: 54px;
+  object-fit: contain;
+}
+.luckyReceipt .sum9 em {
+  font: 600 22px Arial;
+  color: #a8daff;
+}
+#journey .teamEnd:has(.luckyReceipt) #lcActions {
+  top: 765px;
+  gap: 30px;
+}
+#journey .teamEnd:has(.luckyReceipt) #lcActions .gem {
+  width: 285px;
+  height: 88px;
+  font-size: 34px;
+}
+#journey .teamEnd:has(.luckyReceipt) #lcActions .try10 {
+  font-size: 30px;
+}
+#game #journey .teamEnd .endReview {
+  top: 790px;
+  right: 77px;
+}
+#dock:where(:not(.matching)) .sceneSel.alt {
+  width: 171px;
+  min-width: 151px;
+}
+#dock .lcLab ~ button[data-a^='lc'] {
+  padding-inline: 10px;
+  font-size: 21px;
+}
+#lc .lcLabBox .lcFlex .lcPill {
+  min-width: 104px;
+  padding-inline: 12px;
+}
+
+/* 底牌弹窗沿用队伍结算的浅蓝卡面，按钮与主牌桌保持一致。 */
+#lc .lcBox.lcLabBox {
+  width: 1184px;
+}
+#lc .lcLabBox h2::before,
+#lc .lcLabBox h2::after {
+  content: '';
+  display: inline-block;
+  vertical-align: middle;
+  width: 132px;
+  height: 6px;
+  margin: 0 25px;
+  background: linear-gradient(90deg, transparent, #ffea98);
+  clip-path: polygon(0 42%, 92% 0, 100% 50%, 92% 100%, 0 58%);
+}
+#lc .lcLabBox h2::after {
+  transform: rotate(180deg);
+}
+#lc .lcLabBox .lcGrid .lcTile {
+  color: #12356a;
+  background: linear-gradient(117deg, #f1fbff, #d5ebff 57%, #acd4ff);
+  border: 2px solid #e6faff;
+  box-shadow:
+    inset 0 0 15px #fff6,
+    0 5px 11px #04173047;
+  text-shadow: 0 1px white;
+  font-weight: 900;
+}
+#lc .lcLabBox .lcGrid .lcTile img {
+  filter: drop-shadow(0 5px 4px #15457b36);
+}
+#lc .lcLabBox .lcGrid .lcTile span {
+  color: #365a89;
+  font-weight: 650;
+  text-shadow: none;
+}
+#lc .lcBox.lcLabBox:not(.bonus7) .lcTile {
+  display: grid;
+  grid-template-columns: 106px 1fr;
+  grid-template-rows: 1fr 1fr;
+  text-align: left;
+  align-items: end;
+  padding: 12px;
+  column-gap: 6px;
+  font-size: 32px;
+}
+#lc .lcBox.lcLabBox:not(.bonus7) .lcTile img {
+  grid-row: 1 / 3;
+  align-self: center;
+  justify-self: center;
+  width: 89px;
+  height: 89px;
+  object-fit: contain;
+}
+#lc .lcBox.lcLabBox:not(.bonus7) .lcTile span {
+  align-self: start;
+  font-size: 21px;
+  line-height: 1.5;
+}
+#lc .lcLabBox.bonus7 .lcGrid .lcTile {
+  gap: 1px;
+  padding: 7px 0;
+}
+#lc .lcLabBox .lcGrid .lcTile:hover {
+  border-color: #fff1a4;
+  background: linear-gradient(125deg, #fffce9, #ffe7a3);
+  filter: none;
+}
+#lc .lcBox .lcPill:enabled:hover,
+#lc .lcBox .lcX:hover {
+  filter: brightness(1.16);
+}
+#lc .lcBox .lcPill:enabled:active {
+  filter: brightness(.95);
+}
+#lcBank.final button {
+  border: 1px solid #96c9fc66;
+  background: linear-gradient(#204574, #0c244a);
+  border-radius: 32px;
+  color: #e3f4ff;
+}
+.luckyReceipt #lcLine .lcTrack {
+  border-color: #98cdfc;
+}
+.luckyReceipt #lcLine .lcTrack i {
+  background: linear-gradient(#95ffdb, #22d99e 42%, #05905f);
+}
+.luckyReceipt #lcLine .clock9 {
+  font-size: 24px;
+  letter-spacing: 1px;
+}
+/* 胜局先进入独立攻击层。结算与背包仅在收锤后恢复。 */
+#game.inStrike #journey,
+#game.inStrike #lcBank,
+#game.inStrike #lcEntry {
+  display: none;
+  visibility: hidden;
+  pointer-events: none;
+}
+#game.inStrike #lcMask {
+  background: #071a3a;
+  z-index: 2;
+  isolation: isolate;
+  touch-action: none;
+}
+#lc .strikeOut {
+  width:100%; height:100%;
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background: #061532;
+}
+#lcStarFX {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  width: 1600px;
+  height: 900px;
+  pointer-events: none;
+}
+#game.starIntro #lcStarFX {
+  pointer-events: auto;
+  cursor: pointer;
+}
+#game.starIntro:not(.starLaunch) #lcEntry {
+  visibility: hidden;
+}
+#game.inStrike #lcStarFX {
+  display: none;
+}
+#game .matchStar {
+  position: absolute;
+  width: 62px;
+  height: 62px;
+  right: -9px;
+  top: -22px;
+  background: var(--lc-star) center / contain no-repeat;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 3px #4e2111aa) drop-shadow(0 0 8px #ffcc5a88);
+}
+#game .starRevenge {
+  position: relative;
+  overflow: visible;
+}
+#game .starRevenge .matchStar {
+  width: 42px;
+  height: 42px;
+  right: -10px;
+  top: -15px;
+}
+#game .starTip {
+  position: absolute;
+  top: calc(100% + 9px);
+  left: 0;
+  right: 0;
+  font:
+    900 26px/1.5 "PingFang SC",
+    "Microsoft YaHei",
+    sans-serif;
+  color: #fff1ad;
+  text-shadow: 0 2px 5px #000c;
+  animation: lcStarText 1.92s both;
+  pointer-events: none;
+}
+@keyframes lcStarText {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  18%,
+  78% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #lcEntry.starNear canvas,
+  .starNear .matchStar {
+    animation: lcStarLight 1.8s ease-in-out infinite;
+  }
+  @keyframes lcStarLight {
+    0%,
+    100% {
+      filter: drop-shadow(0 0 4px #ffce4390);
+    }
+    48% {
+      filter: drop-shadow(0 0 12px #ffb935) brightness(1.18);
+    }
+  }
+}
+#lc .lcLabBox:not(.bonus7) .lcFlex:has([data-a="lcIntro"]) {
+  gap: 8px;
+}
+#lc .lcLabBox .lcFlex:has([data-a="lcIntro"]) .lcPill {
+  min-width: 92px;
+  padding-inline: 9px;
+  font-size: 23px;
+}
+#lc .lcLabBox.clockLab .lcGrid .lcTile img {width:76px;height:auto;object-fit:contain}
+#lc .lcLabBox.clockLab .lcGrid .lcTile {min-height:214px;gap:8px}
+#lc .lcLabBox.clockLab .lcFlex {margin-top:26px}
+#lc .lcLabBox .lcFlex:has([data-a="lcTimeLab"]) .lcPill {padding-inline:8px;font-size:22px}
+/* 试玩页与同局回放共用一套切换控件，正式牌桌不显示。 */
+#lc .motionLab h2::before,#lc .motionLab h2::after {width:69px;margin:0 17px}
+#lc .motionSwitch {
+  display:flex;align-items:stretch;padding:4px;gap:2px;height:62px;
+  background:linear-gradient(#081d3e,#103367);border:1.8px solid #79ace6;
+  border-radius:40px;box-shadow:inset 0 3px 8px #03122e9c,0 2px 1px #ffffff21;
+}
+#lc .motionLab .motionSwitch {position:absolute;left:41px;top:23px}
+#lc .motionSwitch button,#lc .compareMotion,#lc .reviewBar>button {
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  min-width:0;white-space:nowrap;line-height:1;
+  font-size:26px;font-weight:800;color:#dbeeff;text-shadow:0 2px 2px #051b39;
+  border-radius:40px;touch-action:manipulation;
+}
+#lc .motionSwitch button {padding:0 19px;border:2px solid transparent}
+#lc .motionSwitch button[aria-pressed="true"] {
+  background:linear-gradient(#fff4bf 0%,#ffda6f 25%,#ffb73e 73%,#ff982b);
+  box-shadow:0 2px 4px #04163499,inset 0 -2px 1px #ffdb88;
+  border-color:#ffedba;color:#63330c;text-shadow:0 1px #fff0b7
+}
+#lc .motionSwitch svg,#lc .compareMotion svg,#lc .reviewBar>button svg {width:29px;height:29px;pointer-events:none}
+#lc .motionLab .compareMotion,#lc .reviewBar>button {
+  height:55px;padding:0 17px;border:1.8px solid #88b9eec9;
+  background:linear-gradient(#255899,#123968);box-shadow:inset 0 1px 1px #dbf6ff40,0 2px 4px #00173366;
+}
+#lc .motionLab .compareMotion {position:absolute;right:99px;top:26px}
+#lc .compareMotion svg,#lc .reviewBar>button svg {color:#ade9ff}
+#lc .motionLab .lcX {top:26px}
+#lc .reviewBar {
+  position:absolute;top:59px;left:335px;width:930px;height:96px;
+  display:grid;grid-template-columns:1fr auto 1fr;align-items:center;
+}
+#lc .reviewBar .motionSwitch {height:73px;border-radius:40px}
+#lc .reviewBar .motionSwitch button {padding:0 30px;font-size:31px;border-radius:40px}
+#lc .reviewBar .motionSwitch svg {width:35px;height:35px}
+#lc .reviewBar .duelBack {justify-self:start;padding-left:6px;gap:3px}
+#lc .reviewBar .duelAgain {justify-self:end;padding:0 24px}
+#lcPane:has(.reviewBar) {pointer-events:none}
+#lc .reviewBar button {pointer-events:auto}
+#lc :is(.motionSwitch,.reviewBar) button:focus-visible,#lc .compareMotion:focus-visible {outline:3px solid white;outline-offset:3px}
+#lc :is(.motionSwitch,.reviewBar) button:active,#lc .compareMotion:active {filter:brightness(.92)}
+@media(hover:hover){
+ #lc .motionSwitch button[aria-pressed="false"]:hover {background:#356bb4}
+ #lc .reviewBar>button:hover,#lc .compareMotion:hover{filter:brightness(1.15)}
+}
+
+#lc .method8 h3{display:flex;align-items:center;gap:18px}
+#lc button.perfectPreview{
+  white-space:nowrap;display:inline-flex;align-items:center;gap:6px;
+  background:linear-gradient(#294c85,#0e2e56);border:2px solid #ffd779ad;
+  border-radius:25px;padding:8px 14px;color:#ffe192;
+  font-size:22px;font-weight:850;text-shadow:0 2px 3px #0b173e;
+}
+#lc button.perfectPreview:before{content:'';width:0;height:0;border:8px solid transparent;border-left:13px solid #ffdd89;border-right:0}
+#lc button.perfectPreview:hover{filter:brightness(1.19)}
+#lc button.perfectPreview:active{transform:scale(.96)}
+
+#journey .teamEnd:has(.luckyReceipt) #factorPanel{bottom:437px}
+#journey[data-step="outcome"] .luckyReceipt {visibility:hidden}
+/* 升档演示和普通奖项分组，两个入口固定在模式选择下方。 */
+#lc .rankPreviews {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 17px;
+  margin: 0 0 15px;
+}
+#lc .rankPreviews button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  height: 81px;
+  font-size: 32px;
+  font-weight: 900;
+}
+#lc .rankPreviews i {
+  width: 0;
+  height: 0;
+  border-block: 11px solid transparent;
+  border-left: 17px solid currentColor;
+}
+#lc .rankPair {position:relative;width:72px;height:60px}
+#lc .rankPair img {position:absolute;filter:drop-shadow(0 2px 3px #00102c8c)}
+#lc .rankPair img:first-child {left:1px;top:11px;transform:rotate(-15deg)}
+#lc .rankPair img:last-child {right:1px;top:3px;transform:rotate(7deg)}
+#lc .rankPreviews button:hover {filter:brightness(1.12)}
+#lc .rankPreviews button:active {transform:scale(.97)}
+#lc .lcBox.motionLab {padding-block:23px}
+#lc .lcBox.motionLab:not(.bonus7) .lcTile {min-height:132px}
+#lc .motionLab .lcFlex {margin-top:18px}
+
+/* 隐藏占位时保留准确布局，落点按实际牌背尺寸计算。 */
+#lcLine.rankIncoming {opacity:0}
+#lcLine .rankName {position:relative;white-space:nowrap}
+#lcLine[data-tier="1"] {--rank-light:#83deff;--rank-ink:#d6f5ff}
+#lcLine[data-tier="2"] {--rank-light:#ffba32;--rank-ink:#fff0ac}
+@media (prefers-reduced-motion:no-preference) {
+  #lcLine.rankLanded img {
+    animation: rankCatch .46s ease-out, rankGlow 1s .46s ease-in-out 3;
+  }
+  #lcLine.rankLanded .rankName {
+    color:transparent;
+    background:linear-gradient(115deg,#ffdc84 32%,var(--rank-ink) 43%,white 50%,var(--rank-ink) 56%,#ffdc84 66%);
+    background-size:350% 100%;
+    background-clip:text;
+    -webkit-background-clip:text;
+    animation: rankLift .62s ease-out, rankSheen .82s .07s ease-in-out;
+  }
+  #lcLine.rankLanded .rankArrows {
+    position:absolute;
+    opacity:0;
+    right:-18px;
+    top:50%;
+    width:15px;
+    height:18px;
+    filter:drop-shadow(0 0 4px #2ffeae);
+    animation: rankRise .60s .08s ease-out 2;
+  }
+  #lcLine.rankLanded .rankArrows::before,#lcLine.rankLanded .rankArrows::after {
+    content:"";position:absolute;left:0;top:0;width:100%;height:11px;
+    background:linear-gradient(#d8ffbc,#54ffa8);
+    clip-path:polygon(50% 0,100% 55%,100% 100%,50% 51%,0 100%,0 55%);
+  }
+  #lcLine.rankLanded .rankArrows::after {top:8px}
+  #lcLine.rankLanded .lcTrack {animation: rankMeter .72s ease-out}
+  #lcLine.rankLanded .clock9 {animation: rankTime .86s .12s ease-out}
+  #lcLine.rankRenewed .clock9 {animation: rankTime .58s ease-out}
+}
+@keyframes rankCatch {
+  0% {transform:scale(1)}
+  32% {transform:scale(1.30);filter:brightness(1.28) drop-shadow(0 0 15px var(--rank-light))}
+  67% {transform:scale(.96)}
+  100% {transform:scale(1);filter:drop-shadow(0 0 4px var(--rank-light))}
+}
+@keyframes rankGlow {
+  0%,100% {filter:drop-shadow(0 0 1px transparent)}
+  47% {filter:brightness(1.10) drop-shadow(0 0 9px var(--rank-light))}
+}
+@keyframes rankSheen {from{background-position:100% 50%}to{background-position:0% 50%}}
+@keyframes rankLift {0%,100% {transform:translateY(0)} 40% {transform:translateY(-6px)}}
+@keyframes rankRise {
+  0% {opacity:0;transform:translateY(5px)}
+  25%,55% {opacity:1}
+  100% {opacity:0;transform:translateY(-25px)}
+}
+@keyframes rankMeter {
+  0% {opacity:.55;transform:scaleX(.96)}
+  38% {opacity:1;box-shadow:0 0 13px var(--rank-light);border-color:var(--rank-ink)}
+}
+@keyframes rankTime {
+  26% {color:#fff3a1;text-shadow:0 0 10px #ffae36;transform:scale(1.09)}
+}
+/* 同一套 1600×900 结算坐标。升级提示只占右侧报告内部空间。 */
+#journey .teamEnd:has(.luckyReceipt){
+ --cardY:86px; --cardH:552px; --barY:calc(var(--cardY) + var(--cardH) + 14px);
+ --barH:86px; --actionsY:calc(var(--barY) + var(--barH) + 26px)
+}
+#journey .teamEnd:has(.luckyReceipt) .summaryCard{top:var(--cardY);height:var(--cardH)}
+#journey .teamEnd:has(.luckyReceipt) .hallPayout{top:calc(var(--cardY) + 471px)}
+#journey .teamEnd:has(.luckyReceipt) .luckyReceipt{top:var(--barY);height:var(--barH)}
+#journey .teamEnd:has(.luckyReceipt) #lcActions{top:var(--actionsY);gap:46px}
+#journey .teamEnd:has(.luckyReceipt) #lcActions button{white-space:nowrap}
+#journey .teamEnd:has(.luckyReceipt) .reportBlock{height:100%}
+#journey .teamEnd:has(.luckyReceipt) .levelRibbon{position:absolute;left:0;right:0;bottom:22px;height:65px;margin:0}
+#journey .teamEnd:has(.luckyReceipt):has(.levelRibbon) #factorPanel{bottom:488px}
+#game #lcBank.final{left:80px;top:15px;gap:12px}
+#game #lcBank.final button{height:54px}
+#game #lcBank.final button img{width:36px;height:36px}
+#game #lcBank.final button:focus-visible{outline-offset:2px}
+#game .luckyReceipt:empty,.teamEnd[inert] .luckyReceipt{visibility:hidden}
+#game .luckyReceipt{font-variant-numeric:tabular-nums}
+#lcLine .clock9{inline-size:133px;text-align:center}
+#game .luckyReceipt .sum9{white-space:nowrap}
+#game .luckyReceipt .sum9 img{flex-shrink:0}
+#game #journey .teamEnd:has(.luckyReceipt) .rewardLine{font-variant-numeric:tabular-nums}
+/* 只让原桌面背景留在结算层后面，左上角功能按钮不重叠。 */
+#game:has(#journey[data-step='result'] .teamEnd)>:is(#hud,#centerKit,#chatKey,#note,#bubble,#advice,#people,#bench,#hand,#actions,#tools,#field){visibility:hidden}
+#game:has(#journey[data-step='result'] .teamEnd) #journey{background:radial-gradient(ellipse at 50% 40%,#3690cc26,#071e4166)}
+#game .teamEnd .hallPayout{line-height:1.2}
+/* 匹配和牌桌复用同一张底牌，进度和倒计时不会随匹配阶段重建。 */
+#lcEntry[data-place='classic'] {translate:var(--lcShift,87px) 0}
+#game.starIntro.starLaunch #lcEntry {opacity:var(--lcArrive,1)}
+#lc:has(#lcPreviewMatch) #lcEntry {z-index:3;pointer-events:none}
+#lcPreviewMatch {width:1600px;height:900px;pointer-events:none}
+#lcPane .lcReplayBack {position:absolute;left:32px;top:30px;width:172px;height:58px;font-size:25px}
+/* 领奖前没有结算页面。牌桌上的庆祝、上升运镜与攻击在同一张画布上接力。 */
+#game.inStrike.liftOff #lcMask{background:transparent}
+#game .comfortOnly, #game .comfortOnly #reel, #game .rewardSky{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#game #journey:has(.rewardSky) {background:#091938}
+#game .rewardSky {background:radial-gradient(ellipse at 50% 33%,#4387d550,#061635dd),var(--paint) center top/100% 200% no-repeat}
+#game:has(.rewardSky) #lcMask{backdrop-filter:none}
+

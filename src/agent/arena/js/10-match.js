@@ -19,6 +19,7 @@ function resetMatch(demo=false){
  points=opening=boardPoints();snapshot=null;initialIds=[];matchId=6;ids=[];p=null;landlord=-1;bids=[];
 }
 function showFlow(name,markup){
+ lucky.starStop();
  outcomeFrame=null;
  clearStrategy();clearBoosts();
  proposal=null;
@@ -39,10 +40,10 @@ function crestPanel(k,value){
 function actor(id,x,rig=false){
  return `<div class="actor ${team(id)} ${id===1||id===2?'robot':''}" style="--x:${x}px"><i class="portrait ${art[id]}${rig?' rig':''}">${rig?'<span class="joint fixed"></span>'+([1,2].includes(id)?'<span class="servo"></span>':'')+'<span class="joint limb"></span><span class="glare"></span>':''}</i><div class="tagplate">${suit(id)}　${nm[id]}</div></div>`
 }
-function home(){notifyHall('return')}
+function home(){return notifyHall('return')}
 function arenaMatch(forced=''){
  resetMatch(!!forced);
- showFlow('versus',panorama()+`<section class="duel" aria-label="星桥牌馆对阵流光牌馆">
+ showFlow('versus',panorama()+`<section class="duel" aria-label="星桥牌馆对阵${titles[1]}">
  ${crestPanel(0)+crestPanel(1)}${actor(0,164,true)+actor(3,1436,true)+actor(1,448,true)+actor(2,1152,true)}
  <div class="duelMark"><div class="vsSpace"><b class="gild">VS</b></div></div>
  <div id="coinMount" aria-hidden="true"></div>
@@ -79,7 +80,7 @@ function clash(line){
  if(view!=='locked')return;
  view='clash';$('journey').dataset.step=view;
  const duel=$('journey').querySelector('.duel');
- const finishClash=()=>begin(6,{round:1,line,keep:true});
+ const finishClash=()=>{begin(6,{round:1,line,keep:true});lucky.starSeat()};
  if(reduced)return schedule(80,finishClash);
  const run=(el,frames,ms,delay=0,ease='ease-in-out')=>exitMotion(el,frames,ms,delay,ease);
  duel.querySelectorAll('.orderPrompt,.duelMark,#coinMount,.tagplate').forEach(el=>run(el,[{opacity:1},{opacity:0}],260));

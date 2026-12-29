@@ -2,7 +2,7 @@ $('dock').addEventListener('change',e=>{
  const t=e.target;
  if(t.id==='coinMode'||t.id==='leadMode'){
   if(t.id==='coinMode')coinMode=t.value;else leadMode=Number(t.value);
-  if(view!=='home'&&allowMatch())match();
+  if(view!=='home'&&allowMatch()){lucky.start(false);match()}
   return
  }
  if(t.id==='jump'&&t.value){const a=t.value;t.value='';doAction(a)}
@@ -69,6 +69,7 @@ function toggleAuto(){
  if(swap)animateHandoff()
 }
 function doAction(a){
+ if(lucky.route(a))return;
  if(a==='leaveHall')return notifyHall('return');
  if(a==='quitRaid')return requestExit();
  if(a==='match'&&view==='result')coinMode='random';
@@ -80,14 +81,14 @@ function doAction(a){
  if(a==='match')classical=true;
  if(a==='matchMenu'&&view==='classic')return dialog('match','匹配设置','<div class="row">'+minor('matchSpeed','速度 '+rate+'×')+minor('showDock',less?'显示演示栏':'隐藏演示栏')+'</div><div class="row">'+minor('leaveHall','返回牌馆')+action('close','继续匹配','hot')+'</div>');
  if(a==='matchSpeed'&&view==='classic'){doAction('rate');return doAction('matchMenu')}
- if(a==='winDemo'||a==='lossDemo')return previewEnd(a==='winDemo');
+ if(a==='winDemo'||a==='lossDemo'||a==='reportDemo')return previewEnd(a!=='lossDemo',null,a==='winDemo');
  if(isTeamDemo(a))return begin(6,{line:[0,2,1],example:a,snapshot:teamSnapshot(a)});
  if(quick(a))return;
  if(a==='chat'&&!view&&!freezeGame())return chatMenu();
  if(a.startsWith('plan-')&&modal==='chat')return giveOrder(a.slice(5));
  if(a==='threePass'){begin(6,{line:[0,2,1],demo:true});practice=true;return}
  if(a==='redeal'){
-  begin(6,{line:[0,2,1]});practice=true;$('flight').replaceChildren();phase='bid';bids=[0,0,null];slot=2;return sayBid(0)
+  begin(6,{line:[0,2,1],demo:true});practice=true;$('flight').replaceChildren();phase='bid';bids=[0,0,null];slot=2;return sayBid(0)
  }
  if(a==='again'&&threePassDemo&&!view)return doAction('threePass');
  if(/^s[0-578]$/.test(a))return begin(+a[1]);
@@ -97,7 +98,7 @@ function doAction(a){
   if(hold&&view!=='result'){hold=false;root.classList.remove('paused');playMotion();drawDock()}
   less=!less;size();if(modal==='menu')closeDialog();return
  }
- if(a==='again'){practice=true;return begin(matchId,{keep:true,snapshot,example,full:matchId===0,line:initialIds,passCount:Math.max(0,passesInRow-((phase==='redeal'||forcedLord)?1:0))})}
+ if(a==='again'){practice=true;paidRecord=null;return begin(matchId,{keep:true,snapshot,example,full:matchId===0,line:initialIds,passCount:Math.max(0,passesInRow-((phase==='redeal'||forcedLord)?1:0))})}
  if(a==='rate'){rate=rate===1?1.5:rate===1.5?2:rate===2?3:rate===3?.5:1;playMotion();drawDock();if(modal==='menu')menu();return}
  if(a==='manual'&&matchId!==7){manual=!manual;drawDock();timing();note(manual?'手动演示，等待你操作':'已开启倒计时');return}
 

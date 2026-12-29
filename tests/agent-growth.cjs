@@ -12,6 +12,8 @@ for(const plan of ["A","B"]){
  const testCtx=vm.createContext({console,assert,view:"outcome",addEventListener(t,f){receive=f},parent:{postMessage(ev){assert.equal(ev.action,"settle");ctx.ev=ev;run("recordArena(raidSession,ev);recordArena(raidSession,ev)")}}})
  ctx.sendRise=d=>receive({source:testCtx.parent,data:d});run("raidSession.frame.contentWindow={postMessage:sendRise};");
  vm.runInContext(cut('const hallState=','function requestExit')+cut('const titles=[','const panorama=')+cut('function saveRound(', 'const fameIcon=')+`
+ // These suites isolate base match rewards. agent-lucky covers the activity ledger.
+ const lucky={alignWallet(){},rememberGrowth(){},settle(){}},example='',isTeamDemo=()=>false;
  let rendered='',count=0;
  const report={querySelector(){return !!rendered},insertAdjacentHTML(where,s){rendered=s;count++}};
  const $=id=>({querySelector:selector=>{assert.equal(selector,'.teamEnd .reportBlock');return report}});

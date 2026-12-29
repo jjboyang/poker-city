@@ -2,6 +2,16 @@
 let outcomeFrame=null;
 function announceWinner(r){
  const win=r.teamGain>0;
+ if(win && lucky.startReward(r,'live'))return;
+ // 未开奖的牌局保留原安慰互动。要开奖时，先只画互动，不挂载任何结算元素。
+ if(!win && lucky.hasDraw(r)){
+   showFlow('outcome','<section class="comfortOnly"><canvas id="reel" width="1600" height="900"></canvas></section>');
+   root.classList.remove('inFlow');
+   outcomeFrame=TableOutcome.start($('reel').parentNode,false,2840);
+   paintOutcome(reduced?1300:0);
+   schedule(reduced?260:1650,()=>lucky.startReward(r,'live'));
+   return
+ }
  showFlow('outcome',resultMarkup(r));
  if(r.growth)showRoundRise(r);
  root.classList.remove('inFlow');
@@ -10,17 +20,35 @@ function announceWinner(r){
  outcomeFrame=TableOutcome.start(team,win,time);
  const reveal=()=>{
   paintOutcome(time);
-  // 交还布局控制，倍数明细打开后仍可按原规则遮住结算数据。
-  for(const el of team.querySelectorAll('header,.rewardLine,.roundStats,.endButtons,.summaryCard'))el.removeAttribute('style');
-  team.inert=false;
-  view='result';$('journey').dataset.step=view;
-  outcomeFrame=null;drawDock();
-  const note=roundNote(r);
-  if(note)team.insertAdjacentHTML('beforeend','<span class="hallPayout">'+note+'</span>');
+  revealResult(team,r)
  };
  if(r.preview)return reveal();
  paintOutcome(reduced?time:0);
  schedule(reduced?350:time,reveal)
+}
+function revealResult(team,r,completed=false){
+ // 先完成主线互动、释放牌桌，再交给幸运底牌。领奖与重绘仍是两个步骤。
+ for(const el of team.querySelectorAll('header,.rewardLine,.roundStats,.endButtons,.summaryCard'))el.removeAttribute('style');
+ team.inert=false;
+ view='result';$('journey').dataset.step=view;
+ outcomeFrame=null;drawDock();
+ const note=roundNote(r);
+ if(note){
+  const pill=document.createElement('span');
+  pill.className='hallPayout';pill.textContent=note;
+  team.appendChild(pill);
+ }
+ if(!completed)lucky.presentRound(r)
+}
+// 试玩和断线恢复没有出牌现场，直接复用主线互动的收尾帧。
+function resultPage(r,restoring=false){
+ if(lucky.startReward(r,restoring?'resume':'trial'))return;
+ showFlow('result',resultMarkup(r));
+ if(r.growth)showRoundRise(r);
+ root.classList.remove('inFlow');
+ const team=$('reel').parentNode,win=r.teamGain>0,time=win?2590:2840;
+ TableOutcome.draw(TableOutcome.start(team,win,time,true),time);
+ revealResult(team,r)
 }
 function paintOutcome(now){if(outcomeFrame)TableOutcome.draw(outcomeFrame,now)}
 const TableOutcome=(()=>{
@@ -66,7 +94,7 @@ const TableOutcome=(()=>{
   metal(0,8,win?['#ffde65','#fffff3','#ffe478','#ffac25','#fff6ae']:['#e1fbff','#ffffff','#daefff','#82b6ee','#deefff']);
   return s
  }
- function start(team,win,time){
+ function start(team,win,time,settled=false){
   const src=$(win?'highfive':'comfort'),w=src.naturalWidth/2,h=src.naturalHeight/2;
   const frames=Array.from({length:4},(_,i)=>{
    const pic=surface(w,h),g=pic.getContext('2d');
@@ -77,12 +105,13 @@ const TableOutcome=(()=>{
    return pic
   });
   // 本家打完时让出下方出牌区。两侧的长牌组用到桌心时，人物改在牌与手牌之间互动。
-  const seat=seatOf(ids[p.turn]),home=seat==='home';
+  const seat=settled?'home':seatOf(ids[p.turn]),home=seat==='home';
   const longSide=!home&&p.lead.cards.length>2;
   const leftShift=seat==='right'&&!longSide?155:0;
-  const prior=$('field').querySelectorAll('.tablePlay:not(.latest)');
+  const prior=settled?[]:$('field').querySelectorAll('.tablePlay:not(.latest)');
   return {home,longSide,leftShift,prior,g:$('reel').getContext('2d'),team,win,time,frames,s:makeTitle(win),
-   card:team.querySelector('.summaryCard'),header:team.querySelector('header'),
+   cardTop:team.querySelector('.summaryCard')?.offsetTop ?? 125,
+   card:team.querySelector('.summaryCard')||document.createElement('div'),header:team.querySelector('header')||document.createElement('div'),
    rows:[...team.querySelectorAll('.rewardLine,.roundStats,.endButtons')]}
  }
  function fireworks(g,t,x,y){
@@ -143,7 +172,9 @@ const TableOutcome=(()=>{
   const size=longSide?267:home?353:437;
   const startX=home?798-show*133:812-(117+leftShift)*show;
   const x=348+(startX-348)*(1-gather);
-  const y=400+(focus-400)*(1-gather)+26*(1-entrance)-10*Math.sin(pi*gather)+float;
+  // 幸运底牌结算比普通结算多一行，人物、标题和裁切区一起落到结算卡。
+  const dy=state.cardTop-125;
+  const y=400+dy*gather+(focus-400)*(1-gather)+26*(1-entrance)-10*Math.sin(pi*gather)+float;
   const d=585+(size-585)*(1-gather)-43*(1-entrance)+(win?12:-3)*response;
   const cx=x+d*(win?.578-.5:.456-.5),cy=y+d*(win?.304-.5:.514-.5);
   layer(g,x,y,entrance,0,()=>{
@@ -157,7 +188,7 @@ const TableOutcome=(()=>{
    });
    g.save();
    if(gather>.87){
-    g.beginPath();g.roundRect(83-x,128-y,1434,546,28);g.clip()
+    g.beginPath();g.roundRect(83-x,128+dy-y,1434,546,28);g.clip()
    }
    g.shadowColor='#0115335c';g.shadowBlur=14;g.shadowOffsetY=9;
    g.drawImage(frames[k],-d*.5,-d*.5,d,d);g.restore();
@@ -172,7 +203,7 @@ const TableOutcome=(()=>{
   if(word>0){
    const z=.292+((longSide?.11:win?.188:.162)+(win?.08:-.045)*(1-show))*(1-gather);
    const tx=1063-(home?68:longSide?65:leftShift)*(1-gather);
-   const ty=203+(focus-203)*(1-gather)+25*(1-show);
+   const ty=203+dy*gather+(focus-203)*(1-gather)+25*(1-show);
    layer(g,tx,ty,ease(part(word,0,.7)),0,()=>{
     g.scale(z,z);
     g.shadowColor=win?'#54270299':'#061d4199';g.shadowBlur=12;g.shadowOffsetY=6;

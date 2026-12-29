@@ -1,6 +1,15 @@
 const hallState=/*HALL_STATE*/null;
 if(hallState.quiet)document.body.classList.add('stillH');
-let paidRounds=0;
+let paidRounds=0,saveSeq=0;
+const cardStore={
+ getItem(key){return hallState.cache[key]??null},
+ setItem(key,value){
+  if(hallState.cache[key]===value)return;
+  if(key==='dp-lucky-arena-1228-v1')hallState.gold=JSON.parse(value).coins;
+  hallState.cache[key]=value;
+  notifyHall('cards',{seq:++saveSeq,key,value});
+ }
+};
 function notifyHall(action,extra={}){
  parent.postMessage({channel:'hall-raid',action,...extra},'*')
 }
@@ -11,6 +20,7 @@ function reportToHall(r){
  r.fame=Math.max(-hallState.fame,r.fame);
  hallState.gold+=r.teamGain;hallState.fame+=r.fame;
  notifyHall('settle',{round:++paidRounds,gold:r.teamGain});
+ lucky.alignWallet();
 }
 function roundRise(r){
  if(!r||(!r.ready&&(!Number.isInteger(r.start)||!Number.isInteger(r.lv)||r.lv<=r.start)))return '';
@@ -37,6 +47,7 @@ addEventListener('message',event=>{
  if(!Number.isInteger(d.start)||!Number.isInteger(d.lv)||d.lv<=d.start)return;
  r.growth={start:d.start,lv:d.lv};
  }
+ lucky.rememberGrowth(r);
  if((view==='outcome'||view==='result')&&historyList.at(-1)===r)showRoundRise(r)
 });
 function showRoundRise(r){

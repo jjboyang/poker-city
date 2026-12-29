@@ -39,10 +39,18 @@ def embed(match):
 def build(integrated=False):
     page = (SRC / "index.template.html").read_text(encoding="utf-8")
     arena = AGENT / "arena"
-    styles = concatenate("styles", "css")
+    lucky = arena / "lucky"
+    activity = (lucky / "entry.html").read_text(encoding="utf-8") if integrated else ""
+    page = page.replace("{{activity}}", activity)
+    styles = concatenate("styles", "css", arena / "styles" if integrated else None)
     scripts = concatenate("js", "js", arena / "js" if integrated else None)
     if integrated:
         styles += (arena / "settlement.css").read_text(encoding="utf-8")
+        styles += concatenate("agent/arena/lucky/styles", "css")
+        # Load the activity after the table helpers and before the arena boots.
+        if scripts.count("/*LUCKY_CARDS*/") != 1:
+            raise ValueError("Missing lucky card module slot")
+        scripts = scripts.replace("/*LUCKY_CARDS*/", concatenate("agent/arena/lucky/js", "js"))
         # Keep the strict-mode directive at the start of the embedded game.
         directive = '\n"use strict";\n'
         if not scripts.startswith(directive):

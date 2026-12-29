@@ -2,7 +2,13 @@
 
 [融合版试玩文件](dist/斗牌城_Agent升级与晋升.html) · [融合版源码](src/agent/) · [美术资源](assets/agent/)
 
-在 GitHub 文件页点击 **Download raw file**，下载后可直接用浏览器打开。融合版从大厅进入，包含牌馆攻擂、培养、晋升考试、见闻册、好友集、纪念册、离线见闻和守擂战报。默认使用 PLAN A，在大厅的「调试」里可以切换成长方案。
+在 GitHub 文件页点击 **Download raw file**，下载后可直接用浏览器打开。融合版从大厅进入，包含牌馆攻擂、幸运底牌、培养、晋升考试、见闻册、好友集、纪念册、离线见闻和守擂战报。默认使用 PLAN A，在大厅的「调试」里可以切换成长方案。
+
+## 幸运底牌
+
+从大厅进入「牌馆攻擂」，右上角可查看底牌档位和倒计时。青铜累计 2 局，白银、黄金各累计 3 局。胜局先完成攻击再累计进度，败局直接累计。满进度自动开奖，每档有效期 2 小时。
+
+底部演示栏的「底牌试玩」可直接体验三连、助攻、攻击、偷袭、奇遇和到期重置。试玩不计入正式收益。正式奖励与对局金币分开记账，未结束的攻击、偷袭或奇遇会在再次进入时恢复。
 
 ## 融合版开发
 
@@ -14,9 +20,11 @@ python3 build.py --check
 node tests/agent-growth.cjs
 node tests/agent-settlement.cjs
 node tests/agent-preview.cjs
+node tests/agent-endgame.cjs
+node tests/agent-lucky.cjs
 ```
 
-三个 Node.js 用例检查连续 28 局的成长提示、结算入账、调试预览和返回大厅。生成文件由构建脚本维护，修改源文件后请一并更新对应的 `dist/` 文件。
+Node.js 用例检查连续 28 局的成长提示、结算入账、调试预览、残局模拟过关，以及幸运底牌升档、攻击奖励和重新进入。生成文件由构建脚本维护，修改源文件后请一并更新对应的 `dist/` 文件。
 
 | 功能 | 维护位置 |
 | --- | --- |
@@ -24,6 +32,7 @@ node tests/agent-preview.cjs
 | 生活、好友与照片 | [事件](src/agent/js/02-life-events.js)、[奖励](src/agent/js/06-life.js)、[见闻册](src/agent/js/07-album.js) |
 | 培养与晋升 | [培养](src/agent/js/05-training.js)、[残局](src/agent/js/09-endgame.js)、[考试](src/agent/js/10-exam.js)、[成长方案](src/agent/js/11-plans.js) |
 | 战报与大厅 | [战报](src/agent/js/14-reports.js)、[大厅](src/agent/js/16-lobby.js) |
+| 幸运底牌 | [活动逻辑](src/agent/arena/lucky/js/)、[样式](src/agent/arena/lucky/styles/)、[图集](assets/lucky/)、[余额与进度同步](src/agent/js/15-arena.js) |
 | 攻擂结算 | [大厅接收结算](src/agent/js/15-arena.js)、[对局消息](src/agent/arena/bridge.js)、[成长信息条](src/agent/arena/settlement.css) |
 
 融合版从 [单局攻擂源码](src/js/) 构建嵌入牌桌，复用攻擂模板、样式和素材。[融合版牌桌目录](src/agent/arena/js/) 下的同名模块优先于共享模块，仅在融合版中使用。修改这些模块对应的单局逻辑时，需同时检查两个版本。

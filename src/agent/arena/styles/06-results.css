@@ -1,0 +1,54 @@
+.teamEnd{position:absolute;inset:0;overflow:hidden}
+/* 结算保留最后一帧牌桌。左侧为胜负双人插画，右侧只显示本方本局变化。 */
+.teamEnd{--title:#985116;--ink:#5c3419;--gain:#c5540b;--rule:#d7a560;--trim:#f9c75e;--outline:#ffe29a;--veil:#ffffffb0;--tint:#fff3cf;--paper:linear-gradient(128deg,#ffcb65 0%,#ffe7ad 26%,#fffaf0 60%,#ffeac8 99%);text-shadow:none;color:var(--ink)}
+.teamEnd.lostGame{--title:#315782;--ink:#27466a;--gain:#305e9d;--rule:#86a5ce;--trim:#78add8;--outline:#c7ebff;--veil:#ffffffb5;--tint:#e3f3ff;--paper:linear-gradient(128deg,#4878b0,#b6dcff 30%,#f0f8ff 60%,#d6eaff)}
+.summaryCard{position:absolute;left:80px;top:125px;width:1440px;height:552px;overflow:hidden;border-radius:31px;border:3px solid var(--outline);box-shadow:0 17px 45px #020d2699,0 2px 2px #05182955,inset 0 0 20px #fffbda30;background:var(--paper)}
+.endScene{position:absolute;inset:0 auto 0 0;width:556px;overflow:hidden;clip-path:ellipse(100% 115% at 0% 50%);background:var(--outline)}
+.sceneArt{position:absolute;inset:0 3px 0 0;clip-path:ellipse(100% 115% at 0% 50%)}
+.reportBlock{position:absolute;right:91px;top:0;width:725px}
+.reportBlock header{height:144px;display:flex;align-items:center;justify-content:center;gap:20px;padding-top:7px}
+.reportBlock header strong{opacity:0;min-width:193px}
+.reportBlock header i{position:relative;height:2px;width:166px;background:linear-gradient(90deg,transparent,var(--trim) 87%,transparent 88%)}
+.reportBlock header i:after{content:'';position:absolute;top:-4px;right:0;width:11px;height:11px;rotate:45deg;background:var(--trim)}
+.reportBlock header i:last-child{scale:-1 1}
+.rewardLine{display:flex;align-items:center;background:var(--veil);height:96px;border-radius:19px;padding:0 38px 0 20px;gap:19px;font-size:32px;font-weight:850;border:1px solid #fffb}
+.rewardLine+.rewardLine{margin-top:21px}
+.rewardLine>span{display:grid;place-items:center;width:74px}
+.prizeIcon{height:59px;filter:drop-shadow(0 2px 1px #a6611521)}
+.rewardLine>b{margin-left:auto;font:900 48px/1.2 Arial,sans-serif;color:var(--gain);font-variant-numeric:tabular-nums}
+.roundStats{display:grid;grid-template-columns:repeat(3,1fr);margin-top:38px}
+.roundStats>*{position:relative;color:var(--title);font-size:26px;font-weight:850;text-align:center;line-height:36px;white-space:nowrap}
+.roundStats>*+*:before{content:'';position:absolute;left:-1px;top:6px;width:2px;background:var(--rule);opacity:.72;height:82px}
+.roundStats b{display:flex;align-items:center;justify-content:center;font-size:36px;letter-spacing:0;color:var(--ink);height:50px;margin-top:8px;gap:13px;font-variant-numeric:tabular-nums}
+.roundStats b.myScore{font-family:Arial,sans-serif}
+#factorTrigger{border-radius:18px}
+#factorTrigger i{width:36px;height:36px;display:grid;place-items:center;border-radius:50%;border:3px solid currentColor;color:var(--title);font:900 26px/1 Arial,sans-serif}
+#factorTrigger:is(:hover,[aria-expanded="true"]) i{color:white;background:var(--title);border-color:var(--title)}
+#factorTrigger:focus-visible{outline-color:var(--title)}
+.summaryCard:has(+ #factorPanel:not([hidden])) .rewardLine,
+.summaryCard:has(+ #factorPanel:not([hidden]) li:nth-child(4)) header{opacity:0}
+#factorPanel{position:absolute;z-index:3;left:1064px;translate:-50% 0;bottom:398px;width:456px;padding:10px 27px;border-radius:25px;border:3px solid #ffda82;background:linear-gradient(145deg,#fffdf6,#fff5df);color:#6b3c16;font-size:26px;line-height:1.23;box-shadow:0 10px 31px #30170952,0 1px 3px #905a2c42,inset 0 0 8px #ffffffdf;transform-origin:50% 100%}
+#factorPanel:after{content:'';position:absolute;bottom:-12px;left:calc(50% - 11px);width:20px;height:20px;rotate:45deg;background:#fff6e2;border-right:3px solid #ffda82;border-bottom:3px solid #ffda82}
+#factorPanel>strong{display:block;padding-bottom:6px;font-size:30px;border-bottom:2px solid #f1ce83}
+#factorPanel ul{max-height:252px;overflow:auto;scroll-snap-type:y proximity;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#e4b45b transparent;list-style:none;padding:0;margin:3px 0}
+#factorPanel li,#factorPanel footer{display:flex;align-items:center;justify-content:space-between;min-height:42px;gap:9px}
+#factorPanel li{scroll-snap-align:start}
+#factorPanel li b,#factorPanel footer b{color:#b84e07;font-size:27px;white-space:nowrap}
+#factorPanel footer{padding-top:6px;border-top:2px solid #f1ce83;font-weight:900}
+#factorPanel footer b{font-size:30px}
+.endButtons{display:flex;gap:49px;position:absolute;top:737px;left:0;right:0;justify-content:center}
+.endButtons button{width:280px;height:80px;font-size:36px}
+.endButtons .retryArena{width:303px}
+/* 共用结算按钮外观。具体宽高由各场景控制。 */
+.endButtons button,.arenaButton{font-weight:900;line-height:1.1;color:white;border:2px solid #b4f1ff;border-radius:44px;background:linear-gradient(#cffcff,#52c0fe 36%,#2183eb 58%,#125dbd);box-shadow:0 4px 0 #0c4889,0 7px 12px #03143299,inset 0 2px 3px #fff9,inset 0 -3px 6px #125abd7d;text-shadow:0 3px 2px #10518c,0 0 4px #1073c9}
+.endButtons .retryArena,.arenaButton.hot{border-color:#fff5a9;background:linear-gradient(#fffed4,#ffdb54 31%,#ffad16 56%,#f4730e);box-shadow:0 4px 0 #bd5506,0 7px 12px #03143299,inset 0 2px 4px #fff8,inset 0 -3px 6px #c3560b42;text-shadow:0 3px 2px #c86305,0 0 4px #dc8008}
+#game :is(#hand,.kpiece.toHand) .card .id.printed{top:4px}
+#game :is(#hand,.kpiece.toHand) .printed .rankInk{height:74px;width:60px}
+#game :is(#hand,.kpiece.toHand) .printed .suitInk{width:42px;height:39px}
+#game #journey:is([data-step=outcome],[data-step=result]){background:none}
+.teamEnd .sceneArt{background:radial-gradient(ellipse at 55% 48%,#efb75e,#8d5436 52%,#503044 91%)}
+.teamEnd.lostGame .sceneArt{background:radial-gradient(ellipse at 54% 46%,#81c2f2,#2d588d 56%,#19294e 95%)}
+.teamEnd .sceneArt:before{content:"";position:absolute;inset:0;background:repeating-conic-gradient(from 17deg at 46% 58%,#fff7bc10 0 6deg,transparent 7deg 19deg);mask-image:linear-gradient(10deg,transparent 0%,#000 71%)}
+.teamEnd .sceneArt:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 46% 52%,transparent 30%,#16306660 89%),linear-gradient(transparent 82%,#09224788)}
+#game #journey .teamEnd #reel{pointer-events:none;z-index:1}
+.teamEnd .endButtons{z-index:2}
