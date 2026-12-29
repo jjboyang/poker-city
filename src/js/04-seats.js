@@ -77,7 +77,7 @@ function textMini(c){
 }
 function updateHUD(){
  const kitReady=p&&!showingKit(), playTools=seated()&&phase!=='enter';
- const control=watch()&&watchingBlue()?btn('feedback',icon('record',26)+'配合记录','topKey goAuto'):'';
+ const control=watch()&&watchingBlue()&&!p.winner?btn('feedback',icon('record',26)+'配合记录','topKey goAuto'):'';
  const now=new Date().toTimeString().slice(0,5);
  const hud=$('hud'),old=hud.querySelector('.kit b')?.textContent;
  const html=btn('menu',icon('menu',50),'topKey plateMenu',false,'aria-label="菜单"')+recordKey()+
@@ -153,7 +153,7 @@ function actors(){
   el.setAttribute('aria-label',nm[id]+'，'+role+(pair?(delegated()?'，小蓝托管中':sub?'，我的小头像':'，小蓝辅助'):''));
   const identity=pair?'':(boss||farm)?'<span class="outfit">'+dressed(id,boss)+'</span>':'<span class="role '+(rest?'idle':'')+'">'+role+'</span>';
   const pic=pair?pairFrame():'<div class="box"><span class="photo"><i class="portrait '+art[id]+'"></i></span></div><span class="who">'+nm[id]+'</span>';
-  const localControl=trio&&place==='home'&&id===0;
+  const localControl=pair&&id===0;
   const frame=pic+identity+(localControl?'<button type="button" class="seatSwitch" data-a="auto"></button>':'');
   if(el._html!==frame){
    const prev=el.querySelector('.role')?.textContent;
@@ -174,5 +174,6 @@ function actors(){
 
 let shownHint=null;
 function hintButton(){
+ if(!ourLord())return action('hint','提示','cool',!p.legal.length);
  return action('hint','<span class="helperFace" aria-hidden="true"><i class="portrait pal"></i></span><span>提示</span>','cool withBlue',!p.legal.length)
 }

@@ -6,6 +6,10 @@
   const buttons=() => [...$('actions').children].map(el=>el.id||el.dataset.a).join();
   const recordNumbers=()=>[...document.querySelectorAll('.countStrip em')].map(e=>+e.textContent).reverse();
   const recordCheck=()=>{
+    for(const cell of document.querySelectorAll('.countStrip .empty')){
+      ok(getComputedStyle(cell).opacity==='1'&&getComputedStyle(cell.firstElementChild).color==='rgb(255, 255, 255)','dimmed rank');
+      ok(+getComputedStyle(cell.lastElementChild).opacity<1,'zero not dimmed')
+    }
     const home=ids.indexOf(watch()?1:0);
     const external=p.hands.filter((_,n)=>n!==home).flat();
     const expected=Array(15).fill(0);external.forEach(c=>expected[Ddz.rank(c)]++);
@@ -13,10 +17,20 @@
     ok([...$('hud').querySelectorAll('.kit .tiny')].every(el=>el.classList.contains('spent')===!p.hands[landlord].some(c=>c.value===Number(el.dataset.value))),'spent by identity');
     ok(document.querySelectorAll('.dsSeat.trio .doubleTag').length===doubles.filter(v=>v).length,'double on correct actors');
   };
+  const checkCorner=(row,isLord)=>{
+    const marks=row.querySelectorAll('.roleCorner');
+    ok(marks.length===Number(isLord&&!!row.children.length),'landlord mark count');
+    if(marks.length){
+      const tag=marks[0],card=row.lastElementChild;
+      ok(tag.textContent==='地主'&&tag.parentElement===card,'last card only');
+      ok(tag.offsetTop===0&&tag.offsetLeft+tag.offsetWidth===card.clientWidth,'upper right corner')
+    }
+  };
   const markers=()=>{
+    checkCorner($('hand'),ids[landlord]<2);
     for(let i=0;i<3;i++){
       const play=$('playedAt'+i);if(play&&!p.plays[i].pass){
-        ok(play.querySelectorAll('.roleCorner').length===(i===landlord?1:0),'role bleed');
+        checkCorner(play,i===landlord);
         ok(play.offsetHeight>=150,'small');
         const box=play.getBoundingClientRect(),stage=root.getBoundingClientRect();
         const x=(box.x+box.width/2-stage.x)/viewScale,y=(box.y+box.height/2-stage.y)/viewScale;
@@ -56,6 +70,8 @@
       plays++;
       if(canPick()){
        ok(buttons()===(p.lead?'skip,timer,hint,send':'hint,timer,send'),'turn clock');
+       const key=$('actions').querySelector('[data-a=hint]');
+       ok(!!key.querySelector('.helperFace')===(ids[landlord]<2)&&key.textContent==='提示','hint by role');
        if(myMove()&&p.legal.length){
          local++;const time=elapsed;
          const hint=firstHint();
@@ -63,7 +79,7 @@
          const b=$('advice').getBoundingClientRect(),h=$('actions').querySelector('[data-a=hint]').getBoundingClientRect();
          ok(b.x>h.x&&b.x<h.right&&b.bottom<h.y&&b.right<innerWidth&&b.top>345*viewScale,'hint anchor');
          doAction('hint');
-         ok(!!pickedMove()&&!$('advice').textContent&&!!document.querySelector('.withBlue'),'hint');
+         ok(!!pickedMove()&&!$('advice').textContent,'hint');
          ok(hint.cards.map(c=>c.value).join()===[...sel].join(), 'picked announced cards');
          if(p.legal.length>1){
           const k=pickedMove().key;doAction('hint');ok(k!==pickedMove().key,'no cycle')
@@ -75,7 +91,10 @@
     }
     step();
    }
-   ok(view==='outcome','missing outcome');step();
+   ok(view==='outcome','missing outcome');
+   if(!feedback.length)feedback.push({round});
+   step();
+   ok(!root.querySelector('[data-a=feedback]')&&$('journey').querySelectorAll('button').length===2,'unexpected review button');
    ok(view==='result'&&document.querySelectorAll('.teamLine').length===2,'missing settlement');
    const won=historyList[0].teamGain>0;
    ok(document.querySelector('.teamEnd').classList.contains('won')===won,'art');

@@ -63,7 +63,7 @@ function resultPage(r){
  <div role="list" class="teams">${teamLine(r,true)}${teamLine(r,false)}</div>
  </section></div>
  <div class="endButtons">${gem('home','返回','ink')}${gem('match','重新匹配')}</div>
- ${feedback.length?btn('feedback','配合记录','endReview'):''}</section>`);
+ </section>`);
  root.classList.remove('inFlow');
  const box=$('journey');
  motion(box.querySelector('.summaryCard'),[{opacity:0,scale:'.95',translate:'0 33px'},{opacity:1,scale:'1',translate:'0 0'}],310);
@@ -130,6 +130,7 @@ function drawDock(){
 function menu(){
  const bidding=sealed();
  const current=bidding?fullOrder(ids).map((id,i)=>chips[i]+' '+nm[id]).join('　'):inOrder()?Array.from({length:3},(_,j)=>nm[afterPick()[(j+landlord)%3]]).join(' → '):orderList();
- dialog('menu','对局菜单','<p class="goldtext">'+(bidding?'':'出牌顺序　')+current+'</p><div class="modes">'+[['fig','我次叫'],['boss','我当地主'],['middle','对方次叫'],['myLast','我末叫'],['toBlue','小蓝接牌'],['toMe','我接牌'],['myLead','我首叫'],['toRed','我交牌'],['blueLord','小蓝地主'],['threePass','三轮不叫'],['skin','牌桌换装'],['help','对局规则']].map(([a,t])=>minor(a,t,example===a?'on':'')).join('')+'</div><div class="row">'+minor('less',less?'显示演示栏':'收起演示栏')+minor('again','重开这局')+minor('match','重新匹配')+minor('rate','速度 '+rate+'×')+'</div><div class="row">'+action('close','继续比赛','hot')+'</div>')
+ const control=farmerControl()?action('auto',icon(auto?'human':'bot',27)+(auto?' 接管':' 托管'),auto?'hot':''):'';
+ dialog('menu','对局设置','<p class="goldtext">'+(bidding?'':'出牌顺序　')+current+'</p><div class="modes">'+[['fig','我次叫'],['boss','我当地主'],['middle','对方次叫'],['myLast','我末叫'],['toBlue','小蓝接牌'],['toMe','我接牌'],['myLead','我首叫'],['toRed','我交牌'],['blueLord','小蓝地主'],['threePass','三轮不叫'],['skin','牌桌换装'],['help','对局规则']].map(([a,t])=>minor(a,t,example===a?'on':'')).join('')+'</div><div class="row">'+minor('less',less?'显示演示栏':'收起演示栏')+minor('again','重开这局')+minor('match','重新匹配')+minor('rate','速度 '+rate+'×')+'</div><div class="row">'+control+action('close','继续比赛','hot')+'</div>')
 }
 

@@ -11,7 +11,7 @@ function printedFace(c){
  return '<span class="id printed"><svg class="rankInk" preserveAspectRatio="none" aria-hidden="true" viewBox="0 0 60 70"><text fill="currentColor" x="30" y="56" text-anchor="middle" textLength="'+width+'" lengthAdjust="spacingAndGlyphs">'+c.rank+'</text></svg>'+pip+'</span>'+pip
 }
 function roleCorner(){
- return '<span class="roleCorner" aria-hidden="true"></span>'
+ return '<span class="roleCorner" aria-hidden="true"><b>地主</b></span>'
 }
 function markHand(hand,slot){
  const last=hand.lastElementChild;

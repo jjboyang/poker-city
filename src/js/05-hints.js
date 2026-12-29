@@ -37,7 +37,7 @@ function renderBench(){
   text='<div>'+prefix+'<b>'+hintDescription(m)+'</b>'+(tactic==='keep'&&advice?.move===null?'，建议先留着':'')+'</div>';
  }
  if(!text)return;
- tip.className='atHint';
+ tip.className=ourLord()?'atHint':'atHint plainHint';
  tip.style.left=(800-$('actions').offsetWidth/2+key.offsetLeft+98)+'px';
  tip.innerHTML='<section class="hintSpeech" role="status">'+text+'</section>';
  riseIn(tip.firstElementChild,145,0,5)

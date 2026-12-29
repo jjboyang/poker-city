@@ -34,10 +34,7 @@
 .dsSeat .seatSwitch:disabled{visibility:hidden}
 .dsSeat .seatSwitch:hover{filter:brightness(1.13)}
 .dsSeat .seatSwitch:active{scale:.96}
-.dsSeat .doubleTag{position:absolute;top:106px;left:158px;white-space:nowrap;font-size:23px;line-height:33px;text-align:center;width:67px;height:36px;letter-spacing:1px;color:#fffde4;border:2px solid #ffeab0;border-radius:9px;text-shadow:0 2px 2px #992f08;background:linear-gradient(#ffb83c,#ff8f1b 50%,#f76619);box-shadow:0 2px 4px #26335288,inset 0 1px 1px #fff8;pointer-events:none}
-.dsSeat.right .doubleTag{left:-93px}
-.dsSeat.home .doubleTag{left:64px;top:-83px}
-.dsSeat.home.pair .doubleTag{left:81px;top:-92px}
+.dsSeat .doubleTag{position:absolute;right:8px;bottom:7px;z-index:6;white-space:nowrap;font-size:20px;line-height:24px;text-align:center;width:53px;height:26px;letter-spacing:1px;color:#fffde4;border:1px solid #ffeab0;border-radius:7px 7px 12px 7px;text-shadow:0 2px 2px #992f08;background:linear-gradient(#ffb83c,#ff8f1b 50%,#f76619);box-shadow:0 2px 4px #26335288,inset 0 1px 1px #fff8;pointer-events:none}
 #game .dsSeat.trio.home.pair .answer{top:-143px}
 
 
@@ -52,8 +49,8 @@
 .countStrip{position:absolute;top:18px;left:204px;height:72px;display:flex;border-radius:10px;border:1px solid #81b0df88;background:linear-gradient(#132d57ef,#162d52dc);box-shadow:0 4px 12px #142a4c52;overflow:hidden}
 .countStrip span{width:51px;display:grid;grid-template-rows:34px 36px;align-items:center;text-align:center;color:#fff;border-right:1px solid #ffffff26;font:700 25px/34px Arial,'Microsoft YaHei',sans-serif}
 .countStrip span:last-child{border:0}.countStrip b{background:#71adee38}
-.countStrip .king b{font-size:21px}.countStrip .king:first-child b{color:#ffac94}
-.countStrip em{color:#ffe38c;font-style:normal}.countStrip .empty{opacity:.43}
+.countStrip .king b{font-size:21px}
+.countStrip em{color:#ffe38c;font-style:normal}.countStrip .empty em{opacity:.43}
 #game #hud .kit .tiny.spent{filter:grayscale(1);color:#3b475a!important;opacity:.52;background:#a6b2c0;box-shadow:inset 0 0 0 1px #eff6fe5c;transition:opacity .18s ease-out}
 
 /* 出牌与提牌的共同印刷网格 */
@@ -75,14 +72,15 @@
 #game #field .tablePlay .card.joker .pip{display:block;font-size:27px}
 #game #field .tablePlay .card.joker .id{width:min(49px,var(--span));top:6px}
 #game #field .tablePlay.latest:after{display:none}
+/* 卡面自身裁切圆角，斜带只覆盖右上角，避免占用左侧点数。 */
+.roleCorner{position:absolute;top:0;right:0;width:84px;height:84px;z-index:3;pointer-events:none;clip-path:polygon(0 0,65% 0,100% 35%,100% 100%);background:linear-gradient(45deg,#ff9c13 46%,#ed600c 83%);font-size:26px}
+.roleCorner b{position:absolute;top:36%;left:64%;transform:translate(-50%,-50%) rotate(45deg);white-space:nowrap;color:white;font:bold 1em/1 "Microsoft YaHei","PingFang SC",sans-serif;letter-spacing:1px;text-shadow:0 1px 2px #aa3c0a94}
+.tablePlay .roleCorner{width:52px;height:52px;font-size:16px}
 #game #field .tablePlay{--dy:0px;filter:drop-shadow(0 3px 3px #12244d60)}
 #game #field .tablePlay.tight .printed .rankInk{width:calc(var(--span) - 3px);height:clamp(38px,calc(var(--span) + 12px),54px)}
 #game #field .tablePlay.tight .printed .suitInk{width:min(33px,calc(var(--span) - 4px));height:min(32px,calc(var(--span) - 4px))}
 #game #field .tablePlay.tight .card.joker .rank{font-size:min(19px,calc(var(--span) - 3px))}
 #game #field .tablePlay.tight .card.joker .pip{font-size:min(27px,calc(var(--span) - 3px))}
-.roleCorner{position:absolute;z-index:1;right:1px;top:25px;width:132px;height:158px;opacity:.205;pointer-events:none;background:url("{{asset:characters/landlord-mark.png}}") center/contain no-repeat}
-#game #field .tablePlay .roleCorner{right:0;top:14px;transform-origin:100% 0;transform:scale(.59);opacity:.245}
-#game #field .tablePlay .card:last-child:has(.roleCorner)>.suitInk{display:block;width:38px;height:37px;right:7px;bottom:12px}
 
 /* 小蓝建议从提示按钮正上方出现。 */
 #game #actions .clock{margin:0 5px}
@@ -93,6 +91,7 @@
 #game #advice.atHint{top:477px;translate:0 -100%;pointer-events:none;width:max-content;max-width:610px;z-index:8}
 #game #advice .hintSpeech{display:flex;align-items:center;gap:8px;position:relative;color:#13477d;background:linear-gradient(white,#dff7ff);border:2px solid #9fe7ff;border-radius:21px 21px 21px 8px;box-shadow:0 3px 9px #0c386449;font-size:26px;font-weight:700;line-height:1.22;padding:10px 20px;white-space:normal;text-shadow:none;text-wrap:balance}
 #game #advice .hintSpeech:after{content:'';position:absolute;bottom:1px;left:-15px;background:#dff7ff;clip-path:polygon(100% 0,100% 100%,0 100%);width:19px;height:18px}
+#game #advice.plainHint .hintSpeech:after{bottom:-12px;left:9px;clip-path:polygon(0 0,100% 0,0 100%)}
 .hintSpeech b{margin-left:7px;color:#1169bc}.hintSpeech small{font-size:22px;color:#2e6aac}
 .hintSpeech small.warn{color:#b43923}
 

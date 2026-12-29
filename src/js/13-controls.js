@@ -13,7 +13,6 @@ function flowAction(a){
  if(a==='tBlue'||a==='tRed'){
    match(a==='tBlue'?'attack':'defend');return true
  }
- if(view==='result'&&a==='feedback'){showFeedback();return true}
  if(!view)return false;
  if(a==='less'||a==='rate')return false;
  if(a==='close'){if(modal)closeDialog();return true}
@@ -34,12 +33,13 @@ function dialog(id,title,markup,close=true){
 }
 
 function help(){
- dialog('help','对局规则','<p>抛币决定先叫方。叫分时四人位置固定，按首叫、次叫、末叫依次叫分。有人叫到 3 分就直接确定地主。全员不叫则轮换叫分标签并重新发牌，连续三次全员不叫由当轮首叫者以 1 分当地主。</p><p>确定地主后，翻开三张底牌并加入地主手牌。地主的搭档如有牌，将整手 17 张交给另一队的闲家。随后三位选手换位，地主先出，接牌人沿用原手牌的出牌顺序。</p><p>点自己头像下方的「托管」把牌交给小蓝，点「接管」可随时接回。轮到你时，小蓝会先告诉你可以出哪些牌。点「提示」提起这组牌，再点可换一手，点「出牌」才打出。观战或托管时，小蓝预选 5 秒后出牌，可直接选牌或点「提示」调整，预选和改牌共用 15 秒。</p><p>打开右侧聊天和小蓝商量。指定牌型生效一次，其他打法持续到切换或选择「自由出牌」。自己当地主时指令调整提示，不会替你出牌。</p><p>本场只打一局。每次加倍、炸弹、春天或反春都会使倍数翻倍。名望和金币按队伍结算。</p>'+action('menu','返回菜单'))
+ dialog('help','对局规则','<p>抛币决定先叫方。叫分时四人位置固定，按首叫、次叫、末叫依次叫分。有人叫到 3 分就直接确定地主。全员不叫则轮换叫分标签并重新发牌，连续三次全员不叫由当轮首叫者以 1 分当地主。</p><p>确定地主后，翻开三张底牌并加入地主手牌。地主的搭档如有牌，将整手 17 张交给另一队的闲家。随后三位选手换位，地主先出，接牌人沿用原手牌的出牌顺序。</p><p>当地主时，「托管」在自己头像下方。当农民时，点左上角「菜单」进入对局设置即可找到「托管」。开启托管后，在原处点「接管」即可自己出牌。轮到你时，小蓝会先告诉你可以出哪些牌。点「提示」提起这组牌，再点可换一手，点「出牌」才打出。小蓝当地主或替你托管地主手牌时，小蓝预选 5 秒后出牌，可直接选牌或点「提示」调整，预选和改牌共用 15 秒。</p><p>打开右侧聊天和小蓝商量。指定牌型生效一次，其他打法持续到切换或选择「自由出牌」。自己当地主时指令调整提示，不会替你出牌。</p><p>本场只打一局。每次加倍、炸弹、春天或反春都会使倍数翻倍。名望和金币按队伍结算。</p>'+action('menu','返回菜单'))
 }
 function skin(){
  dialog('skin','牌桌换装','<h3>牌桌色调</h3><div class="grid">'+['经典蓝','深海蓝','暮色紫'].map((v,i)=>minor('theme'+i,v,i===theme?'on':'')).join('')+'</div><h3>牌面</h3><div class="row">'+minor('paper0','经典白',!cardSkin?'on':'')+minor('paper1','暖象牙',cardSkin?'on':'')+'</div><div class="row">'+action('close','完成','hot')+'</div>')
 }
 
+const farmerControl=()=>seated()&&!watch()&&!ourLord()&&phase!=='enter'&&!p.winner;
 function toggleAuto(){
  if(!p||watch()||inOrder()||phase==='enter'||p.winner)return;
  const swap=ids[landlord]===0,ourTurn=phase==='play'&&ids[p.turn]===0;
@@ -90,6 +90,9 @@ function doAction(a){
  if(a==='manual'&&matchId!==7){manual=!manual;drawDock();timing();note(manual?'手动演示，等待你操作':'已开启倒计时');return}
 
  if(a==='menu')return menu();
+ if(a==='auto'&&modal==='menu'&&farmerControl()){
+  closeDialog();return toggleAuto()
+ }
  if(a==='cardCount'&&seated()&&phase!=='enter'&&!freezeGame()){recorderOpen=!recorderOpen;updateHUD();return}
  if(a==='help')return help();
  if(a==='pause'&&!modal&&phase!=='done'){if(less&&!hold){less=false;size()}

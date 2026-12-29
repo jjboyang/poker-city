@@ -9,6 +9,7 @@
  const inside=(e,rect=root.getBoundingClientRect())=>{const r=e.getBoundingClientRect();return r.width>0&&r.left>=rect.left-.01&&r.top>=rect.top-.01&&r.right<=rect.right+.01&&r.bottom<=rect.bottom+.01};
  const checkFrame=()=>{
   ok(!$('hud').querySelector('[data-a=auto]')&&!$('people').querySelector('.credits'),'obsolete control');
+  ok(!!$('people').querySelector('[data-a=auto]')===(ids[landlord]===0),'landlord seat control');
   ok(!$('timer')||!$('actions').contains($('timer'))||$('actions').children[1]===$('timer'),'clock position');
   ok($('hand').querySelectorAll('.roleCorner').length===Number(ids[landlord]===(watch()?1:0)&&$('hand').children.length>0),'mark');
   ok(bottom.every(c=>$('hud').querySelector('[data-value="'+c.value+'"]').classList.contains('spent')===p.exposed.has(c.value)),'spent');
@@ -22,6 +23,15 @@
   if(!portrait)ok(Math.abs(r.left+r.width/2-q.left-q.width/2)<2,'center kit');
   for(let el of visible()){
    ok(inside(el),'out of bounds '+el.id);
+   const tag=el.querySelector('.doubleTag');
+   if(tag){
+    const box=el.getBoundingClientRect(),badge=tag.getBoundingClientRect();
+    ok(inside(tag,box)&&tag.offsetLeft>el.offsetWidth/2&&tag.offsetTop>el.offsetHeight/2,'chip outside lower right');
+    const name=el.querySelector('.who'),range=document.createRange();
+    range.selectNodeContents(name);
+    const text=range.getBoundingClientRect();
+    ok(portrait?text.bottom<=badge.top:text.right<=badge.left,'chip covers name')
+   }
    const qty=el.querySelector('.qty');
    if(el.dataset.place!=='home'&&+el.dataset.count)ok(inside(qty),'count invisible '+el.id);
    if(el.querySelector('.timerSlot'))ok(inside(el.querySelector('.timerSlot')),'timer out');
@@ -73,11 +83,25 @@
    }
    chooseDouble(true);checkFrame();advance();checkFrame();
    const st=JSON.stringify([p.turn,p.hands,ids,mult]);
+   const farmer=ids.includes(0)&&ids[landlord]!==0;
+   doAction('menu');
+   const control=()=>$('scrim').querySelector('[data-a=auto]');
+   ok(!!control()===farmer,'menu control by role');
+   if(farmer){
+    ok(control().textContent.trim()==='托管'&&inside(control()),'farmer auto button');
+    control().click();ok(auto&&!modal,'farmer automatic play');
+    doAction('menu');
+    ok(control().textContent.trim()==='接管'&&control().classList.contains('hot'),'farmer take back');
+    control().click();ok(!auto&&!modal&&st===JSON.stringify([p.turn,p.hands,ids,mult]),'farmer manual play')
+   }else doAction('close');
    if(ids[landlord]===0){
-    toggleAuto();checkFrame();
+    const seatKey=()=>$('p0').querySelector('.seatSwitch');
+    ok(seatKey().textContent==='托管'&&inside(seatKey()),'landlord auto button');
+    seatKey().click();checkFrame();
+    ok(seatKey().textContent==='接管'&&$('p0').classList.contains('managing'),'landlord take back');
     ok(delegated()&&$('p0').dataset.actor==='小蓝'&&$('p0').querySelector('.ownerSkin')&&$('p1').hidden,'delegated avatar');
     doAction('hint');const selected=[...sel].join();
-    toggleAuto();checkFrame();ok(selected===[...sel].join(),'selection changed');ok(!delegated()&&st===JSON.stringify([p.turn,p.hands,ids,mult]),'state changed');
+    seatKey().click();checkFrame();ok(selected===[...sel].join(),'selection changed');ok(!delegated()&&st===JSON.stringify([p.turn,p.hands,ids,mult]),'state changed');
    }
    cases.push(line.join('')+' @'+lord+' -> '+names());
    if(lord===0||ids[landlord]===0)toggleAuto();

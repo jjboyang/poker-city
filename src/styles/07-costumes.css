@@ -6,6 +6,7 @@
 .costume.fieldLook{--look-y:100%}
 #game .dsSeat .who{left:5px;right:5px;bottom:4px;z-index:5;padding:0}
 #game .dsSeat.trio.land .who{padding:0}
+#game .dsSeat.trio:is(.land,.farm):has(.doubleTag) .who{padding:0 54px 0 0;font-size:22px}
 #game .dsSeat:is(.farm,.land) .photo>.portrait{opacity:0}
 #game .dsSeat .outfit,#game .dsSeat.pair .pairSkin{position:absolute;inset:auto;left:7px;top:-19px;width:118px;height:118px;display:block;filter:none;pointer-events:none;z-index:2;transform:none;transform-origin:center;overflow:visible;border-radius:0}
 #game .dsSeat.farm .outfit{top:-9px;left:12px;width:108px;height:108px}
@@ -22,8 +23,6 @@
 #game .dsSeat.pair:not(.sub) .blueSkin .pal{top:0;display:block;left:50%;transform:scale(.78);clip-path:path('M0 0 H187 V104 L180 144 L163 144 L147 133 L145 119 L147 110 L139 110 L130 119 Q117 127 90 123 L93 130 L89 139 L80 146 L66 144 L57 134 L57 120 L0 120Z');filter:drop-shadow(0 2px 2px #d3f5ff) drop-shadow(0 6px 4px #031735aa)}
 #game .dsSeat.pair.sub .ownerSkin{overflow:hidden;border-radius:50%;background:radial-gradient(#d8efff,#3795e8);box-shadow:0 0 0 5px #e8faff,0 0 0 9px #2483ce,0 5px 14px 8px #00214980}
 #game .dsSeat.pair.sub .ownerSkin .me{display:block;left:49%;top:5px;transform:scale(.9)}
-#game .dsSeat.home .doubleTag{left:36px;top:-55px;width:61px;height:33px;font-size:21px;line-height:29px;border-radius:10px;z-index:4}
-#game .dsSeat.home.pair .doubleTag{left:69px;top:-63px}
 #game .dsSeat.home.pair .answer{top:-136px}
 #game .dsSeat .wardrobeLight{position:absolute;inset:0 -8px auto;height:5px;border-radius:50%;background:linear-gradient(90deg,transparent,#ffdb75 20%,#fffdeb 50%,#ffdb75 80%,transparent);filter:drop-shadow(0 0 6px #ffbf23);opacity:0}
 #game .dsSeat .wardrobeLight:after{content:"";position:absolute;inset:-22px 10px;background:radial-gradient(ellipse,#fff8ce99,transparent 70%)}
@@ -33,7 +32,5 @@
 .winBody .sideHat{width:auto;display:flex;align-items:flex-end;justify-content:center;filter:drop-shadow(0 5px 5px #081f55) drop-shadow(0 0 20px #ffbf3680)}
 .winBody .costume{width:210px;height:210px;margin:0 -13px;mask-image:linear-gradient(black 86%,transparent 99%)}
 .winBody .costume.fieldLook:first-child:is(.look2,.look3),.winBody .costume.fieldLook:last-child:is(.look0,.look1){scale:-1 1}
-#game #hand .roleCorner{width:79px;height:95px;top:4px;right:6px;opacity:.22}
-#game #field .tablePlay .roleCorner{right:4px;top:2px;transform:scale(.35);opacity:.245}
 
 

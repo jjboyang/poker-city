@@ -54,11 +54,8 @@
 .pairNames small{display:block;font-size:25px;font-weight:600;margin-top:6px;opacity:.79}
 .endButtons{display:flex;gap:46px;position:absolute;top:728px;left:0;right:0;justify-content:center}
 #journey .endButtons .gem{width:310px;height:94px;font-size:37px}
-.endReview{position:absolute;top:751px;right:130px;font-size:25px;color:#c6e6ff;border-bottom:2px solid currentColor}
-#game .dsSeat.home .doubleTag{top:-98px;left:54px}
 #game #hand .card .id.printed{top:4px}
 #game #hand .printed .rankInk{height:74px;width:60px}
 #game #hand .printed .suitInk{width:42px;height:39px}
-#game #field .tablePlay .card>.roleCorner{pointer-events:none}
 
 
