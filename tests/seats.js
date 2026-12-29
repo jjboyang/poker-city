@@ -23,16 +23,21 @@
   if(!portrait)ok(Math.abs(r.left+r.width/2-q.left-q.width/2)<2,'center kit');
   for(let el of visible()){
    ok(inside(el),'out of bounds '+el.id);
-   const tag=el.querySelector('.doubleTag');
+   const name=el.querySelector('.who'),style=getComputedStyle(name);
+   ok(inside(name)&&name.offsetTop>=el.offsetHeight&&Math.abs(name.offsetLeft*2+name.offsetWidth-el.offsetWidth)<=1,'name below frame');
+   ok(style.backgroundImage==='none'&&style.backgroundColor==='rgba(0, 0, 0, 0)'&&style.color==='rgb(255, 255, 255)','name plate');
+   ok(name.innerText.trim()===el.dataset.actor,'current actor name');
+   const rim=getComputedStyle(el.querySelector('.box')).borderTopColor;
+   ok(rim===(blue(+el.id.slice(1))?'rgb(128, 235, 255)':'rgb(255, 152, 128)'),'team color '+rim);
+   const control=el.querySelector('.seatSwitch');
+   if(control)ok(inside(control)&&control.offsetTop>=name.offsetTop+name.offsetHeight,'control below name');
+   const tag=el.querySelector('.doubleTag'),qty=el.querySelector('.qty');
    if(tag){
-    const box=el.getBoundingClientRect(),badge=tag.getBoundingClientRect();
-    ok(inside(tag,box)&&tag.offsetLeft>el.offsetWidth/2&&tag.offsetTop>el.offsetHeight/2,'chip outside lower right');
-    const name=el.querySelector('.who'),range=document.createRange();
-    range.selectNodeContents(name);
-    const text=range.getBoundingClientRect();
-    ok(portrait?text.bottom<=badge.top:text.right<=badge.left,'chip covers name')
+    ok(inside(tag)&&tag.textContent==='倍','compact multiplier');
+    const bottom=tag.offsetTop+tag.offsetHeight;
+    if(el.dataset.place==='home')ok(bottom<=0&&tag.offsetLeft>el.offsetWidth/2&&tag.offsetLeft+tag.offsetWidth<=el.offsetWidth,'chip above home');
+    else if(qty)ok(bottom<qty.offsetTop&&Math.abs(tag.offsetLeft+tag.offsetWidth/2-qty.offsetLeft-qty.offsetWidth/2)<=1,'chip above count');
    }
-   const qty=el.querySelector('.qty');
    if(el.dataset.place!=='home'&&+el.dataset.count)ok(inside(qty),'count invisible '+el.id);
    if(el.querySelector('.timerSlot'))ok(inside(el.querySelector('.timerSlot')),'timer out');
    const skins=[...el.querySelectorAll('.costume')].filter(c=>getComputedStyle(c).display!=='none');
@@ -57,10 +62,15 @@
   for(let lord=0;lord<3;lord++){
    begin(6,{line,snapshot:exampleHand()});advance();
    ok(phase==='bid'&&visible().length===4,'bidding');
+   const waiting=$('p'+rest).querySelector('.role.idle');
+   ok(waiting?.textContent==='候场'&&waiting.querySelector('svg')&&inside(waiting),'waiting seat and icon');
+   ok(!root.innerText.includes('闲家'),'outdated role');
+   if(rest===0)ok($('field').textContent.includes('候场'),'waiting player copy');
    ok($('centerKit').children.length===3&&!$('centerKit').querySelector('.card'),'unrevealed');
    for(let k=0;k<lord;k++)sayBid(0);
    sayBid(3);
    ok(phase==='confirm'&&landlord===lord&&!$('centerKit').querySelector('.card'),'confirmed');
+   ok($('chatKey').hidden===(line[lord]===0),'chat at confirmation');
    advance();ok(phase==='flip'&&$('centerKit').querySelectorAll('.card').length===3,'revealed');
    advance();ok(phase==='collect','collected');advance();
    ok(phase==='received'&&p.hands[lord].length===20,'20 cards');
@@ -107,9 +117,12 @@
    if(lord===0||ids[landlord]===0)toggleAuto();
    until('outcome',230);
    ok($('journey').querySelector('.victoryText').innerText.includes(p.winner==='landlord'?'地主方胜利':'农民方胜利'),'faction');advance();
-   ok(view==='result'&&$('journey').querySelector('.ours .teamCoin').innerText===signed(historyList[0].teamGain),'teams');
-   ok(historyList.length===1&&callback===null&&$('journey').querySelectorAll('.teamLine').length===2,'single hand');
-   ok(!/三局|第.*局|加赛|底分|VS|牌馆|累计|下局/.test($('journey').innerText),'extra fields in result');
+   ok(view==='result'&&$('journey').querySelector('.teamCoin').innerText===signed(historyList[0].teamGain),'teams');
+   ok(historyList.length===1&&callback===null&&$('journey').querySelectorAll('.rewardLine').length===2,'single hand');
+   ok(!/三局|第.*局|加赛|VS|累计|下局/.test($('journey').innerText),'extra fields in result');
+   const result=historyList[0];
+   ok(result.factors.reduce((n,f)=>n*f.value,1)===result.factor,'details agree with total');
+   ok(result.base*result.factor*2===Math.abs(result.teamGain),'score matches factors');
    ok(historyList[0].delta.reduce((x,y)=>x+y)===0,'score mismatch');
    plays+=p.actions;
   }

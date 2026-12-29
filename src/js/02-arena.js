@@ -1,4 +1,5 @@
 const icons={
+ wait:'<path d="M5 3h14M5 21h14M7 3v3q0 2 5 6 5-4 5-6V3M7 21v-3q0-2 5-6 5 4 5 6v3"/><path d="M9 18.5 12 16l3 2.5Z" fill="currentColor" stroke="none"/>',
  cup:'<path d="M7 3h10v6a5 5 0 01-10 0zM7 5H3q0 7 6 7M17 5h4q0 7-6 7M12 14v5m-5 2h10m-8-1h6"/>',
  sparklet:'<path d="M2 12 12 6l10 6-10 6ZM3 16l9 5 9-5M5 8l7-4 7 4"/>',
  sparkle:'<path d="m11 3 2.4 7L20 12l-6.6 2.4L11 21l-2.4-6.6L2 12 8.6 10zM19 2v5m-2.5-2.5h5"/>',

@@ -3,7 +3,7 @@
 .teamTalk{position:absolute;right:174px;top:112px;width:568px;padding:16px 23px 19px;isolation:isolate;background:linear-gradient(165deg,#205599f7,#0a2e62fa 63%,#112951fb);border:2px solid #9ac9f3;border-radius:30px;box-shadow:0 10px 32px #071b457d,0 2px 0 #0c3762,inset 0 1px 3px #eefaff8c;transform-origin:100% 58%;animation:openTalk .16s ease-out}
 @keyframes openTalk{from{scale:.93;opacity:0}to{scale:1;opacity:1}}
 .teamTalk header{display:flex;gap:14px;align-items:center;height:60px}
-.teamTalk h2{font-size:32px;letter-spacing:1px;margin:0;line-height:1.2;text-shadow:0 2px 2px #092458}
+.teamTalk h2{white-space:nowrap;font-size:32px;letter-spacing:1px;margin:0;line-height:1.2;text-shadow:0 2px 2px #092458}
 .blueBuddy{display:block;width:72px;height:67px;position:relative;flex-shrink:0}
 .blueBuddy .pal{top:-2px;left:50%;transform-origin:50% 0;transform:scale(.38);filter:drop-shadow(0 2px 1px #97d1ff) drop-shadow(0 4px 3px #0d1c4a)}
 .teamTalk .mode{color:#b8eaff;font-size:21px;padding:5px 13px;border-radius:18px;border:1px solid #7ebbff4d;background:#04296269;font-weight:700;margin-left:auto;white-space:nowrap}
@@ -30,9 +30,21 @@
 .teamMessages .blueWords b{color:#107cc3}
 .teamMessages>div:after{content:"";position:absolute;bottom:-12px;left:19px;width:20px;height:14px;background:#dbf3ff;clip-path:polygon(0 0,100% 0,0 100%)}
 .teamMessages>.myWords:after{background:#196ecb}
-.teamMessages:is(.left,.right) .blueWords{bottom:726px;left:33px;max-width:565px}
-.teamMessages.right .blueWords{left:auto;right:33px;border-radius:21px 21px 6px 21px}
-.teamMessages.right .blueWords:after{left:auto;right:19px;scale:-1 1}
+.teamMessages:is(.left,.right) .blueWords{bottom:687px;left:25px;max-width:565px}
+.teamMessages.right .blueWords{left:auto;right:25px;border-radius:21px 21px 6px 21px}
+.teamMessages:is(.left,.right)>div:after{left:37px;width:24px;height:17px;bottom:-15px;clip-path:polygon(0 0,100% 0,33% 100%)}
+.teamMessages.right .blueWords:after{left:auto;right:37px;scale:-1 1}
+.teamMessages:is(.left,.right) .myWords{left:19px;bottom:254px;padding:10px 8px}
+.teamMessages:is(.left,.right) .myWords b{margin-right:7px;font-size:18px}
+.teamMessages.aboveTag .myWords{bottom:287px;padding-inline:13px}
 @media(prefers-reduced-motion:reduce){.teamTalk{animation:none}}
 
-
+/* 主动提示贴近小蓝所在的头像，不挡操作区，也不接收点击。 */
+#game #bubble.partnerMessages,#game #advice.seatHint{inset:0;translate:none;max-width:none;pointer-events:none}
+#game #advice.seatHint:has(~#bubble .blueWords){display:none}
+.partnerCall{position:absolute;left:24px;bottom:690px;width:max-content;max-width:560px;padding:12px 20px;border-radius:21px;border:2px solid #adebff;font-size:27px;line-height:1.32;text-wrap:balance;color:#103c71;background:linear-gradient(#faffff,#d5efff);box-shadow:0 5px 12px #001e5559,inset 0 1px white}
+.partnerCall:before{content:'';position:absolute;bottom:-18px;left:44px;width:30px;height:20px;clip-path:polygon(0 0,100% 0,29% 100%);background:#d5efff}
+.right .partnerCall{left:auto;right:24px}
+.right .partnerCall:before{left:auto;right:42px;scale:-1 1}
+.home .partnerCall{bottom:303px;max-width:368px}
+.home .partnerCall:before{left:13px}

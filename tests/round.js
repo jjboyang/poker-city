@@ -75,12 +75,21 @@
        if(myMove()&&p.legal.length){
          local++;const time=elapsed;
          const hint=firstHint();
-         ok(sel.size===0&&!document.querySelector('.raised')&&$('advice').innerText.includes(hintDescription(hint)), 'hint appears before pick');
-         const b=$('advice').getBoundingClientRect(),h=$('actions').querySelector('[data-a=hint]').getBoundingClientRect();
-         ok(b.x>h.x&&b.x<h.right&&b.bottom<h.y&&b.right<innerWidth&&b.top>345*viewScale,'hint anchor');
+         ok(sel.size===0&&!document.querySelector('.raised'),'no automatic selection');
+         if(partnerCall)ok(!$('advice').textContent&&!$('bubble').querySelector('button'),'single passive cue');
+         else{
+          ok($('advice').innerText===hintIntent(hint)&&!/[0-9AJQK王]/.test($('advice').innerText),'tactical hint only');
+          if(farmersTogether()){
+           const b=$('advice').querySelector('.partnerCall').getBoundingClientRect(),seat=$('p1').getBoundingClientRect();
+           ok(!$('advice').querySelector('.hintSpeech')&&seat.top>b.bottom&&seat.top-b.bottom<30*viewScale&&seat.x+seat.width/2>b.x&&seat.x+seat.width/2<b.right,'teammate anchor')
+          }else{
+           const b=$('advice').getBoundingClientRect(),h=$('actions').querySelector('[data-a=hint]').getBoundingClientRect();
+           ok(b.x>h.x&&b.x<h.right&&b.bottom<h.y&&b.right<innerWidth&&b.top>345*viewScale,'hint anchor')
+          }
+         }
          doAction('hint');
          ok(!!pickedMove()&&!$('advice').textContent,'hint');
-         ok(hint.cards.map(c=>c.value).join()===[...sel].join(), 'picked announced cards');
+         ok(hint.cards.map(c=>c.value).join()===[...sel].join(), 'picked recommended cards');
          if(p.legal.length>1){
           const k=pickedMove().key;doAction('hint');ok(k!==pickedMove().key,'no cycle')
          }
@@ -94,12 +103,12 @@
    ok(view==='outcome','missing outcome');
    if(!feedback.length)feedback.push({round});
    step();
-   ok(!root.querySelector('[data-a=feedback]')&&$('journey').querySelectorAll('button').length===2,'unexpected review button');
-   ok(view==='result'&&document.querySelectorAll('.teamLine').length===2,'missing settlement');
+   ok(!root.querySelector('[data-a=feedback]')&&$('journey').querySelectorAll('.endButtons button').length===2,'unexpected review button');
+   ok(view==='result'&&document.querySelectorAll('.rewardLine').length===2,'missing settlement');
    const won=historyList[0].teamGain>0;
    ok(document.querySelector('.teamEnd').classList.contains('won')===won,'art');
-   const coins=[...document.querySelectorAll('.teamCoin')].map(e=>Number(e.textContent.replaceAll(',','')));
-   ok(coins[0]+coins[1]===0&&coins[0]===historyList[0].teamGain,'coins')
+   const coins=[...document.querySelectorAll('.teamCoin,.myScore')].map(e=>Number(e.textContent.replaceAll(',','')));
+   ok(coins[0]===coins[1]&&coins[0]===historyList[0].teamGain,'coins')
   }
   ok(waitingFor.has(2)&&waitingFor.has(3),'both opponent turns');
   return {plays,local,pairCount}

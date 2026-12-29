@@ -43,25 +43,22 @@
  ok(sample('keep',12).pass,'save bomb');
  ok(sample('keep').cards.every(c=>Ddz.rank(c)!==11),'don’t split bomb');
  into('boss');
- const starting=firstHint().key;
- say('pair');ok(firstHint().name==='对子'&&sel.size===0,'unsolicited pick');
- ok($('advice').textContent.includes(hintDescription(firstHint())),'advice');
- say('reset');ok(!tactic&&firstHint().key===starting,'reset');
- say('run');press('hint');const keep=[...sel].join();
- say('pair');ok([...sel].join()===keep,'manual edit overridden');
- press('auto');ok(planning()&&proposal.move.name==='对子','not in auto');
+ ok($('chatKey').hidden&&$('chatKey').disabled,'no entry as landlord');
+ ok($('advice').textContent===hintIntent(firstHint()),'landlord still advised');
+ press('hint');ok(pickedMove(),'manual hint still available');
+ press('auto');ok(planning()&&$('chatKey').hidden,'delegation changed role');
+ press('hint');const cardsEdited=[...sel].join();
+ press('auto');ok(!auto&&sel.size>0&&cardsEdited===[...sel].join(),'return from delegation');
+ into('blueLord');
+ ok(!tactic&&!lastTalk,'new round reset');
  elapsed=1800;const ms=turnTime;const cb=callback;
- say('run');ok(proposal.move.name==='顺子'&&turnTime===ms&&elapsed===1800&&cb===callback,'timer');
- ok($('hand').querySelectorAll('.planned').length===proposal.move.cards.length,'wrong preview');
- step();ok(p.plays[landlord].name==='顺子'&&!tactic,'wrong auto commit or no clear');
- into('boss');say('blast');ok(!tactic&&lastTalk.reply.includes('没炸弹'),'reject');
- say('run');say('keep');ok(tactic==='run'&&lastTalk.reply.includes('没炸弹'),'did not preserve prior instruction');
- press('auto');press('hint');const cardsEdited=[...sel].join(),m=proposal.move?.key;
- say('single');ok(editing()&&cardsEdited===[...sel].join()&&proposal.move?.key===m,'edit replaced');
- press('auto');ok(!auto&&sel.size>0,'return from delegation');
- into('boss');ok(!tactic&&!lastTalk,'new round reset');
+ say('run');ok(turnTime===ms&&elapsed===1800&&cb===callback,'timer');
+ ok($('hand').querySelectorAll('.planned').length===(proposal.move?.cards.length||0),'wrong preview');
+ press('hint');const keep=[...sel].join(),m=proposal.move?.key;
+ say('single');ok(editing()&&keep===[...sel].join()&&proposal.move?.key===m,'edit replaced');
  for(const name of ['low','clear','take']){
-  say(name);ok(firstHint()&&p.legal.includes(firstHint()),'valid landlord advice');grid.push([name,fmt(p.choice),fmt(firstHint())])
+  into('blueLord');say(name);
+  ok(proposal.move&&p.legal.includes(proposal.move),'valid blue landlord advice');grid.push([name,fmt(p.choice),fmt(proposal.move)])
  }
  doAction('s7');ok(planning(),'need plan');const initial=proposal.move?.key;
  say('pair');ok(!!proposal.move&&proposal.move.name==='对子','natural blue');

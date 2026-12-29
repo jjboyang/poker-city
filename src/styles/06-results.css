@@ -5,57 +5,76 @@
 .winBand:after,.winBand:before{position:absolute;content:'';left:0;right:0;height:4px;background:linear-gradient(90deg,transparent 4%,#f3ac40aa 25%,#fff4b4 44%,white,#ffdd87 56%,#f7a93aab 75%,transparent 96%);box-shadow:0 0 12px #ffc648}
 .winBand:before{top:0}.winBand:after{bottom:0}
 .winFlare{position:absolute;top:56px;left:406px;width:788px;height:788px;opacity:.5;background:radial-gradient(closest-side,#ffea8dcc,#ff963f19 68%,transparent 98%),repeating-conic-gradient(#fff9bd66 0deg,#ffdc7740 4deg,transparent 5deg,transparent 14deg);mask-image:radial-gradient(closest-side,black 12%,transparent 98%)}
-.winBody{position:absolute;left:50%;top:161px;translate:-50% 0;text-align:center;white-space:nowrap}
-.sideHat{width:267px;height:195px;filter:drop-shadow(0 6px 7px #5b2009a0) drop-shadow(0 0 20px #ffbf36)}
-.victoryText,.endTitle{display:flex;gap:22px;align-items:center;justify-content:center}
-.victoryText{height:154px}
+.victoryText{display:flex;gap:22px;align-items:center;justify-content:center}
+.victoryText{position:absolute;inset:0;white-space:nowrap}
 .victoryText b{font-size:117px;font-weight:1000;letter-spacing:7px;line-height:1.4;filter:drop-shadow(0 5px 0 #af560c) drop-shadow(0 0 4px #381607) drop-shadow(0 5px 10px #43280699);padding-inline:10px;text-shadow:none}
-.victoryText svg,.endTitle svg{width:74px;color:#ffdc79;filter:drop-shadow(0 3px 2px #682d0cca)}
-.victoryText svg:last-child,.endTitle svg:last-child{scale:-1 1}
-.winSide{font-size:35px;line-height:62px;letter-spacing:3px;color:white;text-shadow:0 4px 4px #112653}
-.winDust{position:absolute;top:421px;left:793px;width:18px;height:23px;background:#ffe383;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%)}
-.summaryCard{position:absolute;left:60px;top:84px;width:1480px;height:589px;background:linear-gradient(155deg,#f0faff,#b9defe 67%,#9dc4f7);overflow:hidden;display:flex;align-items:stretch;border-radius:29px;border:3px solid #e4f5ff;box-shadow:0 0 0 3px #3566a9,0 18px 65px #000e2ba3,0 0 45px #379ad955,inset 0 0 0 3px #a0d6ff}
-.endScene{width:560px;position:relative;overflow:hidden;background:#174581;flex:none;clip-path:polygon(0 0,100% 0,96% 100%,0 100%)}
-.sceneArt{position:absolute;inset:0;background:var(--paint) left bottom/200.6% auto no-repeat}
-.lostGame .sceneArt{background-position:right bottom}
-.sceneArt:after{position:absolute;content:'';inset:0;background:linear-gradient(transparent 62%,#08235d33 69%,#081937ee 99%)}
-.endTitle{position:absolute;bottom:17px;left:0;right:26px;gap:14px}
-.endTitle b{font-size:84px;line-height:1.4;letter-spacing:10px;padding-left:10px;transform:skewX(-8deg);color:transparent;-webkit-text-fill-color:transparent;text-shadow:none;filter:drop-shadow(0 4px 0 #a34d09) drop-shadow(0 4px 8px #121a46);background:linear-gradient(#fffff2 19%,#ffe7a4 44%,#ffb032 68%,#fff7b1 88%);-webkit-background-clip:text;background-clip:text;font-weight:1000}
-.endTitle svg{width:48px}
-.lostGame .endTitle b{background-image:linear-gradient(#fff,#e5faff 34%,#80cfff 75%,#deffff);filter:drop-shadow(0 4px 0 #25528e) drop-shadow(0 4px 8px #041330)}
-.lostGame .endTitle svg{color:#b8e8ff}
-.reportBlock{flex:1;color:#133768;position:relative;padding:33px 42px 30px 18px;text-shadow:none}
-.reportBlock header{height:92px;border-bottom:2px solid #4475ab36;display:flex;align-items:center;gap:19px;padding:0 0 19px 13px}
-.reportBlock header strong{font-weight:1000;font-size:53px;letter-spacing:3px;text-shadow:0 2px white}
-.reportBlock header span{font-size:25px;letter-spacing:1px;background:linear-gradient(120deg,#336ab2,#134180);box-shadow:0 2px 0 white;color:#ffefba;padding:6px 19px;border-radius:30px}
-.headLine,.teamLine{display:grid;grid-template-columns:46% 22% 32%;align-items:center}
-.headLine{height:94px;color:#365c88;font-size:29px;font-weight:700}
-.headLine>span{display:flex;align-items:center;justify-content:center;gap:7px}
-.headLine>span:first-child{justify-content:flex-start;padding-left:28px}
-.prizeIcon{width:40px;height:40px;filter:drop-shadow(0 2px 1px #c6801e33)}
-.teamLine{height:146px;position:relative;border:2px solid #ffffffe0;box-shadow:0 4px 8px #24568b1f,inset 0 0 16px #fff9;background:linear-gradient(100deg,#f0f9ffdf,#d3eaffc9);border-radius:19px}
-.teamLine+.teamLine{margin-top:21px}
-.teamLine.gained{background:linear-gradient(100deg,#fffde9,#ffedb5 84%,#ffe294);border-color:#fffbe3;color:#944809}
-.teamLine>b{font:900 46px/1.2 Arial,sans-serif;letter-spacing:-1px;text-align:center;color:#446b9d}
-.teamLine.gained>b{color:#cf540e;text-shadow:0 2px 0 #fff}
-.teamLine .teamCoin{font-size:54px}
-.teamIdent{display:flex;gap:20px;align-items:center;padding-left:22px}
-.duoFaces{display:flex;align-items:center}
-.roundPic{width:93px;height:93px;display:block;border-radius:50%;overflow:hidden;position:relative;background:radial-gradient(#a4eaff,#1b6cca);border:3px solid white;box-shadow:0 3px 5px #0b448e60}
-.theirs .roundPic{background:radial-gradient(#ffe6bf,#ce3f2f)}
-.roundPic+.roundPic{width:78px;height:78px;margin-left:-24px;margin-top:22px}
-.roundPic .portrait{top:0;bottom:auto;transform-origin:50% 0;filter:none;transform:scale(.71)}
-.roundPic .me{left:42%}.roundPic .cap{left:56%}
-.roundPic .pal,.roundPic .foe{top:4px;transform:scale(-.45,.45)}
-.pairNames>div{display:flex;align-items:center;gap:10px;white-space:nowrap}
-.pairNames strong{font-size:34px}
-.pairNames span{font-size:20px;font-weight:700;padding:3px 9px;background:#5e86b920;border-radius:8px}
-.gained .pairNames span{background:#e19b2533}
-.pairNames small{display:block;font-size:25px;font-weight:600;margin-top:6px;opacity:.79}
-.endButtons{display:flex;gap:46px;position:absolute;top:728px;left:0;right:0;justify-content:center}
-#journey .endButtons .gem{width:310px;height:94px;font-size:37px}
+.victoryText svg{width:74px;color:#ffdc79;filter:drop-shadow(0 3px 2px #682d0cca)}
+.victoryText svg:last-child{scale:-1 1}
+.winDust{position:absolute;top:440px;left:791px;width:18px;height:23px;background:#ffe383;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%)}
+/* 结算保留最后一帧牌桌。左侧为胜负双人插画，右侧只显示本方本局变化。 */
+#game #journey[data-step=result]{background:#06142dba}
+.teamEnd{--title:#985116;--ink:#5c3419;--gain:#c5540b;--rule:#d7a560;--trim:#f9c75e;--outline:#ffe29a;--veil:#ffffffb0;--tint:#fff3cf;--paper:linear-gradient(128deg,#ffcb65 0%,#ffe7ad 26%,#fffaf0 60%,#ffeac8 99%);text-shadow:none;color:var(--ink)}
+.teamEnd.lostGame{--title:#315782;--ink:#27466a;--gain:#305e9d;--rule:#86a5ce;--trim:#78add8;--outline:#c7ebff;--veil:#ffffffb5;--tint:#e3f3ff;--paper:linear-gradient(128deg,#4878b0,#b6dcff 30%,#f0f8ff 60%,#d6eaff)}
+.summaryCard{position:absolute;left:80px;top:125px;width:1440px;height:552px;overflow:hidden;border-radius:31px;border:3px solid var(--outline);box-shadow:0 17px 45px #020d2699,0 2px 2px #05182955,inset 0 0 20px #fffbda30;background:var(--paper)}
+.endScene{position:absolute;inset:0 auto 0 0;width:556px;overflow:hidden;clip-path:ellipse(100% 115% at 0% 50%);background:var(--outline)}
+.sceneArt{position:absolute;inset:0 3px 0 0;clip-path:ellipse(100% 115% at 0% 50%);background:var(--paint) left 93%/200.4% auto no-repeat}
+.lostGame .sceneArt{background-position:right 93%}
+.reportBlock{position:absolute;right:91px;top:0;width:725px}
+.reportBlock header{height:144px;display:flex;align-items:center;justify-content:center;gap:20px;padding-top:7px}
+.reportBlock header strong{color:var(--title);font-size:61px;font-weight:1000;line-height:1.3;letter-spacing:9px;padding-left:9px;text-shadow:0 2px #fff9}
+.reportBlock header i{position:relative;height:2px;width:166px;background:linear-gradient(90deg,transparent,var(--trim) 87%,transparent 88%)}
+.reportBlock header i:after{content:'';position:absolute;top:-4px;right:0;width:11px;height:11px;rotate:45deg;background:var(--trim)}
+.reportBlock header i:last-child{scale:-1 1}
+.rewardLine{display:flex;align-items:center;background:var(--veil);height:96px;border-radius:19px;padding:0 38px 0 20px;gap:19px;font-size:32px;font-weight:850;border:1px solid #fffb}
+.rewardLine+.rewardLine{margin-top:21px}
+.rewardLine>span{display:grid;place-items:center;width:74px}
+.prizeIcon{height:59px;filter:drop-shadow(0 2px 1px #a6611521)}
+.rewardLine>b{margin-left:auto;font:900 48px/1.2 Arial,sans-serif;color:var(--gain);font-variant-numeric:tabular-nums}
+.roundStats{display:grid;grid-template-columns:repeat(3,1fr);margin-top:38px}
+.roundStats>*{position:relative;color:var(--title);font-size:26px;font-weight:850;text-align:center;line-height:36px;white-space:nowrap}
+.roundStats>*+*:before{content:'';position:absolute;left:-1px;top:6px;width:2px;background:var(--rule);opacity:.72;height:82px}
+.roundStats b{display:flex;align-items:center;justify-content:center;font-size:36px;letter-spacing:0;color:var(--ink);height:50px;margin-top:8px;gap:13px;font-variant-numeric:tabular-nums}
+.roundStats b.myScore{font-family:Arial,sans-serif}
+#factorTrigger{border-radius:18px}
+#factorTrigger i{width:36px;height:36px;display:grid;place-items:center;border-radius:50%;border:3px solid currentColor;color:var(--title);font:900 26px/1 Arial,sans-serif}
+#factorTrigger:is(:hover,[aria-expanded="true"]) i{color:white;background:var(--title);border-color:var(--title)}
+#factorTrigger:focus-visible{outline-color:var(--title)}
+.summaryCard:has(+ #factorPanel:not([hidden])) .rewardLine,
+.summaryCard:has(+ #factorPanel:not([hidden]) li:nth-child(4)) header{opacity:0}
+#factorPanel{position:absolute;z-index:3;left:1064px;translate:-50% 0;bottom:398px;width:456px;padding:10px 27px;border-radius:25px;border:3px solid #ffda82;background:linear-gradient(145deg,#fffdf6,#fff5df);color:#6b3c16;font-size:26px;line-height:1.23;box-shadow:0 10px 31px #30170952,0 1px 3px #905a2c42,inset 0 0 8px #ffffffdf;transform-origin:50% 100%}
+#factorPanel:after{content:'';position:absolute;bottom:-12px;left:calc(50% - 11px);width:20px;height:20px;rotate:45deg;background:#fff6e2;border-right:3px solid #ffda82;border-bottom:3px solid #ffda82}
+#factorPanel>strong{display:block;padding-bottom:6px;font-size:30px;border-bottom:2px solid #f1ce83}
+#factorPanel ul{max-height:252px;overflow:auto;scroll-snap-type:y proximity;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#e4b45b transparent;list-style:none;padding:0;margin:3px 0}
+#factorPanel li,#factorPanel footer{display:flex;align-items:center;justify-content:space-between;min-height:42px;gap:9px}
+#factorPanel li{scroll-snap-align:start}
+#factorPanel li b,#factorPanel footer b{color:#b84e07;font-size:27px;white-space:nowrap}
+#factorPanel footer{padding-top:6px;border-top:2px solid #f1ce83;font-weight:900}
+#factorPanel footer b{font-size:30px}
+.endButtons{display:flex;gap:49px;position:absolute;top:737px;left:0;right:0;justify-content:center}
+.endButtons button{width:280px;height:80px;font-weight:900;font-size:36px;line-height:1.1;color:white;border:2px solid #b4f1ff;border-radius:44px;background:linear-gradient(#cffcff,#52c0fe 36%,#2183eb 58%,#125dbd);box-shadow:0 4px 0 #0c4889,0 7px 12px #03143299,inset 0 2px 3px #fff9,inset 0 -3px 6px #125abd7d;text-shadow:0 3px 2px #10518c,0 0 4px #1073c9}
+.endButtons .retryArena{width:303px;border-color:#fff5a9;background:linear-gradient(#fffed4,#ffdb54 31%,#ffad16 56%,#f4730e);box-shadow:0 4px 0 #bd5506,0 7px 12px #03143299,inset 0 2px 4px #fff8,inset 0 -3px 6px #c3560b42;text-shadow:0 3px 2px #c86305,0 0 4px #dc8008}
 #game :is(#hand,.kpiece.toHand) .card .id.printed{top:4px}
 #game :is(#hand,.kpiece.toHand) .printed .rankInk{height:74px;width:60px}
 #game :is(#hand,.kpiece.toHand) .printed .suitInk{width:42px;height:39px}
 
 
+/* 冲锋、碰撞及胜方色带 */
+.sideWin.lostGame .winBand{background:linear-gradient(90deg,transparent,#65182ced 28%,#852339 49%,#65182ced 72%,transparent)}
+.clashStage{position:absolute;inset:0}
+.rush{position:absolute;left:800px;top:450px}
+.rushTrail{position:absolute;right:0;top:-225px;width:1130px;height:450px;transform-origin:right center;background:radial-gradient(ellipse at 100% 50%,var(--gl),var(--beam) 31%,transparent 70%)}
+.rushTrail:before,.rushTrail:after{content:'';position:absolute;inset:66px 0;clip-path:polygon(0 0,85% 16%,15% 18%,100% 32%,100% 73%,5% 83%,86% 74%,13% 100%,0 74%);background:linear-gradient(90deg,transparent 12%,var(--base) 45%,var(--beam) 80%,white 99%)}
+.rushTrail:after{inset:0;clip-path:polygon(0 5%,98% 35%,0 16%,0 32%,91% 42%,0 38%,0 63%,94% 55%,0 67%,0 88%,94% 65%,0 96%);background:linear-gradient(90deg,transparent 16%,var(--gl) 62%,white)}
+.rush.red .rushTrail{transform:scaleX(-1)}
+.rushTrail{mask-image:linear-gradient(90deg,transparent,#000 24%,#000 88%,transparent 100%)}
+.sideWin.won .clashStage{--gl:#75ecff}
+.sideWin.lostGame .clashStage{--gl:#ff8d6d}
+.rushBadge{position:absolute;left:-120px;top:-120px;width:240px;height:240px;display:grid;place-items:center}
+.rushBadge .crest{transform:scale(2.76);filter:drop-shadow(0 0 2px white) drop-shadow(0 0 6px var(--gl)) drop-shadow(0 5px 3px var(--dim))}
+.rush.blue .crest i{clip-path:polygon(0 14%,46% 1%,92% 15%,86% 58%,74% 78%,45% 98%,18% 78%,6% 57%)}
+.impactLight,.impactWave,.lightCut,.clashSpark{position:absolute;left:50%;top:50%;translate:-50% -50%}
+.impactLight{width:550px;height:680px;background:radial-gradient(ellipse closest-side,white 4%,#fff294bf 16%,#ffb43f55 44%,transparent 100%)}
+.impactWave{width:920px;height:860px;border:6px solid #fff4b3;border-radius:50%;box-shadow:inset 0 0 24px 5px #ffcc62,0 0 20px #fff}
+.lightCut{width:148px;height:797px;background:#ffffef;clip-path:polygon(98% 0,51% 43%,69% 39%,49% 56%,60% 54%,0 100%,43% 58%,28% 62%,53% 44%,37% 48%)}
+.clashSpark{height:6px;width:67px;background:linear-gradient(90deg,transparent,#ffab25 63%,#ffffee);clip-path:polygon(0 50%,83% 0,100% 50%,85% 100%)}
+.clashSpark:nth-child(3n){background:linear-gradient(90deg,transparent,var(--gl),white);height:11px;width:44px}

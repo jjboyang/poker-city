@@ -44,7 +44,7 @@ function miniBottom(c){
 }
 function doubleLabel(id,slot){
  if(!seated()||!doubles?.[slot]||!['doubled','play','played'].includes(phase))return '';
- return '<b class="doubleTag" aria-label="'+nm[id]+'已加倍">加倍</b>'
+ return '<b class="doubleTag" aria-label="'+nm[id]+'已加倍">倍</b>'
 }
 
 function showHand({deal=false,incoming=null,delay=0}={}){

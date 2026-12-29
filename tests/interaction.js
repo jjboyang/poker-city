@@ -25,9 +25,14 @@ async ()=>{
    }
    checked++
   };
-  $('chatKey').click();ok(modal==='chat','chat not open');await check('open');
-  press('close');await check('dismiss');
-  $('chatKey').click();press('plan-pair');ok(!modal&&$('bubble').querySelector('.blueWords'),'reply missing');await check('reply');
+  if(scene==='boss'){
+   ok(!$('chatKey').offsetWidth&&$('chatKey').disabled,'landlord chat visible');
+   doAction('chat');ok(!modal,'chat from hidden control');await check('landlord controls')
+  }else{
+   $('chatKey').click();ok(modal==='chat','chat not open');await check('open');
+   press('close');await check('dismiss');
+   $('chatKey').click();press('plan-pair');ok(!modal&&$('bubble').querySelector('.blueWords'),'reply missing');await check('reply')
+  }
   press('menu');press('close');await check('settings');
   doAction('pause');doAction('pause');await check('resume');
   press('cardCount');await check('recorder');
@@ -39,9 +44,9 @@ async ()=>{
    press('auto');
    const swap=$('p0').querySelector('.blueSkin').getAnimations().find(a=>a.effect.getTiming().duration===475);
    ok(swap,'missing takeover animation');
-   await frame();$('chatKey').click();await frame();
-   ok(swap.playState==='paused','handoff should pause during chat');
-   press('close');await swap.finished;await frame();settled=pose();$('chatKey').click();press('close');await check('handoff end')
+   await frame();press('menu');await frame();
+   ok(swap.playState==='paused','handoff should pause during menu');
+   press('close');await swap.finished;await frame();settled=pose();ok($('chatKey').hidden&&$('chatKey').disabled,'managed landlord chat');press('menu');press('close');await check('handoff end')
   }
  }
  return checked+' stable seat checks'

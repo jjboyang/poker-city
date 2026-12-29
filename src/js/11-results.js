@@ -1,10 +1,10 @@
 // 所有排名与队分都由四名成员的同一份记录计算。观战者没有分数转移。
 function saveRound(line,seats,lord,lordWins,call,factor,bonus=''){
  const previous=historyList.at(-1)?.totals||Array(4).fill(initialValue);
- const rest=idleOf(seats),unit=baseValue*call*factor*(lordWins?1:-1);
+ const rest=idleOf(seats),unit=baseValue*factor*(lordWins?1:-1);
  const delta=nm.map((_,id)=>id===rest?0:id===lord?unit*2:-unit);
  const totals=previous.map((v,id)=>v+delta[id]),sides=totalsOf(totals);
- const record={n:historyList.length+1,line:line.slice(),seats:seats.slice(),lord,lordWins,call,factor,bonus,rest,delta,totals,sides,teamGain:delta[0]+delta[1]};
+ const record={n:historyList.length+1,line:line.slice(),seats:seats.slice(),lord,lordWins,call,factor,bonus,base:baseValue,factors:roundFactors.slice(),rest,delta,totals,sides,teamGain:delta[0]+delta[1]};
  historyList.push(record);points=sides.slice();round=record.n;return record
 }
 // 单局原型的名望变化暂用示例值，金币由两名队员本局的变化相加。
@@ -19,68 +19,155 @@ function finish(){
  ping(won?523:349,.35);ping(won?659:294,.35,.15);ping(won?784:220,.55,.32);
  announceWinner(r)
 }
+// 红狮和蓝鹰沿用入场队徽。两个阵营始终左右固定，击破方向由本局胜方决定。
+function crestClash(stage,won){
+ const direction=won?1:-1,hit=675,burst=990;
+ const fx=(el,frames,ms,delay=0,easing='linear')=>motion(el,frames,ms,delay,easing,'both');
+ const pose=(x,s,tilt=0)=>({transform:'translateX('+x+'px) rotate('+tilt+'deg) scale('+s+')'});
+ for(const side of [-1,1]){
+  const wins=side!==direction;
+  const group=document.createElement('div');
+  group.className='rush '+(side<0?'blue':'red')+(wins?' breaksThrough':' shattered');
+  group.innerHTML='<div class="rushTrail"></div><div class="rushBadge">'+crest()+'</div>';
+  stage.append(group);
+  const rest=side*114;
+  const drive=[
+   {...pose(side*1020,.75,side*14),opacity:0,easing:'ease-out'},
+   {...pose(side*360,1.08,-side*5),opacity:1,offset:.47,easing:'ease-in'},
+   {...pose(rest,1),offset:.65},{...pose(side*137,.94,side*6),offset:.72},
+   {...pose(side*115,1.02,-side*2),offset:.88},{...pose(rest,1),offset:1}
+  ];
+  fx(group,drive,900,hit-585);
+  const badge=group.querySelector('.rushBadge'),trail=group.firstElementChild;
+  if(wins){
+   motion(group,[pose(rest,1),{...pose(direction*69,1.18,-side*8),offset:.39},pose(direction*1010,1.04,-side*12)],460,burst,'ease-in','forwards');
+   fx(badge,[{opacity:1},{opacity:.96,offset:.67},{opacity:0}],435,burst);
+   fx(trail,[{scale:'1 1'},{scale:'1.65 2.3',opacity:1,offset:.64},{scale:'2 3.3',opacity:0}],545,burst)
+  }else{
+   // 仍是一面盾。击破那一帧才切成不规则碎片，沿着胜方的冲击方向飞散。
+   const edges=[[0,0],[36,0],[68,0],[100,0],[100,42],[100,100],[50,100],[0,100],[0,51]];
+   for(let i=0;i<edges.length;i++){
+    const a=edges[i],b=edges[(i+1)%edges.length],mid=[(a[0]+b[0])/2,(a[1]+b[1])/2];
+    const shard=badge.cloneNode(true);
+    shard.style.clipPath='polygon(47% 46%,'+a.join('% ')+'%,'+b.join('% ')+'%)';
+    group.append(shard);
+    const dx=side*(280+i%3*148)+(mid[0]-50)*4,dy=(mid[1]-49)*(6+i%4*1.6);
+    fx(shard,[{opacity:0,transform:'none'},{opacity:1,offset:.005},{opacity:.96,offset:.45},
+     {opacity:0,transform:'translate('+dx+'px,'+dy+'px) rotate('+(i%2?115:-107)+'deg) scale(.32)'}],430+i%4*45,burst,'ease-out')
+   }
+   fx(badge,[{opacity:1,filter:'brightness(1)'},{opacity:1,filter:'brightness(2.2)',offset:.98},{opacity:0}],112,burst-112);
+   fx(trail,[{opacity:1},{opacity:0,translate:side*500+'px 0',scale:'1 .18'}],245,burst,'ease-in')
+  }
+ }
+ stage.insertAdjacentHTML('beforeend','<div class="impactLight"></div><div class="impactWave"></div><div class="lightCut"></div>');
+ fx(stage.querySelector('.impactLight'),[{opacity:0,scale:.3},{opacity:1,scale:1,offset:.14},{opacity:.47,scale:.65,offset:.48},{opacity:1,scale:1.6,offset:.64},{opacity:0,scale:'4 1.65'}],585,hit-30);
+ fx(stage.querySelector('.impactWave'),[{scale:.05,opacity:0},{scale:.12,opacity:1,offset:.05},{scale:1.15,opacity:0}],410,hit,'ease-out');
+ fx(stage.querySelector('.lightCut'),[{opacity:0,scale:'1 .18'},{opacity:1,scale:'1 1',offset:.24},{opacity:.75,offset:.78},{opacity:0,scale:'2.2 1.5'}],414,hit-20);
+ fx(stage,[0,-10,8,-4,2,0].map(x=>({translate:x+'px '+x*.6+'px'})),185,hit);
+ for(let i=0;i<46;i++){
+  const spark=document.createElement('i'),second=i%2;
+  spark.className='clashSpark';stage.append(spark);
+  const angle=i*2.4,d=210+i*37%395,dx=d*(Math.cos(angle)+(second?direction*.8:0)),dy=d*Math.sin(angle);
+  const line='rotate('+Math.atan2(dy,dx)+'rad)';
+  fx(spark,[{transform:line+' scaleX(.1)',opacity:0},{opacity:1,offset:.17},{opacity:.9,offset:.54},
+   {transform:'translate('+dx+'px,'+dy+'px) '+line+' scaleX('+(i%3+1)*.57+')',opacity:0}],375+i%7*42,(second?burst:hit)+i%5*15,'ease-out')
+ }
+}
 function announceWinner(r){
- const winners=ids.filter((id,k)=>(k===landlord)===r.lordWins);
- showFlow('outcome',`<section class="sideWin" role="status">
+ const won=r.teamGain>0,showAt=1370;
+ showFlow('outcome',`<section class="sideWin ${won?'won':'lostGame'}" role="status">
+  <div class="clashStage" aria-hidden="true"></div>
   <div class="winBand"></div><div class="winFlare"></div>
-  <div class="winBody"><div class="sideHat">${winners.map(id=>dressed(id,r.lordWins)).join('')}</div>
   <div class="victoryText">${branch}<b class="gild">${r.outcome}</b>${branch}</div>
-  <div class="winSide">${r.teamGain>0?'我方':'对方'}　·　${r.teamGain>0?'我 和 小蓝':'凌锋 和 小金'}</div></div>
  </section>`);
  root.classList.remove('inFlow');
  const el=$('journey').firstElementChild;
- motion(el.querySelector('.winBand'),[{scale:'0.02 0.04',opacity:0},{scale:'1 .04',opacity:1,offset:.4},{scale:'1 1'}],380);
- motion(el.querySelector('.winFlare'),[{scale:'.06',opacity:.15,rotate:'0deg'},{scale:'1.12',opacity:1,rotate:'13deg',offset:.29},{scale:'1.23',opacity:.36,rotate:'38deg'}],1700,75,'ease-out');
- motion(el.querySelector('.sideHat'),[{scale:'.36',translate:'0 70px',opacity:0},{scale:'1.1',translate:'0 -7px',opacity:1,offset:.74},{scale:'1',translate:'0 0'}],400,80,'ease-out');
- motion(el.querySelector('.victoryText'),[{opacity:0,scale:'1.55'},{opacity:1,scale:'.95',offset:.68},{scale:'1'}],365,178);
- riseIn(el.querySelector('.winSide'),250,420,18);
- if(!reduced)for(let i=0;i<24;i++){
+ if(reduced)return schedule(760,()=>resultPage(r));
+ crestClash(el.querySelector('.clashStage'),won);
+ motion($('journey'),[{opacity:0},{opacity:1}],300);
+ motion(el.querySelector('.winBand'),[{scale:'1 0.02',opacity:0},{scale:'1 .16',opacity:1,offset:.35},{scale:'1 1'}],295,showAt-70);
+ motion(el.querySelector('.winFlare'),[{scale:'.08',opacity:0,rotate:'0deg'},{scale:'1.1',opacity:1,rotate:'13deg',offset:.27},{scale:'1.27',opacity:.5,rotate:'38deg'}],1460,showAt-60,'ease-out');
+ motion(el.querySelector('.victoryText'),[{opacity:0,scale:'1.5'},{opacity:1,scale:'.94',offset:.65},{scale:'1'}],354,showAt+38);
+ for(let i=0;i<28;i++){
   const mote=document.createElement('i'),x=i%2?1:-1,y=Math.sin(i*3.7)*235;
   mote.className='winDust';el.append(mote);
-  motion(mote,[{opacity:0,scale:'.24',translate:'0 0'},{opacity:1,offset:.29},{opacity:0,translate:x*(294+(i*97%400))+'px '+y+'px',scale:'1'}],780+i%6*115,105+i*13,'ease-out','both')
+  motion(mote,[{opacity:0,scale:'.24',translate:'0 0'},{opacity:1,offset:.29},{opacity:0,translate:x*(294+(i*97%400))+'px '+y+'px',scale:'1'}],780+i%6*95,showAt+55+i*10,'ease-out','both')
  }
- motion(el,[{opacity:1},{opacity:0}],195,1650,'ease-in','both');
- schedule(reduced?700:1850,()=>resultPage(r))
+ motion(el,[{opacity:1},{opacity:0,scale:1.08}],235,showAt+1275,'ease-in','both');
+ schedule(showAt+1500,()=>resultPage(r))
 }
-const cupIcon=`<svg class="prizeIcon" viewBox="0 0 54 54" aria-hidden="true"><path d="M14 11H5Q5 28 21 29M40 11H49Q49 28 33 29" stroke="#e99728" fill="none" stroke-width="5" stroke-linecap="round"/><path fill="url(#goldEdge)" stroke="#ca7219" stroke-width="1.5" d="M13 6H41Q41 28 30 33V41L40 44V48H14V44L24 41V33Q13 28 13 6Z"/><path fill="#fffbd0" d="M27 10L30 16L37 17L32 22L33 28L27 25L21 28L22 22L17 17L24 16Z"/></svg>`;
-const goldIcon=`<svg class="prizeIcon" viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="28" r="22" fill="#c26b18"/><circle cx="27" cy="25" r="22" fill="url(#goldEdge)" stroke="#e88b12" stroke-width="1.3"/><circle cx="27" cy="25" r="16" stroke="#fff2aa" stroke-width="2.5" fill="#f39a20"/><path fill="#ffed86" d="M27 11L38 25L27 39L16 25Z"/></svg>`;
-function teamLine(r,ours){
- const people=ours?[0,1]:[3,2],sign=ours?1:-1,won=r.teamGain*sign>0;
- const boss=people.includes(r.lord);
- const icon=id=>'<span class="roundPic"><i class="portrait '+art[id]+'"></i></span>';
- return `<div class="teamLine ${ours?'ours':'theirs'} ${won?'gained':'lost'}" role="listitem">
- <div class="teamIdent"><div class="duoFaces">${people.map(icon).join('')}</div>
- <div class="pairNames"><div><strong>${ours?'我方':'对方'}</strong><span>${boss?'地主方':'农民方'}</span></div><small>${people.map(id=>nm[id]).join(' · ')}</small></div></div>
- <b class="teamFame" aria-label="名望变化">${signed(sign*r.fame)}</b><b class="teamCoin" aria-label="金币变化">${signed(sign*r.teamGain)}</b></div>`
+const fameIcon=`<svg class="prizeIcon" viewBox="0 0 72 60" aria-hidden="true">
+ <defs>
+ <linearGradient id="fameFace" x2=".2" y2="1"><stop stop-color="#55b1ff"/><stop offset=".44" stop-color="#2670d7"/><stop offset="1" stop-color="#173b92"/></linearGradient>
+ <linearGradient id="starGold" x2=".12" y2="1"><stop stop-color="#fffbc1"/><stop offset=".4" stop-color="#ffde66"/><stop offset="1" stop-color="#e6880c"/></linearGradient>
+ </defs>
+ <path fill="url(#fameFace)" stroke="#fff" d="M20 16 1 12l7 13 16 5M21 30 7 27l9 12 13 2M52 16l19-4-7 13-16 5M51 30l14-3-9 12-13 2"/>
+ <path fill="url(#fameFace)" stroke="url(#starGold)" stroke-width="3" d="M36 3 58 12 54 41Q49 49 36 56 23 49 18 41L14 12Z"/>
+ <path fill="url(#starGold)" stroke="#ffdfa1" d="m36 15 4.3 9.1L51 25.6l-7.5 7.3 1.7 10.4L36 38l-9.2 5.3 1.7-10.4-7.5-7.3 10.7-1.5Z"/>
+</svg>`;
+const goldIcon=`<svg class="prizeIcon" viewBox="0 0 64 60" aria-hidden="true">
+ <circle cx="32" cy="31" r="26" fill="#d57908"/><circle cx="32" cy="29" r="26" fill="url(#goldEdge)" stroke="#ec9b0c" stroke-width="1.5"/>
+ <circle cx="32" cy="29" r="20" stroke="#fff3a1" stroke-width="2" fill="#ffb619"/>
+ <path fill="#fff5aa" stroke="#e1840d" stroke-width="1.7" d="M32 14 42 29 32 44 22 29Z"/>
+</svg>`;
+function factorPanel(r){
+ const rows=r.factors.map(({label,value})=>'<li><span>'+label+'</span><b>× '+num(value)+'</b></li>').join('');
+ return `<aside id="factorPanel" aria-label="倍数说明" hidden>
+  <strong>倍数说明</strong><ul tabindex="0">${rows}</ul>
+  <footer>总倍数<b>${num(r.factor)} 倍</b></footer></aside>`
+}
+function toggleFactors(open){
+ const panel=$('factorPanel'),trigger=$('factorTrigger');
+ if(!panel||!trigger)return;
+ panel.hidden=!open;
+ trigger.setAttribute('aria-expanded',String(open));
+ if(open){
+  const rows=panel.querySelector('ul');
+  rows.scrollTop=0;
+  rows.tabIndex=rows.scrollHeight>rows.clientHeight?0:-1;
+  motion(panel,[{opacity:0,scale:'.95'},{opacity:1,scale:'1'}],145)
+ }
 }
 function resultPage(r){
- const won=r.teamGain>0;
- showFlow('result',`<section class="teamEnd ${won?'won':'lostGame'}" aria-label="队伍结算">
+ const won=r.teamGain>0,score=signed(r.teamGain);
+ showFlow('result',`<section class="teamEnd ${won?'won':'lostGame'}" aria-label="本局结算">
  <div class="summaryCard">
- <div class="endScene"><div class="sceneArt"></div><div class="endTitle">${branch}<b>${won?'胜利':'失败'}</b>${branch}</div></div>
- <section class="reportBlock"><header><strong>队伍结算</strong><span>${r.outcome}</span></header>
- <div class="headLine"><span>对局队伍</span><span>${cupIcon}名望</span><span>${goldIcon}金币</span></div>
- <div role="list" class="teams">${teamLine(r,true)}${teamLine(r,false)}</div>
- </section></div>
- <div class="endButtons">${gem('home','返回','ink')}${gem('match','重新匹配')}</div>
+  <div class="endScene" aria-hidden="true"><div class="sceneArt"></div></div>
+  <section class="reportBlock">
+   <header><i></i><strong>${won?'胜利':'失败'}</strong><i></i></header>
+   <div class="rewardLine"><span>${fameIcon}</span>牌馆名望<b class="teamFame">${signed(r.fame)}</b></div>
+   <div class="rewardLine"><span>${goldIcon}</span>金币<b class="teamCoin">${score}</b></div>
+   <div class="roundStats">
+    <div>底分<b>${num(r.base)}</b></div>
+    <button type="button" id="factorTrigger" data-a="factors" aria-controls="factorPanel" aria-expanded="false" aria-label="总倍数 ${num(r.factor)} 倍，查看倍数说明">总倍数<b>${num(r.factor)} 倍<i aria-hidden="true">!</i></b></button>
+    <div>我方得分<b class="myScore">${score}</b></div>
+   </div>
+  </section>
+ </div>
+ ${factorPanel(r)}
+ <div class="endButtons">${btn('home','结束攻擂','leaveArena')}${btn('match','继续攻擂','retryArena')}</div>
  </section>`);
  root.classList.remove('inFlow');
  const box=$('journey');
  motion(box.querySelector('.summaryCard'),[{opacity:0,scale:'.95',translate:'0 33px'},{opacity:1,scale:'1',translate:'0 0'}],310);
- box.querySelectorAll('.teamLine').forEach((el,i)=>riseIn(el,245,150+i*105,16));
- riseIn(box.querySelector('.endButtons'),275,315,18)
+ box.querySelectorAll('.rewardLine,.roundStats').forEach((el,i)=>riseIn(el,225,110+i*65,12));
+ riseIn(box.querySelector('.endButtons'),275,295,18)
 }
 
 function previewEnd(positive){
  // 演示栏沿用实际的结算流程，示例牌局不写入名望。
- begin(6,{line:[2,0,3],snapshot:exampleHand()});
+ begin(6,{line:[1,3,0],snapshot:exampleHand()});
  root.getAnimations({subtree:true}).forEach(a=>a.cancel());$('flight').replaceChildren();
- bids=[1,3,null];landlord=1;exchange=-1;practice=true;initTable();
- doubles=[true,false,true];mult=4;
+ bids=[1,2,0];landlord=1;exchange=-1;practice=true;initTable();
+ applyDoubles([false,true,true]);
  for(let n=0;n<160&&!p.winner;n++){
-  const favoured=(p.turn===landlord)===positive;
-  let m=favoured?p.legal[0]:p.lead?null:p.legal.find(x=>x.name==='单张');
-  Ddz.commit(p,m||null,landlord);if(p.bonus||p.spring)mult*=2;
+  // 两方先各出过牌，再演示指定一方走完，避免额外触发春天或反春。
+  const opening=p.counts[landlord]<2;
+  const favoured=(p.turn!==landlord)===positive;
+  // 开头地主领出小牌，农民跟牌，地主收回牌权。
+  const shouldPlay=!p.lead||(opening?(p.turn===landlord||p.lead.seat===landlord):favoured);
+  const m=shouldPlay&&p.legal.find(x=>opening||!favoured?x.name==='单张':!bomb(x));
+  commitPlay(m||null);
   if(!p.winner)Ddz.next(p,landlord)
  }
  if(!p.winner)throw Error('对局演示未结束');
@@ -120,7 +207,7 @@ function match(forced=''){
  return arenaMatch(forced)
 }
 function drawDock(){
- const menuList=[['','演示场景'],['fig','我次叫 · 自由叫分'],['boss','我当地主 · 托管'],['toBlue','小蓝接牌'],['toMe','我接牌'],['toRed','我交牌后观战'],['blueLord','小蓝当地主'],['middle','对方次叫当地主'],['myLead','我首叫'],['myLast','我末叫'],['redeal','全员不叫'],['threePass','连续三轮不叫'],['s3','地主出牌 · 托管'],['s7','帮小蓝改牌'],['s8','农民出牌'],['winDemo','结算 · 我方胜利'],['lossDemo','结算 · 我方失败'],['original','竞技场匹配']];
+ const menuList=[['','演示场景'],['fig','我次叫 · 自由叫分'],['boss','我当地主 · 托管'],['toBlue','小蓝接牌'],['toMe','我接牌'],['toRed','我交牌后观战'],['blueLord','小蓝当地主'],['middle','对方次叫当地主'],['myLead','我首叫'],['myLast','我末叫'],['redeal','全员不叫'],['threePass','连续三轮不叫'],['s3','地主出牌 · 托管'],['s7','帮小蓝改牌'],['s8','农民出牌'],...teamDemos,['winDemo','结算 · 我方胜利'],['lossDemo','结算 · 我方失败'],['original','竞技场匹配']];
  const pre=['home','versus','toss','locked','clash','classic'].includes(view);
  const settings=pre?prefDrop('coinMode','抛币结果',[['defend','对方先叫'],['attack','我方先叫'],['random','随机抛币']],coinMode)+prefDrop('leadMode','我方先叫时首发',[[0,'本人首发'],[1,'小蓝首发']],leadMode):'';
  const controls=!view?btn('again',icon('again',21)+'重来')+btn('manual',manual&&matchId!==7?'手动 · 不限时':'倒计时',manual&&matchId!==7?'on':'',matchId===7):'';

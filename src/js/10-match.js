@@ -19,7 +19,7 @@ function resetMatch(demo=false){
  points=opening=boardPoints();snapshot=null;initialIds=[];matchId=6;ids=[];p=null;landlord=-1;bids=[];
 }
 function showFlow(name,markup){
- clearStrategy();
+ clearStrategy();clearBoosts();
  proposal=null;
  clearExits();counting=null;callback=null;moveDrag=null;modal='';hold=false;phase='journey';view=name;
  root.classList.remove('flip','inBid','paused','landing');root.classList.add('inFlow');

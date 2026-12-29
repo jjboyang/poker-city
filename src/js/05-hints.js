@@ -1,45 +1,37 @@
-// 提前报牌与首次提牌使用同一个候选。牌点按组合拆分，明确需要带出的牌。
-function firstHint(){return advice?.move||p.choice||p.legal[0]}
-function hintDescription(m){
- const label=r=>r===13?'小王':r===14?'大王':ranks[r];
- const cards=m.cards.map(Ddz.rank),n=cards.length,hi=m.high;
- const run=len=>label(hi-len+1)+' 到 '+label(hi);
- const groups=arr=>{
-  const by=new Map();
-  for(const r of arr)by.set(r,(by.get(r)||0)+1);
-  return [...by].sort((a,b)=>b[0]-a[0]).map(([r,c])=>c===2?'对'+label(r):label(r)).join('、')
- };
- switch(m.name){
-  case '单张':return '单张 '+label(hi);
-  case '对子':return '对'+label(hi);
-  case '三张':case '炸弹':return m.name+' '+label(hi);
-  case '王炸':return '王炸';
-  case '顺子':case '连对':case '飞机':
-   return m.name+' '+run(n/({顺子:1,连对:2,飞机:3}[m.name]));
-  case '飞机带单':case '飞机带对':{
-   const len=n/(m.name==='飞机带单'?4:5);
-   const main=len===2?[hi,hi-1].map(v=>Array(3).fill(label(v)).join(label(v)==='10'?' ':'')).join(' '):run(len);
-   return m.name+' '+main+'，带'+groups(cards.slice(len*3))
-  }
-  case '三带一':case '三带二':return '三张 '+label(hi)+'，带'+groups(cards.slice(3));
-  case '四带二':case '四带两对':return '四张 '+label(hi)+'，带'+groups(cards.slice(4));
-  default:return cardName(m)
+// 自动提示只讲意图，点「提示」后才提起具体的牌。
+function firstHint(){return partnerCall?.card||advice?.move||p.choice||p.legal[0]}
+function hintIntent(m){
+ if(m.cards.length===p.hands[p.turn].length)return '好机会，趁现在！';
+ if(p.lead){
+  if(advice?.move===null||(!p.choice&&!advice))return '先让一手，等等机会。';
+  if(farmersTogether()&&p.lead.seat===blueSeat())return '这手你可以接。';
+  if(bomb(m))return '这手得炸了！';
+  if(p.hands[p.lead.seat].length<=2)return '别让对面跑了！';
+  return m.cost?'先把牌权抢回来！':'这手可以接。'
  }
+ if(bomb(m))return '可以炸一手！';
+ if(m.cards.length>=4)return '趁现在，多走几张！';
+ return m.high>=11?'先试试对面的底。':'先从小的出吧。'
 }
 function renderBench(){
  const tip=$('advice'),key=$('actions').querySelector('[data-a="hint"]');
  tip.replaceChildren();tip.className='';tip.removeAttribute('style');
- if(!key||!canPick())return;
+ if(!key||!canPick()||partnerCall)return;
  let text='';
  if(blueTurn()&&proposal)text=sayPlan();
  else if(myMove()&&!sel.size&&!shownHint&&p.legal.length){
-  const m=firstHint(),prefix=!p.lead?'先出':!p.choice||advice?.move===null?'可以出':'跟出';
-  text='<div>'+prefix+'<b>'+hintDescription(m)+'</b>'+(tactic==='keep'&&advice?.move===null?'，建议先留着':'')+'</div>';
+  text='<div>'+hintIntent(firstHint())+'</div>';
  }
  if(!text)return;
- tip.className=ourLord()?'atHint':'atHint plainHint';
- tip.style.left=(800-$('actions').offsetWidth/2+key.offsetLeft+98)+'px';
- tip.innerHTML='<section class="hintSpeech" role="status">'+text+'</section>';
+ if(farmersTogether()){
+  // 农民局的普通建议和关键提醒共用小蓝的座位锚点。
+  tip.className='seatHint '+seatOf(1);
+  tip.innerHTML='<section class="partnerCall" role="status">'+text+'</section>'
+ }else{
+  tip.className='atHint';
+  tip.style.left=(800-$('actions').offsetWidth/2+key.offsetLeft+98)+'px';
+  tip.innerHTML='<section class="hintSpeech" role="status">'+text+'</section>'
+ }
  riseIn(tip.firstElementChild,145,0,5)
 }
 function nextHint(){
@@ -85,7 +77,7 @@ function field(){
  
  if(phase==='bid'){
   if(localTurn)act=action('bid0','不叫','skip')+clock()+[1,2,3].map(n=>action('bid'+n,n+'分',n===3?'hot':'',n<=high())).join('');
-  else if(watch()){message='你是闲家，等待叫分结果';text='对方当地主时，你将接过 17 张手牌上场'}
+  else if(watch()){message='你正在候场，等待叫分结果';text='对方当地主时，你将接过 17 张手牌上场'}
   else message=player()===0?'正在叫分…':'其他选手叫分中，请稍后…'
  }
  if(phase==='redeal'){mode='strong';message=passesInRow===3?'连续三轮不叫，首叫者当地主':'全部不叫，重新发牌'}
@@ -118,6 +110,9 @@ function field(){
 }
 function render(opt={}){
  root.dataset.phase=phase;
+ const chat=$('chatKey');
+ chat.hidden=landlord>=0&&ids[landlord]===0;
+ chat.disabled=chat.hidden;
  actors();dealCards();field();renderBench();updateHUD();showHand(opt);timing()
 }
 const handWidth=182;
