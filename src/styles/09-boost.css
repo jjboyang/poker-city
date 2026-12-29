@@ -1,0 +1,16 @@
+/* 桌心爆炸和飞入底牌栏的倍数字样均不接收点击。 */
+.bombFx{position:absolute;left:800px;top:306px;pointer-events:none}
+.bombFx>*{position:absolute;left:0;top:0;translate:-50% -50%}
+.bombShell{width:113px;height:113px;border-radius:50%;background:radial-gradient(ellipse at 28% 21%,#fff 1%,#8096bd 7%,#36476d 21%,#111c3a 47%,#060d27 68%,#7376a3 84%,#121635);border:3px solid #16192c;box-shadow:inset -3px -5px 5px #e58935aa,0 7px 8px #04102870}
+.bombShell:before{content:'';position:absolute;left:34px;top:-14px;width:34px;height:18px;border-radius:5px;background:linear-gradient(90deg,#2f2a3d,#9198b0,#1f2841);border:2px solid #0a1634}
+.bombShell i{position:absolute;left:48px;top:-45px;width:47px;height:34px;border:7px solid #cb7722;border-bottom:none;border-radius:25px 27px 0 0;box-shadow:inset 0 3px #fff4b1}
+.bombShell i:after{content:'';position:absolute;left:14px;top:3px;width:44px;height:44px;background:#fffed0;clip-path:polygon(0 44%,37% 39%,39% 0,58% 36%,95% 11%,70% 47%,100% 72%,60% 61%,54% 100%,39% 62%,4% 87%,29% 55%)}
+.bombShell i:before{content:'';position:absolute;left:34px;top:25px;box-shadow:0 0 22px 20px orange}
+.flareCore{width:410px;height:325px;background:radial-gradient(closest-side,#fff 12%,#ffffa5 34%,#ffb310ce 54%,#ff511709 90%,transparent)}
+.firePuff{width:104px;height:108px;border-radius:48% 55% 52% 43%;background:radial-gradient(circle at 40% 37%,#ffffcf,#ffdb26 37%,#ff960e 52%,#f74704 70%,#e63100);box-shadow:0 0 12px #ff5d05}
+.fireSpark{width:9px;height:51px;clip-path:polygon(46% 0,100% 77%,45% 100%,0 75%);background:linear-gradient(#ffa321,#fffdd0)}
+.blastWave{width:426px;height:306px;border-radius:100%;border:6px solid #fff7b5;box-shadow:inset 0 0 16px #ffae11,0 0 12px #ffa314}
+.blastLabel,.boostToken b{display:block;font-size:74px;line-height:1.4;padding:0 13px;white-space:nowrap;filter:drop-shadow(0 4px 0 #a24205) drop-shadow(0 1px 3px #351902)}
+.boostToken b{font:bold 86px/1.2 Arial,sans-serif;letter-spacing:1px;transform:none;-webkit-text-stroke:2px #fff298;background-image:linear-gradient(#fff 10%,#fff9a1 40%,#ffd439 82%);filter:drop-shadow(0 4px 1px #69420d) drop-shadow(0 1px 4px #082246)}
+#hud .kit b{position:relative}
+.factorFlash{position:absolute;opacity:0;inset:-20% -32%;background:radial-gradient(ellipse,#fff 4%,#fff8a9cf 20%,#ffde4777 38%,transparent 69%);pointer-events:none}

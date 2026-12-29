@@ -36,11 +36,13 @@ function timing(){
 function tick(now){
  const dt=Math.min(110,now-oldTs)*rate;oldTs=now;
 
+ if(!view&&!freezeGame()&&boosts.length)advanceBoosts(dt);
  if(view==='classic'&&!freezeGame())introPaint(elapsed/1000);
  if(!view&&phase==='handoff'&&callback===transferDone&&!freezeGame())transferCount(Math.max(0,Math.min(17,1+Math.floor((elapsed-490)/30))));
 
  if(callback&&!document.hidden&&!freezeGame()&&!(botHand&&manual&&matchId!==7)){
   elapsed+=dt;
+  if(view==="outcome"&&!reduced)paintOutcome(elapsed);
   if(!view&&phase==='flip'&&ids[landlord]!==0&&elapsed>=pace.offer&&!offered)offerDuringReveal();
   if(offered&&earlyPick===null&&!manual)offerElapsed+=dt;
   timing();
@@ -52,8 +54,7 @@ function playMotion(){
  const paused=freezeGame();
  root.getAnimations({subtree:true}).forEach(a=>{
   // 对已结束的动画先暂停再播放会从头重播，尤其是保留末帧的换座动画。
-  // 弹层与幸运底牌按自己的节奏播放，牌桌暂停、变速只影响牌局。
-  if(a.effect?.target?.closest('#scrim,#lc')||a.playState==='finished'||a.playState==='idle')return;
+  if(a.effect?.target?.closest('#scrim,#lc,.luckyReceipt')||a.playState==='finished'||a.playState==='idle')return;
   if(a.playbackRate!==rate)a.playbackRate=rate;
   if(paused&&a.playState==='running')a.pause();
   else if(!paused&&a.playState==='paused')a.play()
@@ -65,8 +66,8 @@ function aiBid(s){
  return strength>=11?3:strength>=7?2:strength>=4?1:0
 }
 function begin(i,opts={}){
- clearStrategy();
- doubles=null;recorderOpen=false;
+ clearStrategy();clearBoosts();
+ doubles=null;roundFactors=[];recorderOpen=false;
  resetOffer();
  example=opts.example||'';scripted=!!example;
  $('centerKit').replaceChildren();
@@ -92,8 +93,9 @@ function begin(i,opts={}){
  initialIds=ids.slice();
  snapshot=opts.snapshot||cardsFor(i);hands=snapshot.hands;bottom=snapshot.bottom;bids=[null,null,null];
  drawDock();
+ if(isTeamDemo(example))return startTeamDemo(example);
  if(i===8){
-  bids=[1,3,null];landlord=1;initTable();mult=8;doubles=[true,true,true];
+  bids=[1,3,null];landlord=1;initTable();applyDoubles([true,true,true]);
   for(const plays of sideExample.moves){
    let option=null;
    if(plays){
@@ -102,15 +104,15 @@ function begin(i,opts={}){
     if(!found||cards.length!==plays.length)throw Error('演示牌序和手牌不符');
     option={...found,cards}
    }
-   Ddz.commit(p,option,landlord);Ddz.next(p,landlord)
+   commitPlay(option);Ddz.next(p,landlord)
   }
   return nextTurn(true)
  }
  if(i===7){
-  bids=[1,3,null];landlord=1;initTable();mult=2;doubles=ids.map((_,i)=>i===landlord);
+  bids=[1,3,null];landlord=1;initTable();applyDoubles(ids.map((_,i)=>i===landlord));
   for(const high of [2,4,6]){
     const pair=p.legal.find(m=>m.name==='对子'&&m.high===high);
-    Ddz.commit(p,pair,landlord);Ddz.next(p,landlord)
+    commitPlay(pair);Ddz.next(p,landlord)
   }
   return nextTurn(true)
  }
@@ -118,8 +120,8 @@ function begin(i,opts={}){
  if(i===2||i===3){
   if(i===2){bids=[1,2,0];landlord=1}
   if(i===3){bids=[1,2,3];landlord=2;ids[0]=3}
-  initTable();mult=2;doubles=ids.map((_,i)=>i===landlord);phase='play';
-  if(i===2){Ddz.commit(p,openingPair(),landlord);Ddz.next(p,landlord)}
+  initTable();applyDoubles(ids.map((_,i)=>i===landlord));phase='play';
+  if(i===2){commitPlay(openingPair());Ddz.next(p,landlord)}
   return nextTurn(true)
  }
  startDeal()

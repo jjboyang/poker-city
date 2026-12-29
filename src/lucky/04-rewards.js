@@ -47,7 +47,9 @@ function drawResult(won, plan, now) {
   }
   if (item === 4) prize = '幸运奇遇';
   state.coins += coins;
+  // 自动入账就是领取。胜局可能先攻击，计时从实际入账时刻开始。
   const next = Math.min(2, a + 1);
+  const claimedAt = Date.now();
   const result = {
     version: 6,
     base,
@@ -80,12 +82,14 @@ function drawResult(won, plan, now) {
     prize,
     overflow,
     now,
+    claimedAt,
   };
   state.pts = 0;
   state.loss = 0;
   state.tier = next;
   state.goal = 3;
-  state.end = now + protectionMs;
+  state.end = claimedAt + protectionMs;
+  if (state === live) starDrop = false;
   state.last = result;
   return result;
 }
@@ -105,9 +109,16 @@ function resolve(r, scenario) {
   lastScore = null;
   if (scenario === 'recover') {
     state = live;
+    // 兼容旧存档中由牌桌托管留下的未落锤攻击。已落锤的记录只回放。
+    if (live.pending && !live.pending.record && !live.autoHit && !live.pending.manual) {
+      live.pending.manual = true;
+      live.pending.due = 0;
+      save();
+    }
     const stage = live.pending || live.raidSession || live.encounter;
     rev = stage.rev;
     lastScore = stage.score;
+    expire();
     setTarget(lastScore.enemy || 0);
     previewing = false;
     return;
@@ -125,8 +136,9 @@ function resolve(r, scenario) {
         : Number.isInteger(scenario)
           ? cases[scenario]
           : null;
+  const expiryTest = typeof scenario === 'string' && /^timer[0-2]$/.test(scenario);
   if (practice) {
-    if (!demo || test || sample || demo.pending || demo.encounter || demo.raidSession) demo = initState();
+    if (!demo || test || sample || expiryTest || demo.pending || demo.encounter || demo.raidSession) demo = initState();
     state = demo;
     rev = false;
     previewing = true;
@@ -140,8 +152,12 @@ function resolve(r, scenario) {
         goal: test[4] ? 3 : 2,
         pts: test[4] ? 2 : 1,
         loss: test[5] - Number(!r.won),
-        end: test[4] ? now + 3600000 : 0,
+        end: now + protectionMs,
       });
+    if (expiryTest) {
+      const tier = Number(scenario.slice(-1));
+      Object.assign(state,{tier, goal: tier ? 3 : 2, pts: tier ? 1 : 0, miss: 1, end: now + 5000});
+    }
     if (special?.event === 3) state.buildEnd = now + 30 * 60000;
     if (scenario === 4) state.sampleConstruction = true;
     if (sample) {
@@ -176,10 +192,11 @@ function resolve(r, scenario) {
   }
   const before = { ...state, hp: state.hp.slice(), history: [], reserves: {}, rivals: {} };
   const plan = test ? { kind: test[6], key: test[2], help: test[7], double: test[10], event: special?.event } : null;
-  lastScore = { before, result: null, won: r.won, enemy: rival, ab: special?.ab || null };
+  lastScore = { before, result: null, won: r.won, enemy: rival, ab: special?.ab || null, rankDemo: !!special?.rankDemo };
   if (r.won) {
     const bounty = sample ? sample[8] : choose(BOUNTY);
-    const managed = practice ? sample?.[2] === 'auto' : auto || state.autoHit;
+    // 牌桌托管只负责打牌。只有用户明确开启自动攻击，或专门演示代打时，才跳过选楼。
+    const managed = practice ? sample?.[2] === 'auto' : state.autoHit === true;
     state.pending = {
       r,
       rev,
@@ -203,6 +220,8 @@ function advanceLucky(r, plan, now) {
   const result = state.pts === state.goal ? drawResult(r.won, plan, now) : null;
   state.plays++;
   lastScore.result = result;
+  // 胜局在攻击期间跨过截止点，未达标的旧进度同样不能带到下轮。
+  if (!result && expire()) lastScore.roundExpired = true;
   if (result?.item === 2) startBoard(r, false);
   if (result?.item === 4) {
     const event = plan?.event ?? rollEvent(result.tier);

@@ -14,7 +14,7 @@ const initState = () => ({
   goal: 2,
   pts: 0,
   loss: 0,
-  end: 0,
+  end: Date.now() + protectionMs,
   coins: 0,
   shield: 0,
   hammers: 0,
@@ -118,13 +118,21 @@ const assistGold = (lv) => 2 * (lv - 1),
   doublePct = (lv) => 5 * (lv - 1);
 const rand = (n) => Math.floor(Math.random() * n),
   choose = (arr) => arr[rand(arr.length)];
-function expire(now = Date.now()) {
-  if (state.tier && now >= state.end) {
-    state.tier = 0;
-    state.end = 0;
-    save();
-    return true;
+// 三档共享绝对截止时间。切场、补点、回放和刷新都不会延长有效期。
+function expire(now = Date.now(), z = state) {
+  if (!z || z.pending) return false; // 攻击结束后，先按完局快照结算，再核对当前时间。
+  const end = Number(z.end);
+  if (Number.isFinite(end) && end > now) return false;
+  if (!(end > 0 && Number.isFinite(end)) && z.tier === 0) {
+    // 旧版青铜没有计时。迁移时保留已有进度，首次启动两小时计时。
+    z.end = now + protectionMs;
+  } else {
+    if (z === live) starDrop = z.tier > 0;
+    // 离线跨过多个周期也沿用原截止点，避免重开页面就重新计时。
+    const elapsed = Number.isFinite(end) && end > 0 ? (now - end) % protectionMs : 0;
+    Object.assign(z, {tier: 0, goal: 2, pts: 0, loss: 0, miss: 0, end: now + protectionMs - elapsed});
   }
-  return false;
+  if (z === live) save();
+  return true;
 }
 // 本地对手资料。对局、回放与复仇共用玩家索引，偷袭独立匹配。

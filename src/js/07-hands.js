@@ -53,13 +53,11 @@ function pickedMove(){
 function paintSelection(){
  const cards=[...$('hand').children];
  const plannedSet=new Set(planning()?proposal.move?.cards.map(c=>c.value):[]);
-
  cards.forEach(el=>{
   const v=+el.dataset.v,pick=sel.has(v),planned=plannedSet.has(v);
   el.classList.toggle('raised',pick||planned);
   el.classList.toggle('planned',planned);
   el.classList.toggle('picked',pick);
-
   el.setAttribute('aria-pressed',String(pick||planned))
  });
  const send=$('actions').querySelector('[data-a="send"]');if(send)send.disabled=!pickedMove();
@@ -75,16 +73,50 @@ function makeAdvice(){
    if(straight)m=straight
  }
  if(!m)return null;
- const isWhole=m.cards.length===list.length;
- const edge=c=>c.value>51?c.rank+'王':c.rank;
- let why='';
- if(isWhole)why='手里刚好能一次出完！';
- else if(lead&&['炸弹','王炸'].includes(m.name)&&p.hands[lead.seat].length>3)return {move:null,text:'可以先不出，把'+m.name+'留到后面。'};
- else if(lead)why=m.cost===0?'用这手'+m.name+'压住，还能保住大牌。':'用这手'+m.name+'，先把出牌权拿回来。';
- else if(m.name==='顺子')why='先出 <em>'+edge(m.cards.at(-1))+' 到 '+edge(m.cards[0])+'</em> 的顺子'+(m.cost===0?'，不用拆对。':'，清掉小牌。');
- else if(m.name==='连对')why='先走这组连对，能少出几手。';
- else if(m.name==='单张')why='先走单张 '+edge(m.cards[0])+'，看看对方怎么接。';
- else why='先出这手'+m.name+'，整理一下手牌。';
- return {move:m,text:why}
+ if(lead&&bomb(m)&&m.cards.length!==list.length&&p.hands[lead.seat].length>3)return {move:null};
+ return {move:m}
 }
 
+// 截取几种残局，演示也走真实的出牌、跟牌、超时及结算流程。
+const teamDemos=[
+ ['bombDemo','炸弹翻倍 · 6 倍到 12 倍'],['askBomb','小蓝提醒 · 出炸'],
+ ['askTake','小蓝提醒 · 接牌'],['askPair','小蓝提醒 · 送对子'],['keyDemo','小蓝提醒 · 关键牌']
+];
+const isTeamDemo=id=>teamDemos.some(([name])=>name===id);
+function teamSnapshot(id){
+ const mine=[51,44,39,36,32,26,25,16,11,8,7];
+ const other=[48,42,38,34,31,17,12];
+ const blue=[45,37,33,29,28,19,15,6];
+ const four=[20,21,22,23];
+ const samples={
+  bombDemo:[mine,other.concat(four),blue],
+  askBomb:[mine,[40,41,42,48,31,17,12],four.concat(blue)],
+  askTake:[mine,other,blue],
+  askPair:[mine,other,[40,41]],
+  keyDemo:[[45,39,36,32,...four,16,11,8],[48,49,12],[37,33,29,28,19,15,6]]
+ };
+ const pool=exampleHand(),deck=pool.hands.flat().concat(pool.bottom).sort((a,b)=>a.value-b.value);
+ const hands=samples[id].map(values=>values.map(n=>deck[n]).sort(byRank));
+ return {hands,bottom:hands[1].splice(0,3)}
+}
+function startTeamDemo(id){
+ practice=true;
+ bids=[1,3,null];landlord=1;
+ initTable();applyDoubles([false,true,false]);
+ const stillInHand=new Set(p.hands.flat().map(c=>c.value));
+ for(let v=0;v<54;v++)if(!stillInHand.has(v))p.exposed.add(v);
+ p.counts=[3,4,3];p.actions=16;
+ const lead=id==='askTake'||id==='askPair'?0:1;
+ p.turn=(lead+2)%3;Ddz.next(p,landlord);
+ if(id==='askPair')return nextTurn();
+ const opening={bombDemo:[20,21,22,23],askBomb:[40,41],askTake:[8],keyDemo:[48,49]}[id];
+ const cards=p.hands[lead].filter(c=>opening.includes(c.value));
+ const m=p.legal.find(m=>m.key===Ddz.signature(cards));
+ if(!m)throw Error('演示出牌不存在');
+ if(id==='askTake'||id==='keyDemo'){
+  commitPlay(m);Ddz.next(p,landlord);
+  phase='play';return move(null)
+ }
+ phase='play';render();
+ schedule(720,()=>move(m))
+}

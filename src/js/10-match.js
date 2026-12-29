@@ -19,7 +19,9 @@ function resetMatch(demo=false){
  points=opening=boardPoints();snapshot=null;initialIds=[];matchId=6;ids=[];p=null;landlord=-1;bids=[];
 }
 function showFlow(name,markup){
- clearStrategy();
+ lucky.starStop();
+ outcomeFrame=null;
+ clearStrategy();clearBoosts();
  proposal=null;
  clearExits();counting=null;callback=null;moveDrag=null;modal='';hold=false;phase='journey';view=name;
  root.classList.remove('flip','inBid','paused','landing');root.classList.add('inFlow');
@@ -28,6 +30,7 @@ function showFlow(name,markup){
  drawDock();playMotion()
 }
 function leaveFlow(){
+ outcomeFrame=null;
  view='';counting=null;$('journey').replaceChildren();root.classList.remove('inFlow')
 }
 function crestPanel(k,value){
@@ -37,9 +40,10 @@ function crestPanel(k,value){
 function actor(id,x,rig=false){
  return `<div class="actor ${team(id)} ${id===1||id===2?'robot':''}" style="--x:${x}px"><i class="portrait ${art[id]}${rig?' rig':''}">${rig?'<span class="joint fixed"></span>'+([1,2].includes(id)?'<span class="servo"></span>':'')+'<span class="joint limb"></span><span class="glare"></span>':''}</i><div class="tagplate">${suit(id)}　${nm[id]}</div></div>`
 }
-function home(){
+function home(replay=false){
  lucky.start(false);
- resetMatch();showFlow('home',panorama()+`<section class="baseHome blue">${actor(0,268)+actor(1,600)}${crest()}<div class="gild">星桥牌馆</div><div class="homeStat">牌馆名望　${num(profileFame)}</div>${gem('match','开始攻擂')}</section>`)
+ resetMatch();showFlow('home',panorama()+`<section class="baseHome blue">${actor(0,268)+actor(1,600)}${crest()}<div class="gild">星桥牌馆</div><div class="homeStat">牌馆名望　${num(profileFame)}</div>${gem('match','开始攻擂<i class="matchStar" aria-hidden="true"></i>')}</section>`);
+ lucky.starWelcome(replay)
 }
 function arenaMatch(forced=''){
  resetMatch(!!forced);
@@ -80,7 +84,7 @@ function clash(line){
  if(view!=='locked')return;
  view='clash';$('journey').dataset.step=view;
  const duel=$('journey').querySelector('.duel');
- const finishClash=()=>begin(6,{round:1,line,keep:true});
+ const finishClash=()=>{begin(6,{round:1,line,keep:true});lucky.starSeat()};
  if(reduced)return schedule(80,finishClash);
  const run=(el,frames,ms,delay=0,ease='ease-in-out')=>exitMotion(el,frames,ms,delay,ease);
  duel.querySelectorAll('.orderPrompt,.duelMark,#coinMount,.tagplate').forEach(el=>run(el,[{opacity:1},{opacity:0}],260));

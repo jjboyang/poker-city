@@ -9,6 +9,7 @@
  const inside=(e,rect=root.getBoundingClientRect())=>{const r=e.getBoundingClientRect();return r.width>0&&r.left>=rect.left-.01&&r.top>=rect.top-.01&&r.right<=rect.right+.01&&r.bottom<=rect.bottom+.01};
  const checkFrame=()=>{
   ok(!$('hud').querySelector('[data-a=auto]')&&!$('people').querySelector('.credits'),'obsolete control');
+  ok(!!$('people').querySelector('[data-a=auto]')===(ids[landlord]===0),'landlord seat control');
   ok(!$('timer')||!$('actions').contains($('timer'))||$('actions').children[1]===$('timer'),'clock position');
   ok($('hand').querySelectorAll('.roleCorner').length===Number(ids[landlord]===(watch()?1:0)&&$('hand').children.length>0),'mark');
   ok(bottom.every(c=>$('hud').querySelector('[data-value="'+c.value+'"]').classList.contains('spent')===p.exposed.has(c.value)),'spent');
@@ -22,7 +23,21 @@
   if(!portrait)ok(Math.abs(r.left+r.width/2-q.left-q.width/2)<2,'center kit');
   for(let el of visible()){
    ok(inside(el),'out of bounds '+el.id);
-   const qty=el.querySelector('.qty');
+   const name=el.querySelector('.who'),style=getComputedStyle(name);
+   ok(inside(name)&&name.offsetTop>=el.offsetHeight&&Math.abs(name.offsetLeft*2+name.offsetWidth-el.offsetWidth)<=1,'name below frame');
+   ok(style.backgroundImage==='none'&&style.backgroundColor==='rgba(0, 0, 0, 0)'&&style.color==='rgb(255, 255, 255)','name plate');
+   ok(name.innerText.trim()===el.dataset.actor,'current actor name');
+   const rim=getComputedStyle(el.querySelector('.box')).borderTopColor;
+   ok(rim===(blue(+el.id.slice(1))?'rgb(128, 235, 255)':'rgb(255, 152, 128)'),'team color '+rim);
+   const control=el.querySelector('.seatSwitch');
+   if(control)ok(inside(control)&&control.offsetTop>=name.offsetTop+name.offsetHeight,'control below name');
+   const tag=el.querySelector('.doubleTag'),qty=el.querySelector('.qty');
+   if(tag){
+    ok(inside(tag)&&tag.textContent==='倍','compact multiplier');
+    const bottom=tag.offsetTop+tag.offsetHeight;
+    if(el.dataset.place==='home')ok(bottom<=0&&tag.offsetLeft>el.offsetWidth/2&&tag.offsetLeft+tag.offsetWidth<=el.offsetWidth,'chip above home');
+    else if(qty)ok(bottom<qty.offsetTop&&Math.abs(tag.offsetLeft+tag.offsetWidth/2-qty.offsetLeft-qty.offsetWidth/2)<=1,'chip above count');
+   }
    if(el.dataset.place!=='home'&&+el.dataset.count)ok(inside(qty),'count invisible '+el.id);
    if(el.querySelector('.timerSlot'))ok(inside(el.querySelector('.timerSlot')),'timer out');
    const skins=[...el.querySelectorAll('.costume')].filter(c=>getComputedStyle(c).display!=='none');
@@ -47,10 +62,15 @@
   for(let lord=0;lord<3;lord++){
    begin(6,{line,snapshot:exampleHand()});advance();
    ok(phase==='bid'&&visible().length===4,'bidding');
+   const waiting=$('p'+rest).querySelector('.role.idle');
+   ok(waiting?.textContent==='候场'&&waiting.querySelector('svg')&&inside(waiting),'waiting seat and icon');
+   ok(!root.innerText.includes('闲家'),'outdated role');
+   if(rest===0)ok($('field').textContent.includes('候场'),'waiting player copy');
    ok($('centerKit').children.length===3&&!$('centerKit').querySelector('.card'),'unrevealed');
    for(let k=0;k<lord;k++)sayBid(0);
    sayBid(3);
    ok(phase==='confirm'&&landlord===lord&&!$('centerKit').querySelector('.card'),'confirmed');
+   ok($('chatKey').hidden===(line[lord]===0),'chat at confirmation');
    advance();ok(phase==='flip'&&$('centerKit').querySelectorAll('.card').length===3,'revealed');
    advance();ok(phase==='collect','collected');advance();
    ok(phase==='received'&&p.hands[lord].length===20,'20 cards');
@@ -73,19 +93,37 @@
    }
    chooseDouble(true);checkFrame();advance();checkFrame();
    const st=JSON.stringify([p.turn,p.hands,ids,mult]);
+   const farmer=ids.includes(0)&&ids[landlord]!==0;
+   doAction('menu');
+   const control=()=>$('scrim').querySelector('[data-a=auto]');
+   ok(!!control()===farmer,'menu control by role');
+   if(farmer){
+    ok(control().textContent.trim()==='托管'&&inside(control()),'farmer auto button');
+    control().click();ok(auto&&!modal,'farmer automatic play');
+    doAction('menu');
+    ok(control().textContent.trim()==='接管'&&control().classList.contains('hot'),'farmer take back');
+    control().click();ok(!auto&&!modal&&st===JSON.stringify([p.turn,p.hands,ids,mult]),'farmer manual play')
+   }else doAction('close');
    if(ids[landlord]===0){
-    toggleAuto();checkFrame();
+    const seatKey=()=>$('p0').querySelector('.seatSwitch');
+    ok(seatKey().textContent==='托管'&&inside(seatKey()),'landlord auto button');
+    seatKey().click();checkFrame();
+    ok(seatKey().textContent==='接管'&&$('p0').classList.contains('managing'),'landlord take back');
     ok(delegated()&&$('p0').dataset.actor==='小蓝'&&$('p0').querySelector('.ownerSkin')&&$('p1').hidden,'delegated avatar');
     doAction('hint');const selected=[...sel].join();
-    toggleAuto();checkFrame();ok(selected===[...sel].join(),'selection changed');ok(!delegated()&&st===JSON.stringify([p.turn,p.hands,ids,mult]),'state changed');
+    seatKey().click();checkFrame();ok(selected===[...sel].join(),'selection changed');ok(!delegated()&&st===JSON.stringify([p.turn,p.hands,ids,mult]),'state changed');
    }
    cases.push(line.join('')+' @'+lord+' -> '+names());
    if(lord===0||ids[landlord]===0)toggleAuto();
    until('outcome',230);
-   ok($('journey').querySelector('.victoryText').innerText.includes(p.winner==='landlord'?'地主方胜利':'农民方胜利'),'faction');advance();
-   ok(view==='result'&&$('journey').querySelector('.ours .teamCoin').innerText===signed(historyList[0].teamGain),'teams');
-   ok(historyList.length===1&&callback===null&&$('journey').querySelectorAll('.teamLine').length===2,'single hand');
-   ok(!/三局|第.*局|加赛|底分|VS|牌馆|累计|下局/.test($('journey').innerText),'extra fields in result');
+   const ourWin=historyList[0].teamGain>0;
+   ok($('journey').querySelector('header strong').textContent===(ourWin?'胜利':'失败'),'local outcome');advance();
+   ok(view==='result'&&$('journey').querySelector('.teamCoin').innerText===signed(historyList[0].teamGain),'teams');
+   ok(historyList.length===1&&callback===null&&$('journey').querySelectorAll('.rewardLine').length===2,'single hand');
+   ok(!/三局|第.*局|加赛|VS|累计|下局/.test($('journey').innerText),'extra fields in result');
+   const result=historyList[0];
+   ok(result.factors.reduce((n,f)=>n*f.value,1)===result.factor,'details agree with total');
+   ok(result.base*result.factor*2===Math.abs(result.teamGain),'score matches factors');
    ok(historyList[0].delta.reduce((x,y)=>x+y)===0,'score mismatch');
    plays+=p.actions;
   }

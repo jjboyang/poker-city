@@ -54,26 +54,117 @@ function startBoard(r, vault) {
     script: ab?.script || 0,
   };
   if (kind === 'hold') {
-    board.wake = board.script === 1 ? 3.5 : board.script === 2 ? 6 : drawWake8(skill);
+    planLook8(board);
     board.escape = skill === 2 && Math.random() < 0.3;
   }
   state.raidSession = { r, rev, score: lastScore, board };
 }
-function drawWake8(skill) {
-  for (let k = 0; k < 3; k++) {
-    if (Math.random() < [0.1, 0.25, 0.5][k] + (skill === 4 ? 0.1 : 0)) {
-      return 2 + k + (skill === 1 ? 0.5 : 0) + Math.random();
-    }
+// 开局前单独倒数，开局后的计分、抓捕与按键使用同一时钟。
+const holdClock8 = { duration: 3500, watch: 400 };
+
+// 攻击和木头人共用同一枚按钮。等待时间与演示倍速、偷取时间相互独立。
+const delegateDelay8 = 5000;
+let activeDelegate8 = null;
+function createDelegate8(action, onDelegate) {
+  activeDelegate8?.remove();
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.id = 'delegate8';
+  button.className = 'arenaButton';
+  button.hidden = true;
+  button.setAttribute('aria-label', '交给小蓝' + action);
+  button.innerHTML = '<span aria-hidden="true"><b></b></span>交给小蓝';
+  const ring = button.firstChild, digit = ring.firstChild;
+  let deadline = null, alarm, lastSecond;
+  const serial = runId;
+  function stop() {
+    clearTimeout(alarm);
+    deadline = null;
+    button.disabled = button.hidden = true;
   }
-  return 6;
+  function handOver() {
+    if (deadline === null || serial !== runId) return;
+    // 同时收到点击、定时器、动画帧时只允许提交一次。
+    const start = Math.min(Date.now(), deadline);
+    stop();
+    onDelegate(start);
+  }
+  function paintDial() {
+    if (deadline === null || serial !== runId) return;
+    const left = Math.min(delegateDelay8, deadline - Date.now());
+    if (left <= 0) return handOver();
+    const seconds = Math.ceil(left / 1000);
+    if (lastSecond !== seconds) {
+      digit.textContent = seconds;
+      ring.style.setProperty('--ink', seconds <= 2 ? '#ffb36b' : '#74ffce');
+      lastSecond = seconds;
+    } else if (reduced) return;
+    ring.style.setProperty('--left', (100 * (reduced ? seconds * 1000 : left) / delegateDelay8).toFixed(1) + '%');
+  }
+  function schedule() {
+    if (deadline === null || serial !== runId) return;
+    const left = deadline - Date.now();
+    if (left <= 0) return handOver();
+    alarm = setTimeout(schedule, left);
+  }
+  function start(due) {
+    clearTimeout(alarm);
+    deadline = due;
+    button.disabled = button.hidden = false;
+    paintDial();
+    schedule();
+  }
+  function remove() {
+    stop();
+    button.remove();
+    if (activeDelegate8 === controller) activeDelegate8 = null;
+  }
+  button.addEventListener('click', (event) => {
+    event.stopPropagation();
+    handOver();
+  });
+  mask.appendChild(button);
+  const controller = { button, start, update: paintDial, stop, remove };
+  activeDelegate8 = controller;
+  return controller;
 }
-function rate8(t) {
-  const knots = [0, 0.05, 0.08, 0.12, 0.18, 0.25],
-    k = Math.min(4, Math.max(0, Math.floor(t)));
-  return knots[k] + (knots[k + 1] - knots[k]) * Math.min(1, Math.max(0, t - k));
+
+function planLook8(z) {
+  z.lead = z.skill === 1 ? 950 : z.skill === 4 ? 350 : 450;
+  const latest = Math.min(2200, holdClock8.duration - z.lead - holdClock8.watch);
+  z.warn = z.script === 1 ? 670 : z.script === 2 ? 1780 : Math.floor(Math.random() * (latest + 1));
+  z.look = z.warn + z.lead;
+  z.safe = z.look + holdClock8.watch;
+  z.held = 0;
+  z.pressed = null;
+  z.touched = false;
+  z.seedGold = 0;
+  z.full = false;
 }
-function gold8(z, t) {
-  return Math.floor(z.idle * rate8(t) * (z.skill === 0 ? 1.1 : 1) + 1e-8);
+function limit8(z) {
+  return Math.floor((z.idle / 4) * (z.skill === 0 ? 1.1 : 1) + 1e-8);
+}
+// 小蓝在观察前自动停手。玩家第一次按下接管，已入袋的金币仍然保留。
+function auto8(z, ms) {
+  const pause = z.look - 110;
+  const work = Math.min(ms, pause) + Math.max(0, ms - z.safe);
+  return Math.floor((limit8(z) * 0.4 * work) / (holdClock8.duration - (z.safe - pause)) + 1e-8);
+}
+const steps8 = [0, 0.15, 0.3, 0.5, 0.75, 1];
+function value8(z, ms) {
+  if (!z.touched) return auto8(z, ms);
+  const dt = z.held + (z.pressed === null ? 0 : Math.max(0, ms - z.pressed));
+  const i = Math.min(4, Math.floor(dt / 500));
+  const ratio = steps8[i] + (steps8[i + 1] - steps8[i]) * s(dt, i * 500, i * 500 + 500);
+  const cap = limit8(z);
+  return Math.min(cap, z.seedGold + Math.floor(cap * ratio + 1e-8));
+}
+function fullAt8(z) {
+  const cap = limit8(z),
+    want = (cap - z.seedGold) / cap;
+  let i = 0;
+  while (i < 4 && steps8[i + 1] < want) i++;
+  return z.pressed - z.held + Math.ceil(500 * (i + (want - steps8[i]) / (steps8[i + 1] - steps8[i])) - 1e-7);
 }
 function saveRaid8(z, guard, gross, seconds = null) {
   if (!state.raidSession) return;
@@ -86,14 +177,14 @@ function saveRaid8(z, guard, gross, seconds = null) {
         ? z.escape
           ? '逃脱成功'
           : z.skill === 3
-            ? '惊醒 · 留下七成'
-            : '惊醒 · 保留一半'
-        : seconds >= 5
+            ? '被发现 · 保留七成'
+            : '被发现 · 保留一半'
+        : !z.touched ? '小蓝代偷' : z.full
           ? '满载而归'
           : '安全撤离'
       : guard
         ? '惊动守卫'
-        : z.total === z.unit * 4
+        : perfectBoxes(z)
           ? '完美偷袭'
           : '撤离成功';
   const row = {
@@ -106,6 +197,7 @@ function saveRaid8(z, guard, gross, seconds = null) {
     owner,
     tier: z.tier,
     seconds: seconds ?? Math.max(0, (now - (z.firstAt || now)) / 1000),
+    ...(kind === 'hold' ? { version:'freeze', auto:!z.touched, held:z.held / 1000, pickup:z.seedGold, full:z.full } : {}),
     vault: z.vault,
   };
   lastScore.raidResult = row;

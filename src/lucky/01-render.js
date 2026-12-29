@@ -103,20 +103,14 @@ function label(t, x, y, size, col = '#fff', stroke = '#112150', weight = 900, w 
 }
 const gold = () => ly(-125, 260, '#fffec7', '#ffce39', '#ff9621', '#ffea6a', '#ffa40d'),
   silver = () => ly(-136, 270, '#ffffff', '#a3b5da', '#f7ffff', '#8290b4', '#eff6ff');
-let noBtn,
-  arena,
-  art,
-  items,
-  backdrop,
-  frame,
+let items,
+  panelArt,
   bot,
   backs = [],
-  faces = [],
+  cardFronts = [],
   token = [],
-  chips = [],
   light;
-const coordinates = [577, 834, 1093],
-  colors = ['#f28e34', '#45afff', '#f2a1ff'];
+const tierGap = 270, coordinates = [836 - tierGap, 836, 836 + tierGap];
 function sprite(i, x, y, w) {
   c.drawImage(items, (i % 3) * 512, Math.floor(i / 3) * 512, 512, 512, x - w / 2, y - w / 2, w, w);
 }
@@ -139,121 +133,23 @@ function star(x, y, r, m) {
       ),
     );
 }
-function card(k, front = false) {
-  return paint(canvas(226, 298), () => {
-    c.translate(113, 149);
-    const metal = k === 2 ? gold() : k === 0 ? ly(-140, 280, '#fff0a1', '#e27840', '#ffdfb1') : silver();
-    rr(-105, -137, 210, 278, 30, '#07092f77');
-    rr(-104, -139, 208, 276, 29, metal, 3, '#fffbee');
-    rr(-94, -129, 188, 258, 21, '#18214a', 2, '#535981');
-    rr(
-      -91,
-      -126,
-      182,
-      252,
-      19,
-      front
-        ? ly(-125, 250, '#dbc5a0', '#fffbe9', '#fffff6', '#ffefc9', '#d1b78c')
-        : ly(
-            -125,
-            250,
-            ...[
-              ['#ff9059', '#ae2c1c', '#541915'],
-              ['#367aff', '#134bdf', '#0d2ab8', '#092489', '#1652d8'],
-              ['#a55fff', '#562add', '#320879', '#6223d5'],
-            ][k],
-          ),
-      2,
-      front ? '#fff' : '#ffffff77',
-    );
-    c.save();
-    rr(-91, -126, 182, 252, 19);
-    c.clip();
-    if (!front) {
-      for (let i = -290; i <= 290; i += 37)
-        path('M' + i + ',-136 l272,272 M' + i + ',-136 l-272,272', null, 1.4, '#ffffff22');
-      halo(-16, -125, 100, 72, '#95d6ff', 0.45);
-      halo(0, 130, 66, 48, '#66d2ff', 0.44);
-      if (k === 1) star(0, -2, 65, metal);
-      if (k === 2) {
-        path(
-          'M-58 -30 L-29 -9 L0 -50 L29 -9 L58 -30 L43 26 Q0 17 -43 26 Z',
-          ly(-50, 85, '#fffc9e', '#ffcc21', '#f48100', '#fff694'),
-          4,
-          '#fff1a4',
-        );
-        path('M-43 39Q0 30 43 39', null, 10, '#ffd334');
-        for (let [x, y] of [
-          [-58, -30],
-          [0, -50],
-          [58, -30],
-        ])
-          el(x, y, 8, 8, '#ffe845', 2, '#fffcb8');
-        path('M0 -22 l12 16 -12 14 -12 -14 Z', '#ff6819');
-      }
-      if (!k) path('M0 -61 L42 0 0 61 -42 0 Z', metal, 4, '#fff7e0');
-    }
-    c.restore();
-  });
-}
-function layers() {
-  frame = paint(canvas(), () => {
-    c.save();
-    c.clip(
-      new Path2D(
-        'M334 211 Q331 177 373 151 Q341 86 444 98 L493 96 Q486 47 530 58 L531 72 L520 75 Q544 76 602 44 Q836 -34 1071 44 Q1136 76 1152 75 L1141 71 L1144 56 Q1188 49 1180 98 L1237 97 C1275 60 1333 99 1314 155 Q1347 183 1335 237 Q1314 473 1331 747 C1345 882 1283 868 1185 866 L1055 866 Q1039 926 983 920 L689 920 Q637 922 616 868 L425 869 Q323 869 338 752 Q359 527 334 211 Z',
-      ),
-    );
-    c.drawImage(art, 0, 0);
-    const d =
-      'M370 245 Q371 190 441 185 Q529 156 667 173 Q698 182 743 165 Q836 141 957 174 Q996 180 1040 170 Q1160 150 1266 189 Q1305 195 1305 247 L1305 766 C1237 772 1291 816 1236 824 L1049 826 Q1035 781 983 781 L684 781 Q633 781 622 826 L443 826 Q406 824 404 798 Q402 775 368 769 Z';
-    c.save();
-    c.clip(new Path2D(d));
-    rr(364, 148, 944, 700, 0, ly(150, 690, '#03143c', '#06368a', '#0c3189', '#162c89'));
-    halo(836, 515, 461, 355, '#1c83ff', 0.9);
-    halo(836, 537, 338, 232, '#31caff', 0.85);
-    for (let j = -6; j < 7; j++) {
-      group(836, 575, 1, 0.29 * j, 0.56, () =>
-        path('M0 0 L-72 -365 L0 -365 Z', ly(-365, 365, '#ffffff00', '#3c98ff99', '#dfffff88')),
-      );
-    }
-    halo(836, 603, 438, 69, '#49d9ff', 0.9);
-    el(836, 603, 306, 40, '#0a63d6a8', 5, '#7defff');
-    el(836, 603, 280, 31, '#0e41adbb');
-    halo(836, 611, 248, 22, '#3caaff', 1);
-    rr(566, 234, 540, 32, 16, ly(234, 32, '#302544', '#3a4779'), 3, '#f5c05c');
-    c.restore();
-    c.restore();
-  });
-  noBtn = paint(canvas(), () => {
-    c.drawImage(frame, 0, 0);
-    c.clearRect(598, 776, 474, 165);
-    c.drawImage(frame, 555, 776, 48, 93, 598, 776, 474, 93);
-  });
-  bot = paint(canvas(248, 204), () => {
-    c.translate(-360, -548);
-    c.clip(
-      new Path2D(
-        'M366 653 L372 625 Q380 588 412 572 Q471 535 513 587 Q542 585 542 631 Q541 656 521 671 L536 683 Q543 678 544 658 Q561 629 571 644 L569 652 Q600 636 602 657 Q595 679 564 684 Q534 710 514 716 L503 736 L467 735 Q422 756 401 722 Q397 712 420 697 Q355 697 366 653Z',
-      ),
-    );
-    c.drawImage(art, 0, 0);
-  });
-  for (let k = 0; k < 3; k++) {
-    backs.push(card(k));
-    faces.push(card(k, true));
-    let x = coordinates[k],
-      y = [250, 245, 250][k],
-      r = [67, 78, 67][k];
-    chips.push(
-      paint(canvas(164, 164), () => {
-        el(82, 82, 80, 80);
-        c.clip();
-        c.drawImage(art, x - r, y - r, r * 2, r * 2, 0, 0, 164, 164);
-      }),
-    );
+function layers(raidIcon) {
+  panelArt = buildStage();
+  // 主牌桌的四人头像图集，小蓝朝向三张底牌。
+  bot = paint(canvas(484, 476), () => c.drawImage(faces, 570, 126, 484, 476, 0, 0, 484, 476));
+  for (let i = 0; i < 3; i++) {
+    backs.push(card(i));
+    cardFronts.push(card(i, true));
   }
-  for (let i = 0; i < 6; i++) token.push(paint(canvas(186, 186), () => sprite(i, 93, 93, 186)));
+  for (let i = 0; i < 6; i++) {
+    // 眼罩的同一张透明贴图用于滚轴、奖励、试玩入口和潜入动画。
+    if (i === 2) {
+      token.push(paint(canvas(448, 448), () => {
+        c.imageSmoothingQuality = 'high';
+        c.drawImage(raidIcon, 15, 19, 418, 418);
+      }));
+    } else token.push(paint(canvas(186, 186), () => sprite(i, 93, 93, 186)));
+  }
   light = paint(canvas(116, 116), () => {
     halo(58, 58, 58, 58, '#ffad27', 0.85);
     path('M58 4 Q61 55 112 58 Q61 61 58 112 Q55 61 4 58 Q55 55 58 4 Z', '#ffffe2');
@@ -262,16 +158,95 @@ function layers() {
 function spark(x, y, r) {
   if (r > 1) c.drawImage(light, x - r, y - r, r * 2, r * 2);
 }
-function chip(i, x, y, r, selected, t) {
-  group(x, y, r / 80, 0, 1, () => {
-    if (selected) {
-      halo(0, 0, 138, 138, '#ffc646', 0.8);
-      el(0, 0, 79, 79, '#ffcb22', 4, '#fff6b2');
-    }
-    c.drawImage(chips[i], -82, -82);
-    if (selected) {
-      el(0, 0, 80, 80, null, 3, '#fff4b6');
-      spark(78 * Math.cos(t * 1.9), 78 * Math.sin(t * 1.9), 19);
+// 激活、底牌与升档共用同一条阶段线。progress 的整数位对应已到达的档位。
+function stageTrail(x, y, gap, scale, progress, t, pick = -1, arrival = 0) {
+  const value = Math.max(0, Math.min(2, progress));
+  const node = Math.round(value);
+  const moving = value > 0 && value < 2 && !Number.isInteger(value);
+  const time = reduced ? 0 : t;
+  const end = (value - 1) * gap;
+  group(x, y, 1, 0, 1, () => {
+    // 轨道贯穿三枚徽章，只有真正升档时才改变已点亮的长度。
+    group(0, 0, 1, 0, 1, () => {
+      c.scale(1, scale);
+      rr(-gap, -6, 2 * gap, 14, 7, '#092452', 2, '#74afeb');
+      rr(-gap, -3, 2 * gap, 8, 4, ly(-3, 8, '#18386a', '#386395'));
+      if (value > 0) {
+        c.save();
+        c.shadowColor = '#ffad27aa';
+        c.shadowBlur = 9;
+        rr(-gap, -5, gap * value, 12, 5, ly(-5, 12, '#fffcdc', '#ffe287', '#ffaa19', '#ffce59'));
+        c.restore();
+        rr(-gap, -4, gap * value, 3, 1.5, '#fff6b0');
+      }
+      for (const index of [0.5, 1.5]) {
+        const passed = value >= index;
+        group((index - 1) * gap, 1, 0.86, 0, 1, () => {
+          path('M-14 0L0 -12L14 0L0 12Z', passed ? '#b8670b' : '#133d72');
+          path('M-12 0L0 -10L12 0L0 10Z', passed ? '#ffdf65' : '#6a9ad0');
+          path('M-12 0L0 -10L12 0L0 0Z', passed ? '#fffacd' : '#addaff');
+        });
+      }
+      if (moving && !reduced) {
+        const trail = Math.min(100, gap * value);
+        rr(end - trail, -9, trail, 18, Math.min(9, trail * 0.5), lx(end - trail, trail, '#fff9bd00', '#fff99c'));
+        halo(end, 0, 67, 34, '#ffb024', 0.9);
+        spark(end, 0, 40);
+      }
+    });
+    for (let i = 0; i < 3; i++) {
+      const ahead = i > node,
+        reached = i < node;
+      const strength = smooth(Math.max(0, 1 - Math.abs(value - i)));
+      const pulse = i === node && !reduced ? arrival : 0;
+      const r = 31 + strength * 8 + pulse * 4;
+      group((i - 1) * gap, 0, scale, 0, 1, () => {
+        if (strength > 0) {
+          halo(0, 0, 92, 65, '#ffb22a', strength * (0.57 + 0.07 * Math.sin(time * 3)));
+          halo(0, 0, 57, 47, '#fff4ac', strength * 0.6);
+        }
+        if (i === pick) {
+          halo(0, 0, 69, 55, '#96e9ff', 0.48);
+          el(0, 0, r + 5, r + 5, null, 2, '#d5faff');
+        }
+        // 金属边和内圈分两层绘制。未到达的阶段保留图案颜色。
+        el(0, 3, r + 1, r + 1, '#04194280');
+        const ring =
+          strength > 0.5
+            ? ['#ffffe7', '#ffdf78', '#f8a12b', '#fff8a7']
+            : reached
+              ? ['#fff3c9', '#f5be5b', '#b97216', '#ffdb78']
+              : ['#c3e5ff', '#829fc8', '#5075a8', '#a8c9ef'];
+        el(0, 0, r, r, ly(-r, 2 * r, ...ring), 1.5, strength > 0.5 ? '#fffdd0' : '#143864');
+        const inside = r - (strength > 0.5 ? 5 : 3);
+        el(
+          0,
+          0,
+          inside,
+          inside,
+          ly(-inside, 2 * inside, '#0a204a', '#15417a', strength > 0.5 ? '#237af1' : '#27609e'),
+          1.7,
+          '#082348',
+        );
+        el(0, 0, inside - 2, inside - 2, null, 1.3, '#83caff85');
+        group(0, i === 2 ? 1 : 0, 1, 0, ahead ? 0.78 : 1, () => {
+          tierMark(i, 0, 0, (inside - 2) / [64, 61, 68][i]);
+        });
+        if (reached) {
+          group(22, 19, 1, 0, 1, () => {
+            el(0, 0, 11.5, 11.5, ly(-11, 22, '#fff8a5', '#ffc537'), 1.7, '#654115');
+            c.lineJoin = 'round';
+            c.lineCap = 'round';
+            path('M-5 0 L-1 4 L6 -4', null, 3.8, '#78400d');
+          });
+        }
+        if (strength > 0.5) {
+          spark(0.72 * r, -0.69 * r, (14 + 5 * Math.sin(time * 3.5)) * strength);
+          if (pulse > 0) el(0, 0, r + 8, r + 8, null, 2, 'rgba(255,253,188,' + pulse + ')');
+        }
+        const tone = i === node ? '#ffeb94' : reached ? '#fff4da' : '#c4dcfa';
+        label(names[i], 0, 62, 28 + 3 * strength, tone, '#0a2655', 900, 3.5);
+      });
     }
   });
 }
@@ -279,25 +254,21 @@ function tip(i, k) {
   if (k <= 0) return;
   let x = coordinates[i],
     dx = (1 - i) * 94;
-  group(x, 321, k, 0, Math.min(1, k * 2), () => {
-    let a = [
-      ['#ffab3a', '#bb361e'],
-      ['#349afa', '#0b3eaf'],
-      ['#c061ed', '#5a1eae'],
-    ][i];
+  group(x, i === 2 ? 350 : 309, k, 0, Math.min(1, k * 2), () => {
+    const a = ['#1e5395', '#0c2650'];
     let left = dx - 228;
     c.shadowColor = '#000844aa';
     c.shadowBlur = 20;
     c.shadowOffsetY = 12;
-    rr(left, 18, 456, 173, 28, ly(18, 173, ...a), 5, '#fff2c1');
+    rr(left, 18, 456, 173, 20, ly(18, 173, ...a), 3, metals[i][1]);
     c.shadowColor = 'transparent';
-    path('M-19 20 L0 -2 L19 20', a[0], 5, '#fff2c1');
+    path('M-19 20 L0 -2 L19 20', a[0], 3, metals[i][1]);
     group(left + 85, 106, 0.46, -0.13, 1, () => c.drawImage(backs[i], -113, -149));
     label(['青铜', '白银', '黄金'][i] + '底牌', left + 280, 61, 39, '#fff6b0', '#6c3419', 900, 4);
     c.drawImage(token[0], left + 154, 88, 48, 48);
     label('保底  ' + [15, 30, 50][i], left + 281, 112, 33, '#fff', '#2d1849', 900, 3);
     label('金币三连  +' + [45, 90, 150][i], left + 278, 156, 27, '#fff6d6', '#24124c', 700, 3);
-    rr(left, 201, 456, 68, 25, '#07183cf5', 2, '#f2ca71');
+    rr(left, 201, 456, 68, 16, '#07183cf5', 2, '#a4d3ff');
     c.drawImage(token[2], left + 14, 207, 57, 57);
     label('最高 ' + [60, 120, 200][i] + ' 金', left + 145, 235, 26);
     c.drawImage(token[3], left + 227, 207, 57, 57);
@@ -305,18 +276,17 @@ function tip(i, k) {
   });
 }
 function meter(p, m, t) {
-  group(843, 735, 1 + 0.05 * Math.sin(P * s(t, 0.15, 0.47)), 0, 1, () => {
-    rr(-320, -30, 640, 60, 30, ly(-30, 60, '#ffefa2', '#ffad27', '#ffdf82'), 3, '#fff5c9');
-    rr(-313, -24, 626, 48, 24, ly(-24, 48, '#061638', '#193b73'));
-    if (p > 0.01) {
-      c.save();
-      rr(-312, -22, 624, 44, 22);
-      c.clip();
-      rr(-312, -22, 624 * p, 44, 22, ly(-22, 44, '#f8ff80', '#a8fb04', '#72db01', '#36ac00', '#3d9c00', '#c4ff23'));
-      rr(-298, -17, Math.max(1, 592 * p), 6, 4, '#ffffff55');
-      c.restore();
+  group(836, 734, 1 + 0.04 * Math.sin(P * s(t, 0.15, 0.47)), 0, 1, () => {
+    rr(-282, -24, 564, 48, 24, ly(-24, 48, '#03132d', '#0e3163'), 3, '#97cbfc');
+    c.save();
+    rr(-276, -18, 552, 36, 18);
+    c.clip();
+    if (p > 0) {
+      rr(-276, -18, 552 * p, 36, 17, ly(-18, 36, '#a7ffe2', '#36d993', '#11a872', '#52e498'));
+      for (let i = -260; i < 552 * p - 288; i += 34) path('M' + i + ' -18l-17 36h14l17 -36Z', '#ffffff1c');
     }
-    label(m, 0, 0, 41, 'white', '#274019', 900, 6);
+    c.restore();
+    label(m, 0, 0, 31, '#ffffff', '#032341', 900, 4);
   });
 }
 let triple = false,
@@ -326,38 +296,36 @@ let triple = false,
   first = [],
   ready = false;
 const hit = () => (round.help ? (triple ? 2.74 : 2.1) : 1.3);
+// 预拉、拨过一格、回弹锁定。手套、滑钮和滚带始终共享同一位移。
 function dial(d) {
-  // 正数向下，负数向上。先逆向带动，再越过很小的距离并停进卡位。
-  return (
-    -0.085 * at(d, 2.04, 2.24) + 1.169 * at(d, 2.24, 2.54) - 0.105 * at(d, 2.54, 2.665) + 0.021 * at(d, 2.665, 2.74)
-  );
+  return -0.1 * at(d, 1.97, 2.18) + 1.18 * at(d, 2.18, 2.53) - 0.1 * at(d, 2.53, 2.66) + 0.02 * at(d, 2.66, 2.74);
 }
 function focus(d) {
-  return triple && round.help ? at(d, 1.38, 1.79) * (1 - at(d, 2.74, 2.975)) : 0;
+  return triple && round.help && !reduced ? at(d, 1.36, 1.78) * (1 - at(d, 2.81, 3.0)) : 0;
 }
+// 只在目标牌旁让出一个停靠位。中间牌的右侧净空 160px，边牌让出外侧。
+const slotShift = [
+  [42, 47, 50],
+  [-78, -72, 67],
+  [-50, -47, -42],
+];
 function px(i, d) {
-  return (
-    836 +
-    (i - 1) * 243 +
-    focus(d) *
-      [
-        [44, 31, 18],
-        [-64, -43, 68],
-        [-18, -31, -44],
-      ][slot < 0 ? 0 : slot][i]
-  );
+  return 836 + (i - 1) * 243 + (slot < 0 ? 0 : slotShift[slot][i] * focus(d));
+}
+function triplePop(w) {
+  if (!triple || reduced) return 0;
+  return .082 * at(w,.17,.32) - .10 * at(w,.32,.47) + .018 * at(w,.47,.62);
 }
 let wealth = [];
 const symbolArt = (id) => (id === 0 ? wealth[round.tier] || token[0] : token[id]);
 function reel(i, d) {
-  let h = focus(d),
+  const h = focus(d),
     dir = round.dir,
-    base = s(d, 0.245, [0.7, 1, 1.3][i]),
     shift = dial(d),
-    cell = 214 - 101 * h,
-    diam = 176 - 69 * h;
-  // 一条连续的滚带，第一抽的上下邻位从开局就已确定。
-  let offset = base < 1 ? -((1 - base) ** 1.62) * [3, 5, 7][i] : dir * shift;
+    cell = 214 - 51 * h,
+    // 抵消外框的 10% 放大，中心图案始终占 176px。相邻格只露边缘。
+    diam = 176 / (1 + 0.1 * h);
+  const offset = dir * shift;
   const glyph = (n) =>
     n === 0
       ? first[i]
@@ -371,193 +339,271 @@ function reel(i, d) {
   c.save();
   rr(-90, -125, 180, 250, 18);
   c.clip();
-  let a = Math.floor(-offset);
+  const a = Math.floor(-offset),
+    speed = Math.sin(P * s(d, 2.18, 2.53));
   for (let n = a - 1; n <= a + 2; n++) {
-    let y = (n + offset) * cell;
+    const y = (n + offset) * cell;
     if (Math.abs(y) > 125 + diam / 2) continue;
-    let sym = glyph(n),
-      target = n === -dir,
-      mag = 1 - 0.12 * h * Math.min(1, Math.abs(y / cell));
-    group(0, y, mag, 0, 1, () => {
-      if (target && d > 1.32) halo(0, 0, 102, 101, '#ffba16', h);
-      let b = diam / 2;
-      if (base < 0.94) {
-        group(0, 0, 1, 0, 0.19, () => {
-          c.drawImage(symbolArt(sym), -b, -b - 20, diam, diam);
-          c.drawImage(symbolArt(sym), -b, -b + 20, diam, diam);
+    const sym = glyph(n),
+      b = diam / 2;
+    group(0, y, 1, 0, 1, () => {
+      if (n === -dir && h > 0) halo(0, 0, 104, 98, '#ffc445', h * 0.87);
+      if (speed > .01) {
+        const blur = 11 * speed;
+        group(0, 0, 1, 0, 0.16, () => {
+          c.drawImage(symbolArt(sym), -b, -b - blur, diam, diam);
+          c.drawImage(symbolArt(sym), -b, -b + blur, diam, diam);
         });
       }
       c.drawImage(symbolArt(sym), -b, -b, diam, diam);
     });
   }
   if (h > 0) {
-    let direction = -dir;
-    for (let side of [-1, 1]) {
-      group(0, 0, 1, 0, h * (1 - at(d, 2.24, 2.68)), () => {
+    for (const side of [-1, 1]) {
+      const incoming = side === -dir;
+      group(0, 0, 1, 0, h * (1 - at(d, 2.51, 2.75)), () => {
         c.scale(1, side);
-        rr(-91, 65, 182, 60, 0, side === direction ? ly(65, 60, '#ffa40019', '#ffa00059') : '#11295c83');
-        rr(-90, 63, 180, 3, 1, side === direction ? '#ffd54a' : '#c5bca6');
-        if (side === direction) {
-          spark(37, 102, 18 + 9 * Math.sin(d * 14));
-          spark(-42, 95, 12);
+        rr(-91, 81, 182, 44, 0, ly(81, 44, '#0e2a5500', incoming ? '#ef950e33' : '#14325d88'));
+        rr(-90, 81, 180, 2, 0, incoming ? '#ffbc3b' : '#8397bd');
+        if (incoming) {
+          spark(-54, 82, 12 + 5 * Math.sin(d * 21));
+          spark(46, 82, 10);
         }
       });
     }
   }
   c.restore();
 }
-function roll(i, d) {
-  if (triple && i === slot) {
-    reel(i, d);
-    return;
+// 仅存放试玩表现偏好。对比读取一次开奖的快照，不走抽奖和结算。
+const revealKey = 'dp-lucky-lab-motion-v1';
+let trialStyle = 'flip', trialSnapshot = null;
+try {
+  if (localStorage.getItem(revealKey) === 'slots') trialStyle = 'slots';
+} catch {}
+// 第一次进入试玩时可直接比较。已有试玩结果后改用最近一次的实际牌面。
+const exampleDraw = {
+  tier:2, next:2, won:false, kind:2, initial:[0,0,2], final:[0,0,0],
+  position:2, key:0, dir:1, other:1, help:true, item:0, coins:3*floors[2], prize:''
+};
+const trialGlyph = (paths) => '<svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.25">'+paths+'</svg>';
+const motionIcons = {
+  flip: trialGlyph('<path d="M9 7 5 8Q3 8.5 4 11l4 16q.5 2 3 1l6-1.5"/><rect x="12" y="3" width="16" height="21" rx="3.4"/><path d="m20 8 3.6 5.4-3.6 5.4-3.6-5.4Z" fill="currentColor" stroke="none"/>'),
+  slots:trialGlyph('<rect x="2" y="5" width="28" height="22" rx="4"/><path d="M11.4 5v22M20.6 5v22M5.3 16h2.8m6.4 0h3m6.5 0h2.7" stroke-width="2.5"/>'),
+  compare:trialGlyph('<path d="m22 4 6 6-6 6M4 10h24M10 16l-6 6 6 6M4 22h24"/>'),
+  replay:trialGlyph('<path d="M6 12A11 11 0 1 1 5.8 21M5 5v8h8"/>'),
+  back:trialGlyph('<path d="m19.5 6-10 10 10 10" stroke-width="3.2"/>')
+};
+function motionSwitch(){
+  return '<div class="motionSwitch" role="group" aria-label="试玩开奖方式">'+
+    btn('lcStyleFlip',motionIcons.flip+'翻牌','',false,'aria-pressed="'+(trialStyle==='flip')+'"')+
+    btn('lcStyleSlots',motionIcons.slots+'老虎机','',false,'aria-pressed="'+(trialStyle==='slots')+'"')+'</div>';
+}
+function trialControls(){
+  return motionSwitch()+btn('lcCompareMotion',motionIcons.compare+'同局对比','compareMotion',
+    false,'title="'+(trialSnapshot?'用上次试玩的牌面对比两种演出':'用同一组示例牌对比两种演出')+'"');
+}
+function comparisonControls(){
+  return '<div class="reviewBar" role="group" aria-label="同局对比">'+
+    btn('lcBackTrial',motionIcons.back+'返回试玩','duelBack')+
+    motionSwitch()+btn('lcAgain',motionIcons.replay+'重播','duelAgain')+'</div>';
+}
+function switchTrialStyle(style) {
+  if (trialStyle === style) return;
+  trialStyle=style;
+  try {localStorage.setItem(revealKey,style);} catch {}
+  if (mode==='duel') {
+    play(round,true);
+  } else {
+    pane.querySelector('[data-a="lcStyleFlip"]').setAttribute('aria-pressed',String(style==='flip'));
+    pane.querySelector('[data-a="lcStyleSlots"]').setAttribute('aria-pressed',String(style==='slots'));
   }
-  let stop = [0.7, 1, 1.3][i],
-    second = !triple && i === slot && d >= 1.56,
-    sp = second ? 1.56 : 0.245,
-    end = second ? 2.1 : stop;
-  let u = s(d, sp, end),
-    from = second ? first[i] : [0, 2, 3][i],
-    to = second ? round.key : first[i],
-    steps = second ? 3 : [3, 5, 7][i],
-    a = (1 - (1 - u) ** 1.6) * steps;
+}
+function trialAction(a){
+  if (mode!=='duel' && mode!=='lab') return false;
+  if (a==='lcStyleFlip'||a==='lcStyleSlots') {
+    switchTrialStyle(a==='lcStyleSlots'?'slots':'flip');
+    return true;
+  }
+  if (mode==='lab' && a==='lcCompareMotion') {
+    play(trialSnapshot || exampleDraw,true);
+    return true;
+  }
+  if (mode!=='duel') return false;
+  if (['lcBackTrial','close','lcClose'].includes(a)) lab();
+  else if (a==='lcAgain') play(round,true);
+  return true;
+}
+// 原滚轴首抽：三列同时翻面，依次滚过 3、5、7 格。最终中心图案只取自当局首抽。
+function slotBeats(){
+  return {slots:true,turn:[.20,.20,.20],land:[.70,1.00,1.30],end:1.30,pair:false};
+}
+function spinColumn(i,d){
+  const u=s(d,.245,beats.land[i]), count=3+i*2;
+  const travel=(1-(1-u)**1.6)*count;
+  const pool=[0,round.won ? 6 : 1,4,2,3,1];
+  const speed=Math.sin(u*P);
   c.save();
-  rr(-90, -125, 180, 250, 18);
-  c.clip();
-  for (let j = Math.floor(a) - 1; j <= Math.ceil(a) + 1; j++) {
-    let n = j === steps ? to : j === 0 ? from : [0, round.won ? 6 : 1, 4, 2, 3, 1][(j + i + 3) % 6],
-      y = (a - j) * 229;
-    if (Math.abs(y) > 222) continue;
-    let stretch = 1 + 0.16 * Math.sin(u * P);
-    group(0, y, 1, 0, 1, () => {
-      c.scale(1, stretch);
-      if (u < 0.94 && u > 0.05) {
-        for (let v of [-20, -10, 10, 20]) {
-          c.globalAlpha = 0.14;
-          c.drawImage(symbolArt(n), -88, -88 + v, 176, 176);
-        }
-        c.globalAlpha = 0.66;
+  rr(-90,-125,180,250,18);c.clip();
+  for(let j=Math.floor(travel)-1;j<=Math.ceil(travel)+1;j++){
+    const y=(travel-j)*229;
+    if(Math.abs(y)>223)continue;
+    const key=j===count?first[i]:j===0?[0,2,3][i]:pool[(j+i+3)%pool.length];
+    const art=symbolArt(key);
+    group(0,y,1,0,1,()=>{
+      c.scale(1,1+.16*speed);
+      if (speed>.1){
+        const opacity=c.globalAlpha;
+        c.globalAlpha=opacity*.15*speed;
+        for(const blur of [-18,-9,9,18])c.drawImage(art,-88,-88+blur*speed,176,176);
+        c.globalAlpha=opacity*(1-.33*speed);
       }
-      c.drawImage(symbolArt(n), -88, -88, 176, 176);
+      c.drawImage(art,-88,-88,176,176);
     });
   }
-  if (u < 1) rr(-90, -125, 180, 250, 0, ly(-125, 250, '#bd8c4c9c', '#ffe8b000', '#ffe8b000', '#bd8c4c9c'));
+  group(0,0,1,0,1-at(u,.85,1),()=>rr(-90,-125,180,250,0,ly(-125,250,'#3265bc87','#74a7ea00','#74a7ea00','#3265bc87')));
   c.restore();
 }
-function realCard(i, t, d, g) {
-  let w = d - hit(),
-    side = i - 1,
-    fan = 1 - at(d, 0, 0.25) + at(w, 2.05, 2.45),
-    f = at(d, 0.2, 0.39) - at(w, 2.04, 2.4),
-    stop = [0.7, 1, 1.3][i],
-    pick = i === slot,
-    H = focus(d);
-  let lit = triple ? d >= 1.3 && (!pick || w >= 0) : w >= 0 && round.kind > 0 && round.final[i] === round.key;
-  let assist = pick && w < 0 && d > (triple ? 1.45 : 1.56),
-    glow = lit && w < 2.1;
-  let pop = 0.052 * Math.sin(P * s(d, stop, stop + 0.16));
-  if (lit) pop += (triple ? 0.112 : 0.07) * Math.sin(P * s(w, triple ? 0.21 : 0, triple ? 0.56 : 0.32));
-  let z = 1 + pop - 0.085 * fan * Math.abs(side) + (pick ? 0.09 : -0.135) * H;
-  let x = px(i, d) - side * 64 * fan,
-    y = 473 + fan * (16 * Math.abs(side) + 5 * Math.sin(3 * t + side * 0.6)),
-    angle = side * 0.22 * fan;
-  if (triple && pick) {
-    y += round.dir * H * 8 * Math.sin(P * s(d, 2.25, 2.62));
-    angle += 0.027 * H * Math.sin(P * s(d, 2.02, 2.49));
+
+let skipComparison=false;
+// 首抽只翻牌。前两张已经公开且相同时，第三张在牌背上多留 0.2 秒。
+// 首抽之后原有助攻编排的时间原点是 1.30，单独换算，让手套和图案始终同拍。
+function flipBeats(initial) {
+  const pair = initial[0] === initial[1];
+  const turn = [.14,.36,pair ? .78 : .58];
+  const land = turn.map((a,i)=> a+(i===2 ? .28 : .25));
+  const end = land[2]+.095;
+  return {turn,land,end,pair};
+}
+let beats = flipBeats([0,1,2]);
+// 用短促的纸面摩擦声和落桌声点出每张牌，跟随主游戏的音效开关。
+function cardTap(strength) {
+  if (!sound || reduced || document.hidden || !window.AudioContext) return;
+  try {
+    audio ??= new AudioContext();
+    if (audio.state==='suspended') audio.resume();
+    const length=Math.ceil(audio.sampleRate*.076);
+    const buffer=audio.createBuffer(1,length,audio.sampleRate);
+    const a=buffer.getChannelData(0);
+    let seed=839,prev=0;
+    for (let i=0;i<length;i++) {
+      const t=i/audio.sampleRate;
+      seed=(seed*16807)%2147483647;
+      const x=seed/1073741824-1;
+      prev+=.31*(x-prev);
+      const rasp=(x-prev)*.22*Math.exp(-t*155);
+      const thud=Math.sin(t*(1320-4100*t))*Math.exp(-t*76);
+      a[i]=strength*(rasp+prev*.62*Math.exp(-t*82)+thud*.4)*.14;
+    }
+    const src=audio.createBufferSource();
+    src.buffer=buffer;src.connect(audio.destination);src.start();
+  }catch{}
+}
+function faceArt(i,d) {
+  if(beats.slots && !reduced && d<beats.land[i]){
+    spinColumn(i,d);
+    return;
   }
-  if (!triple && assist) y -= 10 * Math.sin(P * s(d, 1.56, 2.1));
-  group(x, y, z, angle, 1, () => {
+  if (reduced || !round.help || i!==slot || d<=1.30 || d>=hit()+.26) {
+    const face = d>=hit() ? round.final[i] : first[i];
+    c.drawImage(symbolArt(face),-88,-88,176,176);
+    return;
+  }
+  if(triple){reel(i,d);return;}
+  // 散牌补对，只拨动这一张一次。
+  const shift=1.045*at(d,1.58,1.97)-.045*at(d,1.97,2.1);
+  c.save();rr(-91,-125,182,250,18);c.clip();
+  for(let j=0;j<2;j++){
+    const y=round.dir*(shift-j)*219;
+    c.drawImage(symbolArt(j?round.key:first[i]),-88,y-88,176,176);
+  }
+  c.restore();
+}
+function realCard(i,t,d) {
+  const w=d-hit(), side=i-1, pick=i===slot, H=focus(d);
+  const info=mode==='info', clock=info ? -1 : d-1.30+beats.end;
+  const fan=1-at(clock,0,.22);
+  const stop=beats.land[i], turn=at(clock,beats.turn[i],beats.slots ? .39 : stop);
+  const angle=P*turn, lift=Math.sin(angle);
+  const waiting=beats.pair && !reduced ? at(clock,beats.land[1]-.02,beats.land[1]+.1)*(1-at(clock,beats.turn[2],stop)) : 0;
+  const poised=i===2 ? waiting : 0;
+  const linked=i<2 && waiting>0 && clock>=beats.land[1]-.03;
+  const lit=w>=0 && (triple || (round.kind>0 && round.final[i]===round.key));
+  const assist=pick && w<0 && d>(triple?1.41:1.56);
+  const glow=lit && w<2.1;
+  const bounce=triplePop(w);
+  const contact= reduced ? 0 : Math.sin(P*s(clock,stop-.02,stop+.115));
+  const settle= reduced ? 0 : Math.sin(P*s(clock,stop+.115,stop+.218));
+  const z=1+.033*contact-.009*settle+.03*lift+.018*poised+bounce
+          -.085*fan*Math.abs(side)+(pick ? .10 : -.05)*H
+          +(!triple && lit && !reduced ? .043*Math.sin(P*s(w,0,.28)):0);
+  const x=px(i,d)-side*64*fan+side*160*bounce;
+  let y=473+fan*(16*Math.abs(side)+(reduced?0:4*Math.sin(t*3+side*.6)))-10*lift-9*poised+2*contact-10*bounce;
+  if(!triple && assist) y-=10*Math.sin(P*s(d,1.56,2.1));
+  const rim=glow || assist || linked;
+  group(x,y,z,side*.22*fan,1,()=>{
     c.save();
-    let flip = Math.cos(f * P);
-    c.scale(Math.max(0.018, Math.abs(flip)), 1);
-    if (glow || assist) {
-      c.shadowColor = assist ? '#18e9ff' : '#ffb300';
-      c.shadowBlur = glow && w >= 0 ? 34 : 23;
-      rr(-107, -142, 214, 284, 30, assist ? '#52fdff' : '#ffbd0d', 5, assist ? '#d4ffff' : '#fff8b3');
-      c.shadowColor = 'transparent';
+    const flip=Math.cos(angle), edge=Math.abs(flip);
+    if (poised>0) halo(0,5,159,192,'#ffc456',.4*poised);
+    if (edge<.22){
+      rr(-3,-146,6,292,3,ly(-146,292,'#fbe990','#fcffff','#85afe4'));
+    }
+    c.transform(Math.max(.013,edge),.046*lift*flip,0,1+.014*lift,0,0);
+    if(rim){
+      c.shadowColor=assist?'#16cde7':linked?'#ffc352':'#ffaf16';
+      c.shadowBlur=assist?21:linked?16:24;
+      rr(-106,-141,212,282,28,assist?'#58eaff':'#ffbb0e',5,assist?'#d4ffff':'#ffefb1');
+      c.shadowColor='transparent';
     } else {
-      c.shadowColor = '#000b3dbd';
-      c.shadowBlur = 16;
-      c.shadowOffsetY = 11;
+      c.shadowColor='#00083394';
+      c.shadowBlur=14+7*lift;
+      c.shadowOffsetY=10+6*lift;
     }
-    c.drawImage((flip > 0 ? backs : faces)[round.tier], -113, -149);
-    c.shadowColor = 'transparent';
-    if (flip < 0) roll(i, d);
-    if (flip > 0) {
-      let n = (t + 0.12 * i) % 3.4;
-      if (n < 0.84) {
-        c.save();
-        rr(-101, -136, 202, 272, 29);
-        c.clip();
-        c.rotate(0.38);
-        rr(-300 + (530 * n) / 0.84, -250, 98, 500, 0, lx(-300 + (530 * n) / 0.84, 98, '#fff0', '#ffffff52', '#fff0'));
+    c.drawImage((flip>0?backs:cardFronts)[round.tier],-113,-149);
+    c.shadowColor='transparent';c.shadowOffsetY=0;
+    if(flip<0) faceArt(i,d);
+    else if(!reduced) {
+      const n=(t+.12*i)%3.4;
+      if(n<.84){
+        c.save();rr(-101,-136,202,272,29);c.clip();c.rotate(.38);
+        const x=-300+530*n/.84;
+        rr(x,-240,83,480,0,lx(x,83,'#fff0','#ffffff40','#fff0'));
         c.restore();
       }
     }
-    if (glow && w > 0) {
-      rr(-98, -132, 196, 264, 23, null, 7, ly(-130, 260, '#fff099', '#ffac00', '#fffdd7', '#ff9509'));
-      let j = s(w, 0.24, 0.67);
-      if (j > 0 && j < 1) {
-        c.save();
-        rr(-98, -131, 196, 262, 24);
-        c.clip();
-        c.rotate(0.38);
-        let st = -245 + 425 * j;
-        rr(st, -214, 79, 428, 1, lx(st, 79, '#fff0', '#ffffffcf', '#fff0'));
-        c.restore();
-      }
+    if(lift>.01){
+      const tint=flip>0?'#0c245650':'#fffaedbd';
+      group(0,0,1,0,lift,()=>rr(-101,-136,202,272,22, lx(-101,202,tint,'#fff0')));
+    }
+    if(glow || linked){
+      rr(-98,-132,196,264,23,null,glow?5:3,ly(-130,260,'#fff8b7','#ffb124','#fffdd7','#ff9718'));
     }
     c.restore();
-    if (assist && !triple) {
-      path('M73 0L118 -26V26Z', gold(), 4, '#fff3af');
-      spark(101, -117, 25);
+    if(assist && !triple){
+      path('M73 0L118 -26V26Z',gold(),4,'#fff3af');
+      spark(101,-117,22);
     }
-    if (glow) {
-      spark(-95, -122, 22 + 9 * Math.sin(t * 11));
-      spark(89, 130, 20);
+    if(glow || linked || contact>0) {
+      const power=glow?1:linked?waiting:contact;
+      spark(-94,-121,(reduced?13:16+5*Math.sin(t*10))*power);
+      spark(88,125,14*power);
     }
-    if (assist && triple) {
-      let face = slot === 0 ? -1 : 1;
-      group(-face * 74, -round.dir * 75, 1, 0, H * (1 - at(d, 2.2, 2.4)), () => {
-        c.scale(1, round.dir);
-        for (let j = 0; j < 2; j++)
-          group(0, j * 15 + 6 * Math.sin(d * 19), 1, 0, 1, () => {
-            path('M-12 -5 L0 5 L12 -5', null, 11, '#994000');
-            path('M-12 -6 L0 4 L12 -6', null, 7, '#ffed53');
-          });
-      });
-    }
+    if(!pick && H>0) rr(-102,-136,204,272,23,'rgba(4,23,59,'+H*.21+')');
   });
 }
 function sourceBot(d) {
-  group(469, 738, 1, -0.1 * Math.sin(P * s(d, 1.26, 1.73)), 1, () =>
-    c.drawImage(bot, -109, -190 - 11 * Math.sin(P * s(d, 1.26, 1.73))),
-  );
+  group(430, 650, 1, -0.07 * Math.sin(P * s(d, 1.26, 1.73)), 1, () => {
+    halo(0, 15, 162, 126, '#229fff', 0.6);
+    c.drawImage(bot, -118, -107 - 11 * Math.sin(P * s(d, 1.26, 1.73)), 226, 222);
+  });
 }
 function jet(x, y, r, tilt, blink) {
-  group(x, y, r, tilt, 1, () => {
-    halo(-4, 95, 33, 56, '#38ecff', 0.85);
+  group(x, y, r, tilt * 0.48, 1, () => {
+    halo(-14, 64, 56, 67, '#38ecff', 0.8);
     path(
-      'M-20 66 L17 66 Q16 88 0 ' + (113 + 9 * Math.sin(clockTime * 43)) + ' Q-19 81 -20 66Z',
-      ly(65, 57, '#ffffff', '#27fcff', '#249bff00'),
+      'M-36 57L12 57Q5 88 -25 ' + (111 + 8 * Math.sin(clockTime * 43)) + 'Q-38 81 -36 57Z',
+      ly(57, 62, '#edffff', '#55e2ff', '#249bff00'),
     );
-    rr(-25, 57, 50, 20, 9, ly(57, 20, '#fff9a0', '#ff9909', '#a64500'), 3, '#422654');
-    el(-3, 34, 43, 39, ly(1, 70, '#8de6ff', '#104dca', '#052579'), 3, '#e2f6ff');
-    el(5, 48, 12, 12, '#ffc100', 3, '#fffbc9');
-    // 头部和躯干独立，倾身与反冲分开运动。
-    group(-2, -23, 0.86, tilt * 0.48, 1, () => {
-      c.save();
-      c.clip(
-        new Path2D('M-87 23 Q-83 -57 -17 -70 Q25 -82 60 -43 Q87 -36 89 1 Q88 24 67 37 Q44 69 -4 68 Q-87 77 -87 23Z'),
-      );
-      c.drawImage(bot, -94, -81);
-      c.restore();
-      if (blink > 0)
-        group(19, 0, 1, -0.29, blink, () => {
-          rr(-45, -25, 92, 53, 24, '#081433');
-          path('M-35 -4 L-11 3 M9 3 L33 -4', null, 7, '#55fbff');
-          path('M-4 11 Q0 16 7 11', null, 4, '#6ffaff');
-        });
-    });
+    group(0, 0, 1, -0.07 * blink, 1, () => c.drawImage(bot, -103, -100, 206, 202));
   });
 }
 function arm(x, y, tx, ty, charge, mirror) {
@@ -578,126 +624,189 @@ function arm(x, y, tx, ty, charge, mirror) {
   });
   c.restore();
 }
+// 机身和手套分开绘制，轨道锚在牌边，滑钮和手始终贴合。
 function agent(d) {
-  if (!round.help || !triple || d < 1.36 || d > 3.53) {
+  if (!round.help || !triple) {
     sourceBot(d);
     return;
   }
-  let incoming = s(d, 1.36, 1.89),
-    leaving = s(d, 2.86, 3.53),
-    env = smooth(incoming) * (1 - smooth(leaving)),
-    face = slot === 0 ? 1 : -1,
+  const side = slot === 0 ? -1 : 1,
+    face = -side,
     dir = round.dir;
-  let tx = px(slot, 1.91),
-    near = tx - face * (slot === 1 ? 203 : 199);
-  let move = dial(d),
-    bend = at(d, 2.03, 2.24) - at(d, 2.24, 2.55),
-    snap = Math.sin(P * s(d, 2.4, 2.82));
-  let landX = near + face * (9 * bend + 10 * snap),
-    landY = 473 - dir * 42 + dir * 78 * move - 17 * snap;
-  let x = 456 + (landX - 456) * env,
-    y = 645 + (landY - 645) * env + Math.sin(P * env) * (slot === 0 ? -25 : 74);
-  let j = at(d, 1.36, 1.5) * (1 - at(d, 3.39, 3.53));
-  group(0, 0, 1, 0, 1 - j, () => sourceBot(d));
-  let jetScale = 1 - 0.32 * Math.sin(P * env);
-  group(x, y, jetScale, 0, j, () => {
-    let hand = at(d, 1.72, 1.99) * (1 - at(d, 2.68, 2.93));
-    let f = face === 1 ? 1 : d > 1.485 && d < 3.34 ? -1 : 1;
-    let rot = -0.16 + 0.18 * env + 0.22 * dir * bend - 0.2 * dir * snap;
-    c.save();
-    c.scale(f, 1);
-    jet(0, 0, 1.1 - 0.23 * env, rot, bend);
-    el(-43, 37, 14, 14, ly(23, 29, '#fff', '#7f9bd5'), 2, '#244498');
-    c.restore();
-    let gx = (tx - face * 103 - x) * hand + face * 58 * (1 - hand),
-      gy = (473 + dir * (-78 + 147 * move) - y + 8) * hand + 23 * (1 - hand);
-    if (hand > 0.25) {
-      let bx = tx - face * 104 - x;
-      group(bx, 473 - y, 1, 0, hand, () => {
-        rr(-6, -106, 12, 212, 6, '#05266e', 2, '#84edff');
-        rr(-3, -103, 6, 206, 3, '#07bbf8');
-        rr(-13, dir * (-78 + 147 * move) - 21, 26, 42, 13, ly(-80, 150, '#fffab2', '#ffc018'), 3, '#fff');
+  const fly = at(d, 1.47, 1.86),
+    leave = at(d, 2.72, 2.9);
+  const grip = at(d, 1.67, 1.94) * (1 - at(d, 2.7, 2.87));
+  const pull = dial(d),
+    brace = at(d, 1.94, 2.18) - at(d, 2.18, 2.54);
+  const snap = Math.sin(P * s(d, 2.31, 2.75)),
+    glide = Math.sin(P * s(d, 2.18, 2.53));
+  const center = px(slot, 1.9),
+    railX = center + side * 116;
+  const landX = railX + side * (slot === 1 ? 80 : 90);
+  const x = landX + side * (slot === 1 ? 11 : 18) * (1 - fly) + side * (4 * brace - 7 * snap);
+  const y = 470 + 244 * (1 - fly) + dir * (-37 + 78 * pull) - 12 * snap + 80 * leave;
+  const handY = 473 + dir * (-78 + 156 * pull);
+  const body = (slot === 1 ? 0.72 : 0.78) * (0.59 + 0.41 * fly) * (1 - 0.35 * leave);
+  const tilt = face * (0.26 * (1 - fly) + dir * (0.13 * brace - 0.17 * glide) - 0.14 * leave);
+  const rail = at(d, 1.59, 1.83) * (1 - at(d, 2.7, 2.85));
+  if (rail > 0)
+    group(railX, 473, 1, 0, rail, () => {
+      const t = handY - 473;
+      rr(-7, -105, 14, 210, 7, '#062555', 2, '#9ceaff');
+      rr(-3, -100, 6, 200, 3, '#158ad4');
+      const swept = Math.max(0, pull * 156);
+      if (swept) {
+        const start = dir > 0 ? -78 : t;
+        rr(-3, start, 6, swept, 3, '#ffe278');
+        group(0, t, 1, 0, glide, () => {
+          c.scale(1, dir);
+          path('M-10 0 L0 -111 L10 0 Z', ly(-111, 111, '#fffca100', '#ffb90088', '#fffde8'));
+          for (let j = 1; j <= 4; j++) spark(side * 12 * Math.sin(j * 9), -j * 21, 12 - j);
+        });
+      }
+      // 指示方向只出现在滑轨上，手套发力时让出画面。
+      group(0, dir * 40, 1, 0, 1 - at(d, 2.15, 2.34), () => {
+        c.scale(1, dir);
+        for (const gap of [-8, 7])
+          group(0, gap + 5 * Math.sin(18 * d), 1, 0, 1, () => {
+            path('M-10 -4 L0 4 L10 -4', null, 11, '#91500f');
+            path('M-10 -4 L0 4 L10 -4', null, 6, '#fff396');
+          });
+      });
+      halo(0, t, 41, 38, '#00dfff', 0.85);
+      rr(-11, t - 17, 22, 34, 10, ly(t - 17, 34, '#ffffd6', '#ffbe31', '#ed781b'), 2, '#fff8c1');
+    });
+  group(x, y, 1, 0, at(d, 1.47, 1.63) * (1 - leave), () => {
+    if (fly < 1) {
+      for (let i = 1; i <= 5; i++) {
+        const length = (1 - fly) * 122;
+        spark((i % 2 ? -1 : 1) * (i * 6), 55 + (length * i) / 5, (1 - fly) * (22 - i * 2));
+      }
+    }
+    halo(0, 26, 124 * body, 146 * body, '#218bff', 0.62);
+    group(0, 0, body, tilt, 1, () => {
+      c.scale(face, 1);
+      jet(0, 0, 1, 0, brace);
+    });
+    if (grip > 0) {
+      const tx = face * 49 * (1 - grip) + (railX - x) * grip;
+      const ty = 20 * (1 - grip) + (handY - y) * grip;
+      group(0, 0, 1, 0, Math.min(1, grip * 2), () => {
+        arm(face * 33, 23, tx, ty, 0.38 * grip + 0.53 * glide, face);
+        const contact = Math.sin(P * s(d, 1.88, 2.13));
+        spark(tx + face * 12, ty - 14, 31 * contact);
       });
     }
-    arm(face * 24, 32, gx, gy, hand, face);
   });
 }
-
 function streak(d) {
   let u = s(d, 1.32, 1.62);
   if (u <= 0 || d > 1.95) return;
   for (let j = 14; j >= 0; j--) {
     let a = u - j * 0.024;
     if (a < 0) continue;
-    let dx = 836 + (slot - 1) * 243 - 582,
-      x = 582 + dx * a - 46 * Math.sin(P * a),
-      y = 655 - 188 * a - 42 * Math.sin(P * a);
+    let dx = 836 + (slot - 1) * 243 - 511,
+      x = 511 + dx * a - 46 * Math.sin(P * a),
+      y = 636 - 169 * a - 42 * Math.sin(P * a);
     group(x, y, 1, 0, 1 - at(d, 1.62, 1.86), () => {
       halo(0, 0, 38 - j * 2, 29 - j, '#ffcb22', 0.86);
       spark(0, 0, j === 0 ? 34 : 11 - j * 0.55);
     });
   }
 }
+// 锁定时从命中牌发出光线。连线完成再统一弹起，特效收在舞台内。
 function radiate(w) {
-  let h = at(w, 0.12, 0.33) * (1 - at(w, 1.38, 1.98));
+  const h = at(w, 0.06, 0.28) * (1 - at(w, 1.14, 1.66));
   if (!h) return;
-  group(836, 474, 1, 0, h, () => {
-    halo(0, 0, 555, 365, '#ff8800', 0.78);
-    for (let i = 0; i < 24; i++)
-      group(0, 0, 1, (i * T) / 24 + w * 0.39, 0.7, () => {
-        path('M0 0 L-58 -455 L-9 -455Z', ly(-455, 455, '#ffb00000', '#ffdc503d', '#fff4a0'));
+  c.save();
+  rr(316, 175, 1040, 669, 22);
+  c.clip();
+  group(836, 473, 1, 0, h, () => {
+    halo(0, 0, 545, 330, '#ff9400', 0.60);
+    if (reduced) return;
+    for (let i = 0; i < 26; i++) {
+      group(0, 0, 1, (i * T) / 26 + w * 0.29, i % 2 ? 0.6 : 0.45, () => {
+        // 向上的辉光在档位线下方收住。
+        const angle = (i * T) / 26 + w * .29;
+        const length = Math.min((i % 3 ? 435 : 559) * (.84 + .16 * out(s(w, .11, .43))),
+          200 / Math.max(.2, Math.cos(angle)));
+        path('M0 0 L-58 -' + length + ' L8 -' + length + 'Z', ly(-length, length, '#ffdf6c00', '#ffdc5066', '#fff4a0'));
       });
-    if (w < 0.67)
-      group(0, 0, 1, 0, 0.54 * (1 - at(w, 0.22, 0.59)), () =>
-        el(
-          0,
-          0,
-          out(s(w, 0.16, 0.67)) * 550,
-          out(s(w, 0.16, 0.67)) * 277,
-          null,
-          12 * (1 - s(w, 0.16, 0.67)) + 0.01,
-          '#fffbd6',
-        ),
-      );
+    }
+    const p = out(s(w, 0.18, 0.65));
+    if (p < 1) {
+      group(0, 0, 1, 0, 0.9 * (1 - p * p), () => {
+        el(0, 0, 55 + p * 455, 42 + p * 172, null, 2 + 11 * (1 - p), '#ffec91');
+        el(0, 0, 52 + p * 433, 40 + p * 157, null, 2, '#ffffe1');
+      });
+    }
   });
+  c.restore();
 }
-function jackpot(w, t) {
-  if (w < 0 || w > 2.06) return;
-  let wave = w - 0.15,
-    xx = 836 + (slot < 0 ? 0 : 243 * (slot - 1));
-  if (w < 0.32) {
-    let q = out(s(w, 0, 0.32));
-    group(xx, 473, 1, 0, 1 - q, () => {
-      halo(0, 0, 175, 180, '#fffaa9');
-      el(0, 0, 25 + q * 170, 25 + q * 170, null, 9, '#ffde6c');
+function jackpot(w) {
+  if (w < 0 || w > 1.76 || reduced) return;
+  const source = slot < 0 ? 2 : slot;
+  const x = px(source, hit() + w);
+  // 一次短促的锁定光环，随助攻牌复位。
+  const q = out(s(w, 0, 0.28));
+  if (q < 1)
+    group(x, 473, 1, 0, 1 - q, () => {
+      halo(0,0,191,160,'#fff8ad',.30);
+      el(0, 0, 30 + q * 150, 30 + q * 150, null, 8 - q * 6, '#fff4b6');
+      for (let i = 0; i < 10; i++) {
+        const a = (i * T) / 10;
+        spark(Math.sin(a) * (58 + q * 113), Math.cos(a) * (58 + q * 113), 17);
+      }
+    });
+  // 命中沿牌框下缘传递，留出完整的图案区。
+  const wave=w-.035;
+  if(wave>=0 && wave<.42){
+    const reach=706*out(s(wave,0,.27));
+    const left=Math.max(466,x-reach),right=Math.min(1206,x+reach);
+    group(0,603+117*triplePop(w),1,0,1-at(wave,.22,.42),()=>{
+      rr(left,-15,right-left,30,14,ly(-15,30,'#ffb40800','#ffbc408e','#ffdb5100'));
+      rr(left,-3,right-left,6,3,ly(-3,6,'#ffd336','#fffde9','#ffb514'));
+      spark(left,0,25);spark(right,0,25);
     });
   }
-  if (wave >= 0 && wave < 0.41) {
-    let reach = 740 * out(s(wave, 0, 0.27));
-    let a = Math.max(448, xx - reach),
-      b = Math.min(1224, xx + reach);
-    group(0, 473, 1, 0, 1 - at(wave, 0.18, 0.41), () => {
-      rr(a, -18, b - a, 36, 17, ly(-18, 36, '#ffb50900', '#ffea85', '#ffb50900'));
-      rr(a, -4, b - a, 8, 4, '#fffddf');
-      spark(a, 0, 43);
-      spark(b, 0, 43);
+  const pulse = Math.sin(P * s(w, 0.21, 0.54));
+  if (pulse > 0) {
+    for (let i = -1; i <= 1; i++) {
+      const cx = 836 + (243+160*triplePop(w))*i;
+      halo(cx, 473, 136, 168, '#fffbe6', 0.072 * pulse);
+      spark(cx - 95, 321, 32 * pulse);
+      spark(cx + 108, 595, 41 * pulse);
+    }
+  }
+  // 飞出的金币和星屑只从左右边缘喷出，避开三张图案和底部奖励数字。
+  for (let j = 0; j < 18; j++) {
+    const u = w - 0.22 - (j % 7) * 0.055;
+    if (u <= 0 || u >= 1.12) continue;
+    const side = j % 2 === 0 ? 1 : -1,
+      seed = ((j * 41) % 23) / 23;
+    const sx = 836 + side * (382 + (105 + 165 * seed) * u);
+    const sy = 561 - (515 + 489 * seed) * u + 694 * u * u;
+    const fade = at(u, 0, 0.12) * (1 - at(u, 0.68, 1.12));
+    group(sx, sy, 0.58 + 0.43 * seed, u * (5 + seed * 4), fade, () => {
+      if (j % 4 === 0 || j % 4 === 3) {
+        c.scale(0.12 + 0.88 * Math.abs(Math.cos(u * 10 + j)), 1);
+        c.drawImage(token[0], -33, -33, 66, 66);
+      } else if (j % 4 === 1) spark(0, 0, 28);
+      else rr(-4, -10, 8, 20, 2, j % 3 ? '#ffe474' : '#8bffff');
     });
   }
-  let q = s(w, 0.21, 0.56);
-  if (q > 0 && q < 1) group(836, 473, 1, 0, Math.pow(1 - q, 2) * 0.9, () => halo(0, 0, 635, 350, '#fff6bd'));
-  for (let j = 0; j < 32; j++) {
-    let u = w - 0.24 - (j % 7) * 0.071;
-    if (u <= 0 || u >= 1.21) continue;
-    let side = j % 2 === 0 ? 1 : -1,
-      a = ((j * 41) % 23) / 23;
-    let x = 836 + side * (242 + u * (239 + 214 * a)),
-      y = 588 - (525 + 550 * a) * u + 680 * u * u;
-    group(x, y, 0.61 + 0.48 * a, u * (5 + a * 4), at(u, 0, 0.12) * (1 - at(u, 0.78, 1.18)), () => {
-      if (j % 3 === 0) {
-        c.scale(0.17 + 0.83 * Math.abs(Math.cos(u * 10 + j)), 1);
-        c.drawImage(token[0], -40, -40, 80, 80);
-      } else if (j % 3 === 1) spark(0, 0, 24);
-      else rr(-4, -10, 8, 20, 2, ['#ffe926', '#ff9164', '#8bffff'][j % 3]);
-    });
-  }
+}
+function tripleTitle(w) {
+  const t = reduced ? 1 : s(w, 0.19, 0.48);
+  if (!t) return;
+  group(836, 686 + 8 * (1 - t), bo(t), 0, Math.min(t * 3, 1), () => {
+    for (const dir of [-1, 1])
+      group(0, 0, 1, 0, 1, () => {
+        c.scale(dir, 1);
+        path('M112 0 L133 -4 L246 0 L133 4 Z', lx(112, 135, '#fff3ad', '#fcb43b00'));
+        path('M98 0L105 -7L112 0L105 7Z', '#ffcf5c');
+        if (!reduced) spark(105, 0, 16 * Math.sin(P * s(w, 0.48, 0.89)));
+      });
+    arenaTitle('三连！', 9, 0, 53);
+  });
 }

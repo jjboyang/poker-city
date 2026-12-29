@@ -70,30 +70,29 @@ function identity8(i) {
   const u = users8[i];
   return avatar8(i) + '<span class="name8">' + u[0] + '<small>ID ' + u[2] + '</small></span>';
 }
-function showOwner8(i, action) {
-  const u = users8[i];
-  v.setAttribute('aria-label', action + u[1] + '牌馆 · ' + u[0] + ' ID ' + u[2]);
-  const badge = document.createElement('div');
-  badge.id = 'owner8';
-  badge.innerHTML = identity8(i);
-  mask.appendChild(badge);
-}
 function cleanup8() {
+  spoils=null;
   $('owner8')?.remove();
   $('holdButton8')?.remove();
+  activeDelegate8?.remove();
+  v.style.opacity = '';
   if (hold8) {
+    clearTimeout(hold8.waitTimer);
     clearTimeout(hold8.timer);
-    clearTimeout(hold8.exit);
+    clearTimeout(hold8.finish);
+    cancelAnimationFrame(hold8.frame);
+    for(const name of ['keydown','keyup']) window.removeEventListener(name,hold8.key,true);
+    mask.style.touchAction = '';
     hold8 = null;
   }
 }
 const skillNames8 = ['妙手', '隐匿', '逃脱', '藏金', '警觉'];
 const skillTips8 = [
   '每秒多取 10%',
-  '安全期延长 0.5 秒',
+  '回头预警延长 0.5 秒',
   '被发现时 30% 全额带走',
   '被发现保留 70%',
-  '守卫惊醒率提高 10 个百分点',
+  '回头预警缩短 0.1 秒',
 ];
 function runTheft10(kind) {
   const hold = kind === 'hold';
@@ -112,16 +111,16 @@ function comparison8() {
   const max = [60, 120, 200][tier8];
   const panels = ['box', 'hold']
     .map((kind, j) => {
-      const runs = pk8.runs.filter((x) => x.tier === tier8 && x.kind === kind);
+      const runs = pk8.runs.filter((x) => x.tier === tier8 && x.kind === kind && (kind === 'box' || x.version === 'freeze'));
       const avg = (k) => (runs.length ? (runs.reduce((a, x) => a + x[k], 0) / runs.length).toFixed(1) : '—');
       const active = pk8.kind === kind;
       return (
         '<section class="method8">' +
         pic(j ? 2 : 8) +
         '<div><h3>' +
-        (j ? '长按偷取' : '选择宝箱') +
+        (j ? '一二三，木头人' : '选择宝箱'+btn('lcPerfectDemo','完美演示','perfectPreview')) +
         '</h3><p>' +
-        (j ? '松手逃跑 · 惊醒保留一半' : '五选三 · 遇守卫立即撤离') +
+        (j ? '长按偷取，松手装傻' : '五选三 · 遇守卫立即撤离') +
         '</p></div><div class="stats8"><span>' +
         runs.length +
         '<small>试玩局数</small></span><span>' +
@@ -135,7 +134,7 @@ function comparison8() {
       );
     })
     .join('');
-  const presets = ['随机惊醒', '3.5 秒惊醒', '睡满 5 秒']
+  const presets = ['随机回头', '提早回头', '稍晚回头']
     .map((n, i) => pill('lcPkRisk' + i, n, script8 === i))
     .join('');
   box(
@@ -153,7 +152,7 @@ function comparison8() {
       presets +
       pill('lcPkSkill', skill8 < 0 ? '试用技能' : skillNames8[skill8], skill8 >= 0) +
       '</div><div class="lcSub">' +
-      (skill8 >= 0 ? skillTips8[skill8] : '眼罩三连进入默认玩法。仅统计无技能、随机风险的试玩。') +
+      (skill8 >= 0 ? skillTips8[skill8] : '按下起计 3.5 秒，被抓保留一半。等待 5 秒后小蓝代偷，带回 40%。仅统计无技能随机局。') +
       '</div>',
     'compare8 bonus7',
   );
@@ -161,7 +160,7 @@ function comparison8() {
 function skillPanel8() {
   box(
     'skills8',
-    '牌灵技能试玩',
+    'Agent 技能试玩',
     '<div class="lcGrid">' +
       ['无技能', ...skillNames8]
         .map((x, i) =>
@@ -192,11 +191,11 @@ function records8(msg = '') {
           ? row.won
             ? '复仇成功'
             : '复仇已结束'
-          : pill('lcDuel' + row.id, '复仇', true)
+          : btn('lcDuel'+row.id,'复仇<i class="matchStar"></i>','lcPill arenaButton hot starRevenge'+(starNear(live)?' starNear':''))
         : '';
       const desc = row.incoming
         ? '偷走未领取收益'
-        : (row.kind === 'hold' ? '长按 ' + row.seconds.toFixed(2) + ' 秒' : '选宝箱') + ' · ' + row.note;
+        : (row.kind === 'hold' ? (row.version ? '木头人 ' : '长按 ') + row.seconds.toFixed(2) + ' 秒' : '选宝箱') + ' · ' + row.note;
       return (
         '<div class="row8">' +
         identity8(row.owner) +
@@ -245,6 +244,10 @@ function saveLive8() {
 function menuActions8(a) {
   if (a === 'lcRaidLab') {
     comparison8();
+    return true;
+  }
+  if(a==='lcPerfectDemo' && mode==='compare'){
+    previewPerfect();
     return true;
   }
   if (a === 'lcOther10' && previewing && lastScore?.ab && lastScore.raidResult) {

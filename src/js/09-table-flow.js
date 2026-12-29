@@ -2,7 +2,7 @@
 const pace={
  dealAt:350, interval:44, fall:176, gather:1280, stack:1470, open:1700, bidAt:2070,
  confirm:55, fullBid:1200, flip:325, read:1750, offer:960, flight:405, gap:100,
- toHand:345, nearGap:80, inspect:600, insert:365, insertGap:66
+ toHand:520, spreadAt:125, inspect:380, settle:170
 };
 const handY=750.5;
 function startDeal(){
@@ -22,7 +22,7 @@ function startDeal(){
     motion(el,[{opacity:1},{opacity:0}],45,pace.dealAt+i*2.25*pace.interval,'linear','both')
   });
   if(watch()){
-   // 自己是闲家时只展示发往三个叫分席的牌背。
+   // 自己候场时只展示发往三个叫分席的牌背。
    ids.forEach((id,j)=>{
     const [x,y]=portraitCenter(id);
     for(let i=0;i<6;i++){
@@ -101,7 +101,7 @@ function earlyAction(yes){
  earlyPick=yes;ping(523);field()
 }
 function confirmLord(){
- landlord=bids.indexOf(high());exchange=landlord===1?-1:2-landlord;phase='confirm';render();
+ mult=high();landlord=bids.indexOf(mult);exchange=landlord===1?-1:2-landlord;phase='confirm';render();
  // 叫满 3 分直接结束竞叫，保留读分时间，包括减少动效模式。
  const readBid=high()===3?pace.fullBid:(reduced?0:pace.confirm);
  schedule(readBid,()=>{
@@ -110,28 +110,49 @@ function confirmLord(){
   schedule(reduced?900:pace.flip+pace.read,collectBottom)
  })
 }
-// 先把三张亮牌停在手牌上沿，整排手牌保持不动。停顿结束后才让位、按点数插入。
+// 在牌桌坐标系里记录起点，避免横竖屏旋转、缩放影响轨迹。
 function collectMine(sorted,finish){
- const nodes=[...$('centerKit').children];
- const waitY=491,zoom=1.13;
- const at=(dx,dy,s,opacity=1)=>({transform:'translate('+dx+'px,'+dy+'px) scale('+s+')',opacity});
- const waiting=nodes.map((el,i)=>{
-   const end=at((i-1)*23,waitY-312,zoom);
-   motion(el,[at(0,0,1),end],pace.toHand,i*pace.nearGap,'cubic-bezier(.26,.06,.19,1)','both');
-   return end
+ const hand=$('hand'),kit=$('centerKit');
+ const before=new Map([...hand.children].map(el=>[el,{
+  x:el.offsetLeft-hand.offsetWidth/2,label:el.querySelector('.id').offsetWidth
+ }]));
+ const from=new Map([...kit.children].map(el=>[+el.querySelector('.card').dataset.v,{
+  x:kit.offsetLeft-kit.offsetWidth/2+el.offsetLeft+el.offsetWidth/2,
+  y:kit.offsetTop-kit.offsetHeight/2+el.offsetTop+el.offsetHeight/2,
+  w:el.offsetWidth,h:el.offsetHeight
+ }]));
+ const spread=pace.toHand-pace.spreadAt,dropAt=pace.toHand+pace.inspect,total=dropAt+pace.settle;
+ showHand({incoming:sorted});
+ const height=hand.offsetHeight,raised='translateY(-'+Math.round(height*.19)+'px)';
+ const centerY=hand.offsetTop+height/2;
+ // 与本次 tick 同帧起算，避免等浏览器下一帧启动合成时落后于加倍按钮。
+ const start=document.timeline.currentTime;
+ const animate=(...args)=>{
+  const animation=motion(...args);
+  if(animation?.playState==='running'&&start!=null)animation.startTime=start
+ };
+ animate(hand.querySelector('.roleCorner'),[{opacity:0},{opacity:1}],70,dropAt+30,'linear');
+ const slide=(el,dx)=>animate(el,[{translate:dx+'px 0'},{translate:'0 0'}],spread,pace.spreadAt,'cubic-bezier(.25,.12,.45,1)');
+ [...hand.children].forEach((el,i)=>{
+  const origin=from.get(+el.dataset.v),left=el.offsetLeft-hand.offsetWidth/2;
+  if(!origin){
+   // 先保留原来 17 张牌的位置，再让出空位。点数栏也随牌距一起收窄。
+   const old=before.get(el),label=el.querySelector('.id');
+   slide(el,old.x-left);
+   slide(label,(old.label-label.offsetWidth)/2);
+   return
+  }
+  const dx=origin.x-hand.offsetLeft-left-handWidth/2,dy=origin.y-centerY;
+  // 飞行时三张牌在最上层，抵达后按手牌顺序叠放，露出牌头再一起落平。
+  animate(el,[{zIndex:i+1},{zIndex:i+1}],pace.toHand,0,'linear','none');
+  animate(el,[
+   {transform:'translate('+dx+'px,'+dy+'px) scale('+origin.w/handWidth+','+origin.h/height+')',easing:'cubic-bezier(.32,.52,.68,1)'},
+   {transform:raised,offset:pace.toHand/total},
+   {transform:raised,offset:dropAt/total,easing:'ease-in-out'},
+   {transform:'translateY(0)'}
+  ],total,0,'linear')
  });
- schedule(pace.toHand+2*pace.nearGap+pace.inspect,()=>{
-  showHand({incoming:sorted});
-  nodes.forEach((el,i)=>{
-   const ix=sorted.indexOf(bottom[i]),dest=handLeft(sorted)+ix*handSpan(sorted)+handWidth/2;
-   const dx=dest-800-(i-1)*132,dy=handY-312;
-   el.style.transform=waiting[i].transform;
-   el.getAnimations().forEach(a=>a.cancel());
-   motion(el,[waiting[i],{...at(dx*.89+(i-1)*2.53,waitY-312+73,1.34),offset:.53},
-    {...at(dx,dy-12,1.50),offset:.9},at(dx,dy,1.52,0)],pace.insert,i*pace.insertGap,'cubic-bezier(.41,.04,.31,1)','both')
-  });
-  schedule(pace.insert+2*pace.insertGap+16,finish)
- })
+ schedule(total,finish)
 }
 function collectBottom(){
  const target=ids[landlord],local=target===0;
@@ -157,7 +178,7 @@ function collectBottom(){
 
 function pulseAt(id,delay=0){
  const el=$('p'+id);
- motion(el.querySelector('.box'),[{boxShadow:'0 0 0 transparent'},{boxShadow:'0 0 0 5px #ffd268,0 0 42px #ffd862',offset:.34},{boxShadow:'0 0 0 transparent'}],560,delay);
+ motion(el.querySelector('.box'),[{boxShadow:'0 0 0 transparent'},{boxShadow:'0 0 0 5px var(--rim),0 0 42px var(--glare)',offset:.34},{boxShadow:'0 0 0 transparent'}],560,delay);
  motion(el.querySelector('.qty'),[{scale:'1'},{scale:'1.34',color:'#ffe473',offset:.3},{scale:'1'}],516,delay)
 }
 function handOff(){
@@ -240,9 +261,9 @@ function completeSeats(){
   }
   if(assist){
    const bud=$('p0').querySelector('.blueSkin');
-   const [x,y]=posCache[1];
+   const [x,y]=posCache[1],[homeX,homeY]=posCache[0];
    motion(bud,[
-     {translate:(x-46)+'px '+(y-658)+'px',scale:'1.84'},
+     {translate:(x-homeX+41)+'px '+(y-homeY+78)+'px',scale:'1.84'},
      {translate:'431px -371px',scale:'1.38',rotate:'-9deg',offset:.47},
      {translate:'0 4px',scale:'.92',rotate:'5deg',offset:.86},
      {translate:'0 0',scale:'1',rotate:'0deg'}
@@ -277,7 +298,7 @@ function rotateBidders(){
  exitMotion($('centerKit'),[{opacity:1,scale:'1'},{opacity:0,scale:'.55'}],320);
  const tags=all.map(i=>$('p'+i).querySelector('.role'));
  tags.forEach((el,i)=>{
-  const src=all[i],dst=all[(i+1)%4],xy=id=>[posCache[id][0],posCache[id][1]+(id===1?95:-95)];
+  const src=all[i],dst=all[(i+1)%4],xy=id=>[posCache[id][0],posCache[id][1]-66+$('p'+id).querySelector('.role').offsetTop];
   const [x,y]=xy(src),[xx,yy]=xy(dst),dx=xx-x,dy=yy-y;
   exitMotion(el,[{transform:'none'},{transform:'translate('+dx/2+'px,'+(dy/2+(i%2?70:-62))+'px) scale(1.06)'},{transform:'translate('+dx+'px,'+dy+'px)'}],830,0,'ease-in-out')
  });
@@ -293,24 +314,54 @@ function askDouble(){
  if(mine&&pick!==null)return chooseDouble(pick);
  schedule(mine?remaining:1380,()=>chooseDouble(mine?false:null),mine);render()
 }
+// 同一步更新实战总倍数和结算明细，避免从最后一手倒推连炸和春天。
+let roundFactors=[];
+function recordFactor(label,value){
+ roundFactors.push({label,value});
+ mult*=value
+}
+function seatFactor(seat,action){
+ return (seat===landlord?'地主':'农民')+' · '+nm[ids[seat]]+action
+}
+function applyDoubles(choices){
+ doubles=choices;
+ roundFactors=[];mult=1;
+ const score=high();
+ recordFactor(forcedLord?'连续不叫，默认 1 分':'地主叫 '+score+' 分',score);
+ // 以玩家视角排列加倍项，后续事件按实际出牌顺序追加。
+ for(const id of nm.keys()){
+  const seat=ids.indexOf(id);
+  if(seat>=0&&choices[seat])recordFactor(seatFactor(seat,'加倍'),2)
+ }
+}
+function commitPlay(m,animate=false){
+ Ddz.commit(p,m,landlord);
+ for(const bonus of [p.bonus,p.spring]){
+  if(!bonus)continue;
+  if(animate&&!reduced)queueBoost(bonus,mult);
+  recordFactor(bonus===p.spring?bonus:seatFactor(p.turn,'打出'+bonus),2)
+ }
+}
 function chooseDouble(yes){
  if(phase!=='double')return;
- doubles=ids.map((id,s)=>id===0&&yes!==null?yes:doubleAI(p.hands[s]));
- mult=2**doubles.filter(Boolean).length;phase='doubled';render();ping(523);schedule(1270,()=>nextTurn())
+ applyDoubles(ids.map((id,s)=>id===0&&yes!==null?yes:doubleAI(p.hands[s])));
+ phase='doubled';render();ping(523);schedule(1270,()=>nextTurn())
 }
 function openingPair(){
  const two=p.hands[landlord].filter(c=>c.value===26||c.value===25);
  const pair=p.legal.find(m=>m.name==='对子'&&m.high===6);
  return pair&&two.length===2?{...pair,cards:two}:p.choice
 }
+const aiThinkMs=1450;
 function nextTurn(deal=false){
  phase='play';proposal=null;sharedMs=null;sel.clear();moveDrag=null;hint=0;shownHint=null;
  if(p.actions===0&&ids[landlord]===2&&[0,1,2].includes(matchId))p.choice=openingPair();
  if(p.actions===1&&matchId===1&&p.turn!==landlord&&ids[p.turn]===1&&p.lead)p.choice=null;
  const mine=myMove();advice=makeAdvice();
  if(blueTurn())return propose(deal);
- const aiTime=matchId===8&&p.actions===sideExample.moves.length?8000:matchId===1&&p.actions===1?2450:1450;
- schedule(mine?(p.legal.length?18000:3200):aiTime,()=>move(mine?(p.lead?null:blueChoice()):blueChoice()),mine);render({deal});if(mine)ping(638)
+ const aiTime=matchId===8&&p.actions===sideExample.moves.length?8000:matchId===1&&p.actions===1?2450:aiThinkMs;
+ schedule(mine?(p.legal.length?18000:3200):aiTime,()=>move(mine&&p.lead?null:blueChoice()),mine);
+ partnerTurn();render({deal});if(mine)ping(638)
 }
 function move(m){
  if(phase!=='play'||(!m&&!p.lead))return;
@@ -321,8 +372,7 @@ function move(m){
   const positions=m.cards.map(c=>{const n=list.indexOf(c);return n*step+(n===list.length-1?handWidth:step)/2});
   origin=[left+(Math.min(...positions)+Math.max(...positions))/2,planning()||sel.size?736:768]
  }
- proposal=null;sel.clear();advice=null;shownHint=null;moveDrag=null;Ddz.commit(p,m,landlord);afterBlueMove(p.turn,m);
- if(p.bonus)mult*=2;if(p.spring)mult*=2;
+ proposal=null;sel.clear();advice=null;shownHint=null;moveDrag=null;endPartnerTurn();commitPlay(m,true);afterBlueMove(p.turn,m);
  phase='played';render();
  if(m){
    const el=document.querySelector('.latest');if(el){
@@ -337,6 +387,6 @@ function move(m){
    }
    ping(460,.08);ping(365,.1,.065)
  }else ping(253);
- if(p.bonus)note(p.bonus+'　倍数 ×'+mult);
- schedule(p.winner?1250:m?780:720,()=>{if(p.winner)return finish();Ddz.next(p,landlord);nextTurn()})
+ if(p.winner)return schedule(Math.max(p.spring?1100:345,boostTimeLeft()),finish);
+ schedule(m?780:720,()=>{Ddz.next(p,landlord);nextTurn()})
 }

@@ -1,93 +1,99 @@
 // 所有排名与队分都由四名成员的同一份记录计算。观战者没有分数转移。
 function saveRound(line,seats,lord,lordWins,call,factor,bonus=''){
  const previous=historyList.at(-1)?.totals||Array(4).fill(initialValue);
- const rest=idleOf(seats),unit=baseValue*call*factor*(lordWins?1:-1);
+ const rest=idleOf(seats),unit=baseValue*factor*(lordWins?1:-1);
  const delta=nm.map((_,id)=>id===rest?0:id===lord?unit*2:-unit);
  const totals=previous.map((v,id)=>v+delta[id]),sides=totalsOf(totals);
- const record={n:historyList.length+1,line:line.slice(),seats:seats.slice(),lord,lordWins,call,factor,bonus,rest,delta,totals,sides,teamGain:delta[0]+delta[1]};
+ const record={n:historyList.length+1,line:line.slice(),seats:seats.slice(),lord,lordWins,call,factor,bonus,base:baseValue,factors:roundFactors.slice(),rest,delta,totals,sides,teamGain:delta[0]+delta[1]};
  historyList.push(record);points=sides.slice();round=record.n;return record
 }
 // 单局原型的名望变化暂用示例值，金币由两名队员本局的变化相加。
 const fameStep=10;
-function finish(){
+function finish(resultPreview=false){
  if(phase!=='played'||!p.winner)return;
  const r=saveRound(initialIds,ids,ids[landlord],p.winner==='landlord',high(),mult,p.spring||'');
  const won=r.teamGain>0;
  r.fame=won?fameStep:-fameStep;
  r.outcome=r.lordWins?'地主方胜利':'农民方胜利';
  if(!practice&&appliedResult!==r){profileFame+=r.fame;appliedResult=r}
- lucky.settle(r);
  ping(won?523:349,.35);ping(won?659:294,.35,.15);ping(won?784:220,.55,.32);
+ // 独立的小蓝配合残局只演示出牌和倍数，保持原版结算。
+ if(resultPreview!==true && !(practice && isTeamDemo(example)))lucky.settle(r);
  announceWinner(r)
 }
-function announceWinner(r){
- const winners=ids.filter((id,k)=>(k===landlord)===r.lordWins);
- showFlow('outcome',`<section class="sideWin" role="status">
-  <div class="winBand"></div><div class="winFlare"></div>
-  <div class="winBody"><div class="sideHat">${winners.map(id=>dressed(id,r.lordWins)).join('')}</div>
-  <div class="victoryText">${branch}<b class="gild">${r.outcome}</b>${branch}</div>
-  <div class="winSide">${r.teamGain>0?'我方':'对方'}　·　${r.teamGain>0?'我 和 小蓝':nm[3]+' 和 小金'}</div></div>
- </section>`);
- root.classList.remove('inFlow');
- const el=$('journey').firstElementChild;
- motion(el.querySelector('.winBand'),[{scale:'0.02 0.04',opacity:0},{scale:'1 .04',opacity:1,offset:.4},{scale:'1 1'}],380);
- motion(el.querySelector('.winFlare'),[{scale:'.06',opacity:.15,rotate:'0deg'},{scale:'1.12',opacity:1,rotate:'13deg',offset:.29},{scale:'1.23',opacity:.36,rotate:'38deg'}],1700,75,'ease-out');
- motion(el.querySelector('.sideHat'),[{scale:'.36',translate:'0 70px',opacity:0},{scale:'1.1',translate:'0 -7px',opacity:1,offset:.74},{scale:'1',translate:'0 0'}],400,80,'ease-out');
- motion(el.querySelector('.victoryText'),[{opacity:0,scale:'1.55'},{opacity:1,scale:'.95',offset:.68},{scale:'1'}],365,178);
- riseIn(el.querySelector('.winSide'),250,420,18);
- if(!reduced)for(let i=0;i<24;i++){
-  const mote=document.createElement('i'),x=i%2?1:-1,y=Math.sin(i*3.7)*235;
-  mote.className='winDust';el.append(mote);
-  motion(mote,[{opacity:0,scale:'.24',translate:'0 0'},{opacity:1,offset:.29},{opacity:0,translate:x*(294+(i*97%400))+'px '+y+'px',scale:'1'}],780+i%6*115,105+i*13,'ease-out','both')
+const fameIcon=`<svg class="prizeIcon" viewBox="0 0 72 60" aria-hidden="true">
+ <defs>
+ <linearGradient id="fameFace" x2=".2" y2="1"><stop stop-color="#55b1ff"/><stop offset=".44" stop-color="#2670d7"/><stop offset="1" stop-color="#173b92"/></linearGradient>
+ <linearGradient id="starGold" x2=".12" y2="1"><stop stop-color="#fffbc1"/><stop offset=".4" stop-color="#ffde66"/><stop offset="1" stop-color="#e6880c"/></linearGradient>
+ </defs>
+ <path fill="url(#fameFace)" stroke="#fff" d="M20 16 1 12l7 13 16 5M21 30 7 27l9 12 13 2M52 16l19-4-7 13-16 5M51 30l14-3-9 12-13 2"/>
+ <path fill="url(#fameFace)" stroke="url(#starGold)" stroke-width="3" d="M36 3 58 12 54 41Q49 49 36 56 23 49 18 41L14 12Z"/>
+ <path fill="url(#starGold)" stroke="#ffdfa1" d="m36 15 4.3 9.1L51 25.6l-7.5 7.3 1.7 10.4L36 38l-9.2 5.3 1.7-10.4-7.5-7.3 10.7-1.5Z"/>
+</svg>`;
+const goldIcon=`<svg class="prizeIcon" viewBox="0 0 64 60" aria-hidden="true">
+ <circle cx="32" cy="31" r="26" fill="#d57908"/><circle cx="32" cy="29" r="26" fill="url(#goldEdge)" stroke="#ec9b0c" stroke-width="1.5"/>
+ <circle cx="32" cy="29" r="20" stroke="#fff3a1" stroke-width="2" fill="#ffb619"/>
+ <path fill="#fff5aa" stroke="#e1840d" stroke-width="1.7" d="M32 14 42 29 32 44 22 29Z"/>
+</svg>`;
+function factorPanel(r){
+ const rows=r.factors.map(({label,value})=>'<li><span>'+label+'</span><b>× '+num(value)+'</b></li>').join('');
+ return `<aside id="factorPanel" aria-label="倍数说明" hidden>
+  <strong>倍数说明</strong><ul tabindex="0">${rows}</ul>
+  <footer>总倍数<b>${num(r.factor)} 倍</b></footer></aside>`
+}
+function toggleFactors(open){
+ const panel=$('factorPanel'),trigger=$('factorTrigger');
+ if(!panel||!trigger)return;
+ panel.hidden=!open;
+ trigger.setAttribute('aria-expanded',String(open));
+ if(open){
+  const rows=panel.querySelector('ul');
+  rows.scrollTop=0;
+  rows.tabIndex=rows.scrollHeight>rows.clientHeight?0:-1;
+  motion(panel,[{opacity:0,scale:'.95'},{opacity:1,scale:'1'}],145)
  }
- motion(el,[{opacity:1},{opacity:0}],195,1650,'ease-in','both');
- schedule(reduced?700:1850,()=>resultPage(r))
 }
-const cupIcon=`<svg class="prizeIcon" viewBox="0 0 54 54" aria-hidden="true"><path d="M14 11H5Q5 28 21 29M40 11H49Q49 28 33 29" stroke="#e99728" fill="none" stroke-width="5" stroke-linecap="round"/><path fill="url(#goldEdge)" stroke="#ca7219" stroke-width="1.5" d="M13 6H41Q41 28 30 33V41L40 44V48H14V44L24 41V33Q13 28 13 6Z"/><path fill="#fffbd0" d="M27 10L30 16L37 17L32 22L33 28L27 25L21 28L22 22L17 17L24 16Z"/></svg>`;
-const goldIcon=`<svg class="prizeIcon" viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="28" r="22" fill="#c26b18"/><circle cx="27" cy="25" r="22" fill="url(#goldEdge)" stroke="#e88b12" stroke-width="1.3"/><circle cx="27" cy="25" r="16" stroke="#fff2aa" stroke-width="2.5" fill="#f39a20"/><path fill="#ffed86" d="M27 11L38 25L27 39L16 25Z"/></svg>`;
-function teamLine(r,ours){
- const people=ours?[0,1]:[3,2],sign=ours?1:-1,won=r.teamGain*sign>0;
- const boss=people.includes(r.lord);
- const icon=id=>'<span class="roundPic"><i class="portrait '+art[id]+'"></i></span>';
- return `<div class="teamLine ${ours?'ours':'theirs'} ${won?'gained':'lost'}" role="listitem">
- <div class="teamIdent"><div class="duoFaces">${people.map(icon).join('')}</div>
- <div class="pairNames"><div><strong>${ours?'我方':'对方'}</strong><span>${boss?'地主方':'农民方'}</span></div><small>${people.map(id=>nm[id]).join(' · ')}</small></div></div>
- <b class="teamFame" aria-label="名望变化">${signed(sign*r.fame)}</b><b class="teamCoin" aria-label="金币变化">${signed(sign*r.teamGain)}</b></div>`
-}
-function resultPage(r){
- const won=r.teamGain>0;
- showFlow('result',`<section class="teamEnd ${won?'won':'lostGame'}" aria-label="队伍结算">
+function resultMarkup(r){
+ const won=r.teamGain>0,score=signed(r.teamGain);
+ return `<section class="teamEnd ${won?'won':'lostGame'}" aria-label="本局结算">
  <div class="summaryCard">
- <div class="endScene"><div class="sceneArt"></div><div class="endTitle">${branch}<b>${won?'胜利':'失败'}</b>${branch}</div></div>
- <section class="reportBlock"><header><strong>队伍结算</strong><span>${r.outcome}</span></header>
- <div class="headLine"><span>对局队伍</span><span>${cupIcon}名望</span><span>${goldIcon}金币</span></div>
- <div role="list" class="teams">${teamLine(r,true)}${teamLine(r,false)}</div>
- </section></div>
- <div class="luckyReceipt"><div id="earned9" hidden></div><div id="lcLine"></div></div>
- <div id="lcActions" class="endButtons">${gem('home','回馆','ink')}${gem('match','重新匹配')}</div>
- ${feedback.length?btn('feedback','配合记录','endReview'):''}</section>`);
- root.classList.remove('inFlow');
- const box=$('journey');
- motion(box.querySelector('.summaryCard'),[{opacity:0,scale:'.95',translate:'0 33px'},{opacity:1,scale:'1',translate:'0 0'}],310);
- box.querySelectorAll('.teamLine').forEach((el,i)=>riseIn(el,245,150+i*105,16));
- riseIn(box.querySelector('.endButtons'),275,315,18);
- lucky.presentRound(r)
+  <div class="endScene" aria-hidden="true"><div class="sceneArt"></div></div>
+  <section class="reportBlock">
+   <header><i></i><strong>${won?'胜利':'失败'}</strong><i></i></header>
+   <div class="rewardLine"><span>${fameIcon}</span>牌馆名望<b class="teamFame">${signed(r.fame)}</b></div>
+   <div class="rewardLine"><span>${goldIcon}</span>金币<b class="teamCoin">${score}</b></div>
+   <div class="roundStats">
+    <div>底分<b>${num(r.base)}</b></div>
+    <button type="button" id="factorTrigger" data-a="factors" aria-controls="factorPanel" aria-expanded="false" aria-label="总倍数 ${num(r.factor)} 倍，查看倍数说明">总倍数<b>${num(r.factor)} 倍<i aria-hidden="true">!</i></b></button>
+    <div>我方得分<b class="myScore">${score}</b></div>
+   </div>
+  </section>
+ </div>
+ ${factorPanel(r)}
+ ${lucky.hasSettlement(r)?'<div class="luckyReceipt"><div id="earned9" hidden></div><div id="lcLine"></div></div>':''}
+ <div id="lcActions" class="endButtons">${btn('home','结束攻擂','leaveArena')}${btn('match','继续攻擂','retryArena')}</div>
+ <canvas id="reel" width="1600" height="900" aria-hidden="true"></canvas>
+ </section>`
 }
 
 function previewEnd(positive){
  // 演示栏沿用实际的结算流程，示例牌局不写入名望。
- begin(6,{line:[2,0,3],snapshot:exampleHand()});
+ begin(6,{line:[1,3,0],snapshot:exampleHand()});
  root.getAnimations({subtree:true}).forEach(a=>a.cancel());$('flight').replaceChildren();
- bids=[1,3,null];landlord=1;exchange=-1;practice=true;initTable();
- doubles=[true,false,true];mult=4;
+ bids=[1,2,0];landlord=1;exchange=-1;practice=true;initTable();
+ applyDoubles([false,true,true]);
  for(let n=0;n<160&&!p.winner;n++){
-  const favoured=(p.turn===landlord)===positive;
-  let m=favoured?p.legal[0]:p.lead?null:p.legal.find(x=>x.name==='单张');
-  Ddz.commit(p,m||null,landlord);if(p.bonus||p.spring)mult*=2;
+  // 两方先各出过牌，再演示指定一方走完，避免额外触发春天或反春。
+  const opening=p.counts[landlord]<2;
+  const favoured=(p.turn!==landlord)===positive;
+  // 开头地主领出小牌，农民跟牌，地主收回牌权。
+  const shouldPlay=!p.lead||(opening?(p.turn===landlord||p.lead.seat===landlord):favoured);
+  const m=shouldPlay&&p.legal.find(x=>opening||!favoured?x.name==='单张':!bomb(x));
+  commitPlay(m||null);
   if(!p.winner)Ddz.next(p,landlord)
  }
  if(!p.winner)throw Error('对局演示未结束');
- phase='played';render();finish()
+ phase='played';render();finish(true)
 }
 function prefDrop(id,label,labels,sel){
  return '<select class="sceneSel alt" id="'+id+'" aria-label="'+label+'">'+labels.map(([k,t])=>'<option value="'+k+'" '+(String(k)===String(sel)?'selected':'')+'>'+t+'</option>').join('')+'</select>'
@@ -115,7 +121,7 @@ function matchClassic(){
 function goDesk(){
  if(view!=='classic')return;
  const demo=coinMode==='defend';
- begin(6,{keep:true,line:matchedLine,snapshot:demo?exampleHand():null,example:demo?'fig':''})
+ begin(6,{keep:true,line:matchedLine,snapshot:demo?exampleHand():null,example:demo?'fig':''});lucky.starSeat()
 }
 let introPaint=()=>{};
 function match(forced=''){
@@ -123,17 +129,20 @@ function match(forced=''){
  return arenaMatch(forced)
 }
 function drawDock(){
+ const matching=['classic','versus','toss','locked','clash'].includes(view);
+ $('dock').classList.toggle('matching',matching);
  lucky.refresh();
- const menuList=[['','演示场景'],['fig','我次叫 · 自由叫分'],['boss','我当地主 · 托管'],['toBlue','小蓝接牌'],['toMe','我接牌'],['toRed','我交牌后观战'],['blueLord','小蓝当地主'],['middle','对方次叫当地主'],['myLead','我首叫'],['myLast','我末叫'],['redeal','全员不叫'],['threePass','连续三轮不叫'],['s3','地主出牌 · 托管'],['s7','帮小蓝改牌'],['s8','农民出牌'],['winDemo','结算 · 我方胜利'],['lossDemo','结算 · 我方失败'],['original','竞技场匹配'],...lucky.scenes];
+ const menuList=[['','演示场景'],['fig','我次叫 · 自由叫分'],['boss','我当地主 · 托管'],['toBlue','小蓝接牌'],['toMe','我接牌'],['toRed','我交牌后观战'],['blueLord','小蓝当地主'],['middle','对方次叫当地主'],['myLead','我首叫'],['myLast','我末叫'],['redeal','全员不叫'],['threePass','连续三轮不叫'],['s3','地主出牌 · 托管'],['s7','帮小蓝改牌'],['s8','农民出牌'],...teamDemos,['winDemo','结算 · 我方胜利'],['lossDemo','结算 · 我方失败'],['original','竞技场匹配'],...lucky.scenes];
  const pre=['home','versus','toss','locked','clash','classic'].includes(view);
  const settings=pre?prefDrop('coinMode','抛币结果',[['defend','对方先叫'],['attack','我方先叫'],['random','随机抛币']],coinMode)+prefDrop('leadMode','我方先叫时首发',[[0,'本人首发'],[1,'小蓝首发']],leadMode):'';
  const controls=!view?btn('again',icon('again',21)+'重来')+btn('manual',manual&&matchId!==7?'手动 · 不限时':'倒计时',manual&&matchId!==7?'on':'',matchId===7):'';
  const paused=btn('pause',icon(hold?'play':'pause',20)+(hold?'继续':'暂停'),hold?'on':'',['result','home'].includes(view));
- $('dock').innerHTML=btn('match',icon('play',20)+'匹配入场','gold')+lucky.shortcuts(pre)+settings+prefDrop('jump','跳转到演示场景',menuList,'')+(pre?'':btn('boss','我当地主',example==='boss'?'on':'')+btn('toBlue','小蓝接牌',example==='toBlue'?'on':'')+btn('blueLord','小蓝地主',example==='blueLord'?'on':''))+'<span class="filler"></span>'+controls+paused+btn('rate',rate+'×')+btn('less',icon('full',22),'',false,'aria-label="隐藏演示栏"')
+ $('dock').innerHTML=btn('match',icon('play',20)+'匹配入场','gold')+lucky.shortcuts(pre&&!matching)+settings+prefDrop('jump','跳转到演示场景',menuList,'')+(pre?'':btn('boss','我当地主',example==='boss'?'on':'')+btn('toBlue','小蓝接牌',example==='toBlue'?'on':'')+btn('blueLord','小蓝地主',example==='blueLord'?'on':''))+'<span class="filler"></span>'+controls+paused+btn('rate',rate+'×')+btn('less',icon('full',22),'',false,'aria-label="隐藏演示栏"')
 }
 function menu(){
  const bidding=sealed();
  const current=bidding?fullOrder(ids).map((id,i)=>chips[i]+' '+nm[id]).join('　'):inOrder()?Array.from({length:3},(_,j)=>nm[afterPick()[(j+landlord)%3]]).join(' → '):orderList();
- dialog('menu','对局菜单','<p class="goldtext">'+(bidding?'':'出牌顺序　')+current+'</p><div class="modes">'+[['fig','我次叫'],['boss','我当地主'],['middle','对方次叫'],['myLast','我末叫'],['toBlue','小蓝接牌'],['toMe','我接牌'],['myLead','我首叫'],['toRed','我交牌'],['blueLord','小蓝地主'],['threePass','三轮不叫'],['skin','牌桌换装'],['help','对局规则']].map(([a,t])=>minor(a,t,example===a?'on':'')).join('')+'</div><div class="row">'+minor('less',less?'显示演示栏':'收起演示栏')+minor('again','重开这局')+minor('match','重新匹配')+minor('rate','速度 '+rate+'×')+'</div><div class="row">'+action('close','继续比赛','hot')+'</div>')
+ const control=farmerControl()?action('auto',icon(auto?'human':'bot',27)+(auto?' 接管':' 托管'),auto?'hot':''):'';
+ dialog('menu','对局设置','<p class="goldtext">'+(bidding?'':'出牌顺序　')+current+'</p><div class="modes">'+[['fig','我次叫'],['boss','我当地主'],['middle','对方次叫'],['myLast','我末叫'],['toBlue','小蓝接牌'],['toMe','我接牌'],['myLead','我首叫'],['toRed','我交牌'],['blueLord','小蓝地主'],['threePass','三轮不叫'],['skin','牌桌换装'],['help','对局规则']].map(([a,t])=>minor(a,t,example===a?'on':'')).join('')+'</div><div class="row">'+minor('less',less?'显示演示栏':'收起演示栏')+minor('again','重开这局')+minor('match','重新匹配')+minor('rate','速度 '+rate+'×')+'</div><div class="row">'+control+action('close','继续比赛','hot')+'</div>')
 }
 

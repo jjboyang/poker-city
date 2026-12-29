@@ -1,0 +1,94 @@
+#journey[data-step="outcome"] .luckyReceipt {visibility:hidden}
+/* 升档演示和普通奖项分组，两个入口固定在模式选择下方。 */
+#lc .rankPreviews {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 17px;
+  margin: 0 0 15px;
+}
+#lc .rankPreviews button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  height: 81px;
+  font-size: 32px;
+  font-weight: 900;
+}
+#lc .rankPreviews i {
+  width: 0;
+  height: 0;
+  border-block: 11px solid transparent;
+  border-left: 17px solid currentColor;
+}
+#lc .rankPair {position:relative;width:72px;height:60px}
+#lc .rankPair img {position:absolute;filter:drop-shadow(0 2px 3px #00102c8c)}
+#lc .rankPair img:first-child {left:1px;top:11px;transform:rotate(-15deg)}
+#lc .rankPair img:last-child {right:1px;top:3px;transform:rotate(7deg)}
+#lc .rankPreviews button:hover {filter:brightness(1.12)}
+#lc .rankPreviews button:active {transform:scale(.97)}
+#lc .lcBox.motionLab {padding-block:23px}
+#lc .lcBox.motionLab:not(.bonus7) .lcTile {min-height:132px}
+#lc .motionLab .lcFlex {margin-top:18px}
+
+/* 隐藏占位时保留准确布局，落点按实际牌背尺寸计算。 */
+#lcLine.rankIncoming {opacity:0}
+#lcLine .rankName {position:relative;white-space:nowrap}
+#lcLine[data-tier="1"] {--rank-light:#83deff;--rank-ink:#d6f5ff}
+#lcLine[data-tier="2"] {--rank-light:#ffba32;--rank-ink:#fff0ac}
+@media (prefers-reduced-motion:no-preference) {
+  #lcLine.rankLanded img {
+    animation: rankCatch .46s ease-out, rankGlow 1s .46s ease-in-out 3;
+  }
+  #lcLine.rankLanded .rankName {
+    color:transparent;
+    background:linear-gradient(115deg,#ffdc84 32%,var(--rank-ink) 43%,white 50%,var(--rank-ink) 56%,#ffdc84 66%);
+    background-size:350% 100%;
+    background-clip:text;
+    -webkit-background-clip:text;
+    animation: rankLift .62s ease-out, rankSheen .82s .07s ease-in-out;
+  }
+  #lcLine.rankLanded .rankArrows {
+    position:absolute;
+    opacity:0;
+    right:-18px;
+    top:50%;
+    width:15px;
+    height:18px;
+    filter:drop-shadow(0 0 4px #2ffeae);
+    animation: rankRise .60s .08s ease-out 2;
+  }
+  #lcLine.rankLanded .rankArrows::before,#lcLine.rankLanded .rankArrows::after {
+    content:"";position:absolute;left:0;top:0;width:100%;height:11px;
+    background:linear-gradient(#d8ffbc,#54ffa8);
+    clip-path:polygon(50% 0,100% 55%,100% 100%,50% 51%,0 100%,0 55%);
+  }
+  #lcLine.rankLanded .rankArrows::after {top:8px}
+  #lcLine.rankLanded .lcTrack {animation: rankMeter .72s ease-out}
+  #lcLine.rankLanded .clock9 {animation: rankTime .86s .12s ease-out}
+  #lcLine.rankRenewed .clock9 {animation: rankTime .58s ease-out}
+}
+@keyframes rankCatch {
+  0% {transform:scale(1)}
+  32% {transform:scale(1.30);filter:brightness(1.28) drop-shadow(0 0 15px var(--rank-light))}
+  67% {transform:scale(.96)}
+  100% {transform:scale(1);filter:drop-shadow(0 0 4px var(--rank-light))}
+}
+@keyframes rankGlow {
+  0%,100% {filter:drop-shadow(0 0 1px transparent)}
+  47% {filter:brightness(1.10) drop-shadow(0 0 9px var(--rank-light))}
+}
+@keyframes rankSheen {from{background-position:100% 50%}to{background-position:0% 50%}}
+@keyframes rankLift {0%,100% {transform:translateY(0)} 40% {transform:translateY(-6px)}}
+@keyframes rankRise {
+  0% {opacity:0;transform:translateY(5px)}
+  25%,55% {opacity:1}
+  100% {opacity:0;transform:translateY(-25px)}
+}
+@keyframes rankMeter {
+  0% {opacity:.55;transform:scaleX(.96)}
+  38% {opacity:1;box-shadow:0 0 13px var(--rank-light);border-color:var(--rank-ink)}
+}
+@keyframes rankTime {
+  26% {color:#fff3a1;text-shadow:0 0 10px #ffae36;transform:scale(1.09)}
+}

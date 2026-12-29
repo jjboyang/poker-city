@@ -29,7 +29,7 @@
 }
 #lcEntry small {
   position: absolute;
-  top: 92%;
+  top: calc(100% + 2px);
   left: 50%;
   translate: -50%;
   padding: 3px 10px;
@@ -41,9 +41,22 @@
   white-space: nowrap;
 }
 #lcEntry[data-place='home'] {
-  left: 1416px;
-  top: 46px;
-  scale: 1.26;
+  left: auto;
+  right: 49px;
+  top: 20px;
+  width: 120px;
+  height: 110px;
+  display: grid;
+  place-items: center;
+}
+#lcEntry[data-place='home'] canvas {
+  width: 90px;
+  height: 90px;
+}
+#lcEntry[data-place='home'] small {
+  top: 102px;
+  font-size: 19px;
+  font-variant-numeric: tabular-nums;
 }
 #lcEntry[data-place='final'] {
   left: 27px;
@@ -236,20 +249,10 @@
   border-color: #ffda69;
 }
 .lcPill {
-  border-radius: 50px;
   min-width: 185px;
   min-height: 64px;
   padding: 12px 28px;
-  background: linear-gradient(#408ae0, #144baf);
-  border: 2px solid #94cef6;
-  box-shadow: 0 5px #052561;
   font-size: 26px;
-}
-.lcPill.hot {
-  background: linear-gradient(#fff9af, #ffc53a, #fc8b0e);
-  color: #542c10;
-  border-color: #fff99e;
-  box-shadow: 0 5px #a65309;
 }
 .lcPill:disabled,
 .lcTile:disabled {
@@ -371,56 +374,57 @@
   backdrop-filter: none;
 }
 #lc .lcBox {
-  border: 1.5px solid #c6dfff57;
-  border-radius: 39px;
-  background: radial-gradient(ellipse at 50% -15%, #304e83, #122343 72%);
-  box-shadow: 0 30px 70px #0004;
+  border: 3px solid #abd6ff;
+  border-radius: 32px;
+  background: radial-gradient(ellipse at top, #245b9e, #102f64 55%, #061a3c);
+  box-shadow:
+    0 18px 62px #000a,
+    inset 0 0 0 4px #0b2651,
+    inset 0 0 0 6px #88bffa77,
+    inset 0 12px 40px #7bcfff32;
 }
 #lc .lcBox h2 {
-  font-size: 42px;
-  color: #ffebbc;
-  text-shadow: none;
-  letter-spacing: 1px;
+  font-size: 43px;
+  font-weight: 1000;
+  color: #ffe296;
+  letter-spacing: 2px;
+  text-shadow:
+    0 3px #70431d,
+    0 5px 7px #061632;
+  transform: skewX(-6deg);
 }
 #lc .lcBox .lcX {
-  width: 58px;
-  height: 58px;
-  line-height: 48px;
-  top: 18px;
-  right: 23px;
-  color: #ccdcff;
-  background: #ffffff12;
+  width: 56px;
+  height: 56px;
+  top: 21px;
+  right: 25px;
+  color: #f2faff;
+  background: #082350ab;
+  border: 2px solid #a5cdf5ab;
+  text-shadow: none;
   box-shadow: none;
-  border: none;
-  font-size: 40px;
+  font-size: 43px;
+  z-index: 2;
 }
 #lc .lcBox .lcTile {
-  background: #c2ddff0e;
-  border: 1px solid #bedfff25;
-  border-radius: 22px;
-  box-shadow: none;
+  background: linear-gradient(155deg, #245492, #123569);
+  border: 2px solid #86bffe94;
+  border-radius: 18px;
+  box-shadow:
+    inset 0 1px 0 #ffffff52,
+    0 5px 10px #02153444;
   transition:
-    transform 0.2s,
-    background 0.2s;
+    transform 0.16s,
+    filter 0.16s;
 }
 #lc .lcBox .lcTile:hover {
-  background: #8eb8ff33;
+  border-color: #ffeaa3;
   transform: translateY(-3px);
+  filter: brightness(1.1);
 }
 #lc .lcBox .lcTile span {
   font-size: 21px;
   color: #b5c8e8;
-}
-#lc .lcBox .lcPill {
-  color: #f7f7ff;
-  border: 0;
-  box-shadow: none;
-  background: #c4deff1c;
-  text-shadow: none;
-}
-#lc .lcBox .lcPill.hot {
-  color: #4a2008;
-  background: linear-gradient(#fff29d, #ffb832);
 }
 #lc .lcBox .lcSub {
   font-size: 20px;
@@ -456,7 +460,7 @@
   background: #0817346b;
   padding: 8px 32px;
   font-size: 26px;
-  border-radius: 18px;
+  border-radius: 40px;
   border: 2px solid transparent;
 }
 #lc .bonus7 .tier7.on {
@@ -478,10 +482,10 @@
   --shine: #ee8835;
   width: 930px;
   padding: 42px 30px 55px;
-  background: radial-gradient(ellipse at 50% 52%, #50449c, #13143be8 69%);
+  background: radial-gradient(ellipse at 50% 52%, #2d66ab, #091e44 69%);
   border: 2px solid var(--shine);
   box-shadow:
-    0 0 70px #39277e82,
+    0 0 70px #10347582,
     inset 0 0 44px #7c82ff22;
   isolation: isolate;
   overflow: hidden;
@@ -639,28 +643,6 @@
   transform: translateY(9px);
 }
 
-#owner8 {
-  position: absolute;
-  right: 32px;
-  top: 20px;
-  display: flex;
-  align-items: center;
-  gap: 15px;
-  pointer-events: none;
-  border: 2px solid #ffdb9280;
-  background: linear-gradient(115deg, #142548f5, #120d28cb);
-  box-shadow: 0 6px 20px #09021f5c;
-  border-radius: 29px;
-  color: #ffedbb;
-  padding: 8px 19px 8px 8px;
-  animation: arrival8 0.35s ease-out;
-}
-@keyframes arrival8 {
-  from {
-    transform: translateX(60px);
-    opacity: 0;
-  }
-}
 .icon8 {
   display: grid;
   place-items: center;
@@ -719,28 +701,34 @@
   font-size: 23px;
   padding-right: 14px;
 }
+/* 攻击和偷袭的右下角接管按钮。 */
+#lcMask #delegate8 {
+  position:absolute;right:57px;top:757px;width:296px;height:97px;
+  border-radius: 52px;
+  display:flex;align-items:center;justify-content:center;gap:13px;
+  font:900 34px/1 'PingFang SC','Microsoft YaHei',sans-serif;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+}
+#lcMask #delegate8:focus-visible {outline:4px solid white;outline-offset:6px}
+#lcMask #delegate8:active {transform:translateY(2px)}
+#delegate8 span {
+  background:conic-gradient(var(--ink,#74ffce) var(--left,100%),#536989 0);
+  border-radius:50%; display:grid;place-items:center;width:64px;height:64px;
+}
+#delegate8 b {
+  border-radius:50%;background:#0d1e3e;width:52px;height:52px;
+  color:#fff;display:grid;place-items:center;font:900 32px/1 Arial;
+}
 #lcMask #holdButton8 {
   position: absolute;
   left: 50%;
+  top: 745px;
   translate: -50% 0;
-  top: 727px;
-  width: 451px;
-  height: 106px;
-  border-radius: 56px;
-  border: 4px solid #fff7b2;
-  box-shadow:
-    0 9px #8d4e0e,
-    0 17px 0 #432409aa,
-    0 16px 43px #000b,
-    inset 0 3px 5px #fff8;
-  background: linear-gradient(#baff64, #74ea25 44%, #43c312 50%, #26a40d);
-  font:
-    1000 46px 'PingFang SC',
-    sans-serif;
-  color: white;
-  text-shadow:
-    0 4px #137410,
-    2px 2px 7px #256b0e;
+  width: 480px;
+  height: 120px;
+  border-radius: 62px;
+  font: 900 46px/1 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  -webkit-tap-highlight-color: transparent;
   letter-spacing: 3px;
   touch-action: none;
   -webkit-touch-callout: none;
@@ -765,10 +753,50 @@
   }
 }
 #lcMask #holdButton8.taking8 {
-  background: linear-gradient(#ffda70, #ff9e26 45%, #ff8819 50%, #fa5607);
-  text-shadow: 0 4px #962700;
-  transform: translateY(6px) scale(0.98);
+  transform: translateY(5px) scale(.98);
 }
+/* 方向提示仍由红绿两种状态色区分。 */
+#lcMask #holdButton8[data-beat='warn'],
+#lcMask #holdButton8[data-beat='watch'] {
+  background: linear-gradient(#ffbd6f, #ff6044 40%, #dd1e38 80%, #ff4444);
+  box-shadow:
+    0 6px #890e2d,
+    inset 0 3px #ffedc188,
+    0 0 42px #ff523388;
+  color: #fff;
+  border-color: #fff1ae;
+  text-shadow: 0 3px #9c1e24;
+}
+#lcMask #holdButton8[data-beat='watch'] {
+  background: linear-gradient(#ad3353, #6c1231);
+  color: #ffeedd;
+  border-color: #ff8a87;
+  box-shadow:
+    0 5px #420c28,
+    0 0 28px #ff134365;
+}
+#lcMask #holdButton8[data-beat='go'] {
+  background: linear-gradient(#abffdb, #35e4b6 40%, #06bfaf 74%, #3af5c8);
+  border-color: #ccfff1;
+  color: #05463e;
+  text-shadow: 0 2px #adffed;
+  box-shadow:
+    0 6px #056b68,
+    0 0 33px #28f9c57a;
+}
+#lcMask #holdButton8:focus-visible {
+  outline: 4px solid white;
+  outline-offset: 9px;
+}
+#lcMask #holdButton8[data-beat='watch']:after {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  #lcMask #holdButton8:after {
+    animation: none;
+  }
+}
+
 #lc .lcBox.compare8 {
   width: 1220px;
   padding: 34px 46px;
@@ -893,14 +921,6 @@
   touch-action: none;
   user-select: none;
   -webkit-touch-callout: none;
-}
-#owner8 {
-  transition: opacity 0.17s ease;
-  transform: scale(0.89);
-  transform-origin: right top;
-}
-#owner8.fade9 {
-  opacity: 0;
 }
 #dock.lcBusy {
   opacity: 0;
@@ -1138,9 +1158,6 @@
   width: 1180px;
 }
 #lc .compare8 .method8 .lcPill.hot {
-  background: linear-gradient(#fcff9c, #a7f72d 18%, #54c508);
-  box-shadow: 0 5px #2d7805;
-  color: #204011;
   min-width: 215px;
 }
 #lc .compare8 .method8 .lcPill {

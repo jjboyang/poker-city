@@ -31,15 +31,15 @@
 .dsSeat .cap{transform:scale(1.03);top:-6px;left:57%}
 .dsSeat .pal{transform:scale(-.81,.81);top:0;left:44%}
 .dsSeat .foe{transform:scale(-.78,.78);top:1px;left:50%}
-.dsSeat .who{position:absolute;bottom:1px;left:2px;right:2px;height:39px;border-radius:0 0 16px 16px;display:grid;place-items:center;background:linear-gradient(#fff2,#fff0 45%,#0002),linear-gradient(var(--fill),var(--under));font-size:28px;line-height:1;letter-spacing:1px;border-top:1px solid #fff9;text-shadow:0 2px 3px #001236b3}
+.dsSeat .who{position:absolute;left:0;right:0;top:135px;height:34px;z-index:5;display:grid;place-items:center;white-space:nowrap;color:white;font-size:26px;font-weight:800;line-height:1.2;letter-spacing:1px;text-shadow:0 2px 3px #0a2045,0 0 7px #08235288}
 .dsSeat .role{position:absolute;top:-52px;left:50%;translate:-50% 0;height:45px;min-width:115px;display:flex;justify-content:center;align-items:center;background:linear-gradient(#fff,#fff6d4 63%,#ffe5ab);border:2.5px solid #f6bd56;box-shadow:0 3px 5px #15294959,inset 0 0 0 1px white;border-radius:12px;font-size:31px;line-height:1;padding:0 12px 3px;color:var(--tone);letter-spacing:2px;white-space:nowrap;font-weight:900;-webkit-text-stroke:.6px;text-shadow:0 1px 1px #fff}
-.dsSeat.top .role{top:139px}
+.dsSeat .role.idle{gap:4px;padding-inline:9px;font-size:28px}
+.dsSeat .role.idle svg{margin-top:2px}
 .dsSeat .role.idle,.dsSeat .role.rest{background:linear-gradient(#e7f4ff,#c5deff);border-color:#aecfef;color:var(--tone)}
 .dsSeat .role.rest{background:#203b60af;color:#dfedff;font-size:26px;border-color:#c1dfef96;text-shadow:0 1px 3px #163563;box-shadow:0 2px 5px #15284920}
 .dsSeat .role.land{background:linear-gradient(#fff9a8,#ffc043);border-color:#fff0a0;color:#913b05;box-shadow:0 0 15px #ffd05e7a,0 3px 5px #15284960}
 .dsSeat .role.farm{background:var(--tone);color:white;text-shadow:0 2px 3px #0619387f;border-color:var(--rim);box-shadow:0 3px 5px #15284959}
 .dsSeat .box.look{filter:saturate(.6) brightness(.85)}
-.dsSeat .box.lit{border-color:#fff7b3;box-shadow:0 0 0 4px #ffa52b,0 0 21px 4px #ffd049aa,0 0 48px #ffbf2966,inset 0 0 0 2px white}
 .dsSeat .box.lit:after{content:'';position:absolute;inset:-8px;background:linear-gradient(116deg,transparent 26%,#fff7 49%,transparent 72%);animation:sheen 2.6s ease-in-out infinite;pointer-events:none}
 @keyframes sheen{0%,63%{transform:translateX(-110%)}95%,100%{transform:translateX(110%)}}
 .dsSeat .qty{position:absolute;width:46px;height:59px;display:grid;place-items:center;background:linear-gradient(155deg,#93c5f4,#4f8ed2 48%,#245599);border:2px solid #bedaff;box-shadow:0 0 0 2px #224679,inset 0 0 0 2px #5082b7,0 3px 5px #12235170;border-radius:6px;font:900 30px Arial,sans-serif;letter-spacing:-1px;text-shadow:0 2px 3px #173760;top:45px;left:169px}
@@ -60,10 +60,12 @@
 #game .clock.urgent{color:#ce2020}
 #game #centerKit{position:absolute;z-index:3;left:800px;top:312px;translate:-50% -50%;display:flex;gap:12px;perspective:1200px;pointer-events:none;padding:11px 13px;background:#15284868;border-radius:17px;box-shadow:0 1px 1px #f4faff47,inset 0 1px 4px #00133050}
 #game #centerKit:empty{display:none}
-.kpiece{width:120px;height:168px;position:relative;transform-style:preserve-3d}
+.kpiece{--span:65px;width:120px;height:168px;position:relative;transform-style:preserve-3d}
 .kpiece .sideB,.kpiece .card{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .kpiece .sideB,.packet{display:block;border-radius:12px;background:var(--backImage) center/100% 100% no-repeat;box-shadow:0 4px 7px #0c1b3c6b,inset 0 0 0 2px #e3faff}
-.kpiece .card{transform:rotateY(180deg);--span:65px}
+.kpiece .card{transform:rotateY(180deg)}
+.kpiece.toHand .card{inset:50% auto auto 50%;translate:-50% -50%;width:var(--handWidth);height:var(--handHeight);transform:rotateY(180deg) scale(calc(120 / 182),calc(168 / 259))}
+.kpiece.toHand .card:after{display:none}
 .kpiece.revealed{transform:rotateY(180deg)}
 .kpiece .id{left:1px;top:8px}
 .kpiece .card:not(.joker) .rank{font-size:60px}
@@ -72,16 +74,16 @@
 .kpiece .joker .pip{font-size:29px}
 .kpiece .card:not(.joker):after,#hand .card:not(.joker):before{content:attr(data-suit);position:absolute;bottom:6%;right:8%;font:900 54px/1 "DejaVu Sans","Times New Roman",serif;color:inherit}
 #game #hand{left:827px;bottom:20px}
-#game #hand .card{border-radius:11px;border:1.5px solid #abaeb9;background:linear-gradient(175deg,#fffeff 10%,#f3f2f3 45%,#dfdfe2 96%);box-shadow:-2px 2px 5px #1318314d,0 4px 3px #181a4066,inset 1px 1px 1px white}
+#game :is(#hand,.kpiece.toHand) .card{border-radius:11px;border:1.5px solid #abaeb9;background:linear-gradient(175deg,#fffeff 10%,#f3f2f3 45%,#dfdfe2 96%);box-shadow:-2px 2px 5px #1318314d,0 4px 3px #181a4066,inset 1px 1px 1px white}
 #game.paper #hand .card{background:linear-gradient(#fffdf3,#ffecc6)}
-#game #hand .id{width:min(72px,var(--span));top:3px}
+#game :is(#hand,.kpiece.toHand) .id{width:min(72px,var(--span));top:3px}
 #game #hand .card:not(.joker) .rank{font-size:77px;line-height:1.05;letter-spacing:-4px;padding-right:3px;transform:scaleX(.87);-webkit-text-stroke:1.3px}
 #game #hand .card:not(.joker) .rank.ten{font-size:67px;line-height:1.2;letter-spacing:-6px;transform:scaleX(.8)}
 #game #hand .card:not(.joker) .pip{font-size:53px;line-height:.95;margin-top:-2px}
 #game #hand .card.heart,.card.heart{color:#c31d27!important}
 #game #hand .card:not(.joker):before{font-size:106px;right:9%;bottom:9%}
-#game #hand .card.joker .rank{font-size:32px;line-height:1.12}
-#game #hand .card.joker .pip{font-size:46px}
+#game :is(#hand,.kpiece.toHand) .card.joker .rank{font-size:32px;line-height:1.12}
+#game :is(#hand,.kpiece.toHand) .card.joker .pip{font-size:46px}
 #game #hand .card.picked{box-shadow:inset 0 0 0 5px #ffb620,0 0 15px 2px #ffc742}
 #game #hand .card.planned,#game #hand .card.sug{box-shadow:inset 0 0 0 4px #1deaff,0 0 14px 1px #27dfff}
 #game #hand .card.sug:after{height:6px}
@@ -130,6 +132,7 @@
 #game #note{top:440px;font-size:25px}
 #game .tablePlay.passed{color:white;background:none;border:0;text-shadow:0 2px 4px #10245299;font-size:34px}
 #game #chatKey{position:absolute;right:34px;top:433px;width:77px;height:77px;display:grid;place-items:center;background:linear-gradient(#aed6fc55,#245fa080);border:2px solid #c2eaff96;box-shadow:0 4px 7px #18365c4d,inset 0 2px 5px #dbf9ff60;border-radius:50%;color:#d8f3ff;z-index:11}
+#game #chatKey[hidden]{display:none}
 #chatKey svg{filter:drop-shadow(0 3px 2px #11346573)}
 #game #bubble{z-index:13}
 #game #bubble .talk{font-size:27px;padding:13px 25px}
@@ -174,7 +177,7 @@
 #game #advice.reply .tip{width:max-content}
 #game #advice .tipText em{font-style:normal}
 #game #flight:empty{display:none}
-#game #centerKit .kpiece .card{background:linear-gradient(#fff,#eeeef2)}
+#game #centerKit .kpiece:not(.toHand) .card{background:linear-gradient(#fff,#eeeef2)}
 #game #hud .kit .tiny{flex:none}
 #game .dsSeat.top .timerSlot .clock{scale:.89}
 #game #hud .kit{max-width:327px}
@@ -188,8 +191,10 @@
 #game #hud .kit b{font:900 36px/1.2 'Arial','Microsoft YaHei',sans-serif;color:#ffec89;padding:0 1px 1px 6px;text-shadow:0 2px 2px #443222}
 .dsSeat[hidden]{display:none!important}
 .dsSeat .seatStatus{position:absolute;inset:0;pointer-events:none}
-#game .dsSeat.trio .qty{left:168px;top:35px}
-#game .dsSeat.trio.right .qty{left:-83px}
+/* “倍”和余牌数使用同一中心线，左右座位镜像排列。 */
+.dsSeat.trio .seatStatus{--count-x:191px;--count-y:36px}
+.dsSeat.trio.right .seatStatus{--count-x:-60px}
+#game .dsSeat.trio .qty{left:calc(var(--count-x) - 23px);top:var(--count-y)}
 #game .dsSeat.home .qty{display:none}
 #game .dsSeat.trio :is(.answer,.timerSlot){left:249px;right:auto;top:25px;font-size:36px}
 #game .dsSeat.trio.right :is(.timerSlot,.answer){right:249px;left:auto}
@@ -200,12 +205,8 @@
 #game .dsSeat.trio .credits{display:flex}
 #game .dsSeat.trio.right .portrait.me,#game .dsSeat.trio.right .portrait.foe{scale:-1 1}
 #game .dsSeat.trio.left .portrait.cap,#game .dsSeat.trio.left .portrait.pal{scale:-1 1}
-.dsSeat.active .box{border-color:#fff8bd;box-shadow:0 0 0 4px #ffaf24,0 0 22px 5px #ffbd2b90,0 0 50px #ffbe2066,inset 0 0 0 2px white}
+.dsSeat.active .box{border-color:var(--rim);box-shadow:0 0 0 3px var(--glare),0 0 16px 5px var(--glare),0 3px 9px #10295880,inset 0 0 0 2px #fff}
 .dsSeat.active:not(.pair) .box:after{content:"";position:absolute;inset:-8px;background:linear-gradient(116deg,transparent 26%,#fff6 49%,transparent 72%);animation:sheen 2.6s ease-in-out infinite;pointer-events:none}
-.dsSeat.land .box{border-color:#ffefa0;background:linear-gradient(135deg,#fffdda,#ffc04d 30%,#cd5a07 55%,#fff685 81%,#ff9625);box-shadow:0 0 0 2px #b75e19,0 0 13px 3px #ffc74a8c,0 4px 9px #14182e66}
-.dsSeat.land .photo{inset:5px;background:radial-gradient(ellipse at 50% 25%,#fff8b4,#ffbd43 60%,#d0640c)}
-.dsSeat.land .who{color:#fff8c8;border-top:2px solid #ffdc6a;text-shadow:0 1px 2px #001748}
-.dsSeat.land.active .box{box-shadow:0 0 0 3px #ffac1b,0 0 27px 9px #ffc242c9,0 0 49px #ffde4d4d,inset 0 1px 4px #fff}
 .dsSeat .outfit{position:absolute;inset:0;z-index:6;pointer-events:none;filter:drop-shadow(0 3px 1px #46200069) drop-shadow(0 1px 2px #081a4273)}
 .dsSeat .capBadge,.dsSeat .trim{position:absolute;display:block;overflow:visible}
 .dsSeat .capBadge{width:85px;height:60px;top:-38px;right:-13px;transform:rotate(17deg);transform-origin:50% 76%}
@@ -225,7 +226,6 @@
 .dsSeat.pair:not(.sub) .blueSkin .pal{top:0;transform:scale(-.84,.84);clip-path:path('M0 0 H187 V104 L180 144 L163 144 L147 133 L145 119 L147 110 L139 110 L130 119 Q117 127 90 123 L93 130 L89 139 L80 146 L66 144 L57 134 L57 120 L0 120Z')}
 .dsSeat.pair:not(.sub) .blueSkin{animation:peek 3.5s ease-in-out infinite}
 @keyframes peek{0%,55%,100%{rotate:-4deg}70%,85%{rotate:4deg}}
-.dsSeat.pair .who{z-index:5;bottom:4px;left:5px;right:5px;height:38px}
 .dsSeat.pair .who b{grid-area:1 / 1}
 .dsSeat.pair:not(.sub) .who b+b,.dsSeat.pair.sub .who b:first-child{display:none}
 
@@ -233,7 +233,6 @@
 .dsSeat.pair.sub .ownerSkin .me{top:0;left:46%;transform:scale(1.05)}
 .dsSeat.pair.sub .blueSkin{z-index:2;transform:none;overflow:hidden;border-radius:15px;filter:none}
 .dsSeat.pair.sub .blueSkin .pal{left:49%;transform:scale(-.70,.70);top:-5px;clip-path:none}
-.dsSeat.pair.sub .photo{background:radial-gradient(#86ffff,#1175d5 75%)}
 
 #game #advice,#game #advice.reply,#game #advice.buddy{left:800px;top:111px;translate:-50% 0;max-width:540px}
 #game #advice .tip,#game #advice.reply .tip,#game #advice .buddySpeech{border-radius:19px;background:linear-gradient(#f5fbff,#d9efff);box-shadow:0 4px 10px #14295459;padding:11px 17px;gap:7px;max-width:539px}
@@ -268,7 +267,7 @@
 #game .dsSeat.trio.home.pair .answer{top:-162px}
 #game .dsSeat.four.home .answer{top:-133px}
 #game .dsSeat.top .outfit .capBadge{right:-20px}
-#game .dsSeat.top .role{top:139px}
+#game .dsSeat.top .role{top:176px}
 
 #game .dsSeat.pair .capBadge{right:-6px;top:-37px}
 #game .dsSeat.pair.sub .ownerSkin .me{left:42%}
@@ -292,14 +291,11 @@
 #game #advice .tip .tiny.isJ{font-size:18px}
 #game .dsSeat.trio.land .outfit .trim{left:-9px}
 #game .dsSeat.right .outfit .trim{left:-10px}
-#game .dsSeat.land.trio .who{padding-left:6px}
-#game .dsSeat.land.trio.right .who{padding-left:0;padding-right:6px}
 #game #journey .roundArena .roundFooter .gem.ink{background:none}
 
 #game .dsSeat:not(.pair) .box .pal{top:-5px;left:49%;transform:scale(-.72,.72)}
 #game .dsSeat.trio.left .outfit .capBadge{right:-7px}
 #game .dsSeat.trio.right .outfit .capBadge{right:-7px}
-#game .dsSeat.trio .seatStatus .qty{top:36px}
 #game .dsSeat.trio .seatStatus .answer{font-size:36px}
 #game .dsSeat.trio.home .seatStatus .answer{font-size:33px}
 #game .dsSeat.trio.left .outfit .capBadge,#game .dsSeat.trio.right .outfit .capBadge{right:-7px}

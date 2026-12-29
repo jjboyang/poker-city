@@ -37,7 +37,10 @@ const cardName=m=>{
 function sayPlan(){
  if(!proposal)return '';
  if(editing())return '<div>这手听你的！</div><small id="pickHelp"></small>';
- return proposal.move?'<div>我准备出<b>'+hintDescription(proposal.move)+'</b></div>':'<div>这手我想先让过</div>'
+ const m=proposal.move;
+ if(!m)return '<div>这手我想先让过</div>';
+ const intent=m.cards.length===p.hands[p.turn].length?'我能走了！':bomb(m)?'这手我来炸！':p.lead?'这手我来接！':'我想先这么出。';
+ return '<div>'+intent+'</div>'
 }
 function refreshCorrection(){
  const msg=$('pickHelp');
@@ -83,8 +86,8 @@ function showFeedback(){
  const items=feedback.slice().reverse().map(f=>`<div class="decision"><small>${shortRound(f.round)} · ${f.lead==='领出'?'先出':('跟'+f.lead)}</small><span>${f.before}</span>${icon('arrow',24)}<strong>${f.after}</strong></div>`).join('');
  dialog('feedback','和小蓝的配合','<p class="feedbackIntro">'+(items?'本场主动改牌 '+feedback.length+' 次':'小蓝预选时，直接点牌、滑选或点「提示」就能帮它改牌。')+'</p><div class="feedbackList">'+items+'</div><div class="row">'+action('close',review?'返回结算':'继续对局','cool')+'</div>')
 }
-const posCache=[[86,769,1],[1125,86,1],[86,300,1],[1514,300,1]];
-const chips=['首叫','次叫','末叫','闲家'];
+const posCache=[[86,734,1],[1125,86,1],[86,300,1],[1514,300,1]];
+const chips=['首叫','次叫','末叫','候场'];
 const handMid=827;
 let example='',classical=true,scripted=false;
 let matchedLine=[2,0,3];
@@ -98,7 +101,7 @@ const roleFor=id=>{
  const s=currentList().indexOf(id);
  if(sealed())return chips[s<0?3:s];
  if(inOrder()){
-   if(s<0)return '闲家';
+   if(s<0)return '候场';
    if(exchange>=0&&s===exchange)return '交牌';
  }
  return s<0?'观战':s===landlord?'地主':'农民'

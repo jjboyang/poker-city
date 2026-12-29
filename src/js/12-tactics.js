@@ -76,6 +76,7 @@ function syncTactic(){
  key.title=label?'小蓝正在配合「'+label+'」':'和小蓝商量'
 }
 function clearStrategy(){
+ endPartnerTurn();lastCue.clear();
  clearTimeout(chatT);tactic='';lastTalk=null;syncTactic();$('bubble').replaceChildren()
 }
 function afterBlueMove(seat,move){
@@ -126,12 +127,12 @@ function refreshBlueDecision(){
  // 农民小蓝在实际出牌时读取最新指令。时间和已选的手牌均不重置。
 }
 function chatMenu(){
- if(p?.winner)return;
- clearTimeout(chatT);$('bubble').replaceChildren();
+ if($('chatKey').disabled||p?.winner)return;
+ clearTimeout(chatT);if(!partnerCall)$('bubble').replaceChildren();
  const ready=chatReady();
  const style=!ready?'赛前交流':!ourLord()?'农民配合':callingShots()?'出牌建议':delegated()?'托管出牌':'小蓝当地主';
  const items=ready?['single','pair','run',...(ourLord()?['low','clear','take']:['yield','rush','block']),'blast','keep','reset']:Object.keys(greetings);
- const badge=ready&&tactic?'当前 · '+tactics[tactic][0]:style;
+ const badge=ready&&tactic?(ourLord()?'当前 · '+tactics[tactic][0]:'再点可取消'):style;
  const history=lastTalk&&lastTalk.ready===ready?`<div class="teamPreview"><span>我</span><strong>${lastTalk.words}</strong><span>小蓝</span><strong>${lastTalk.reply}</strong></div>`:
   `<div class="teamInvite">${!ready?'等身份确定后，咱们再商量打法。':!ourLord()?'我来配合你，咱们怎么打？':callingShots()?'你想怎么打？我会按你的想法给提示。':'这把听你的，想让我怎么打？'}</div>`;
  const buttons=items.map(id=>btn('plan-'+id,(ready?tactics:greetings)[id][0],
@@ -146,6 +147,8 @@ function sayToBlue(words,reply,ready){
  const place=ready&&!ourLord()?seatOf(1):'home';
  lastTalk={words,reply,ready};
  b.className='teamMessages '+place;
+ // 自己没有张数框。气泡避开头像右上角的「倍」和手牌左边缘。
+ if(ready&&place!=='home'&&(words.length>3||words.length>2&&$('p0').querySelector('.doubleTag')))b.classList.add('aboveTag');
  b.innerHTML=`<div class="myWords"><b>我</b>${words}</div><div class="blueWords"><b>小蓝</b>${reply}</div>`;
  const fresh=b.lastElementChild;
  riseIn(b.firstElementChild,160,0,6);riseIn(fresh,200,330,6);
@@ -155,12 +158,15 @@ function giveOrder(id){
  const ready=chatReady();
  if(ready?!Object.hasOwn(tactics,id):!Object.hasOwn(greetings,id))return;
  closeDialog();
+ if(partnerCall){endPartnerTurn();renderBench()}
  if(!ready)return sayToBlue(...greetings[id],false);
- const {reply,next}=changeStrategy(id);
+ // 同一条仍生效的农民指令再次点选时，恢复自主判断。
+ const cancel=!ourLord()&&id===tactic;
+ const {reply,next}=changeStrategy(cancel?'reset':id);
  if(next!==undefined){
   tactic=next;syncTactic();refreshBlueDecision()
  }
- sayToBlue(tactics[id][0],reply,true);ping(635,.055)
+ sayToBlue(cancel?'取消'+tactics[id][0]:tactics[id][0],reply,true);ping(635,.055)
 }
 
 

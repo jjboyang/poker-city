@@ -1,4 +1,4 @@
-const pill = (a, t, hot = false, disabled = false) => btn(a, t, 'lcPill' + (hot ? ' hot' : ''), disabled);
+const pill = (a, t, hot = false, disabled = false) => btn(a, t, 'lcPill arenaButton' + (hot ? ' hot' : ''), disabled);
 const prop = (i) =>
   '<i class="lcProp" style="background-position:' + (i % 3) * 50 + '% ' + Math.floor(i / 3) * 50 + '%"></i>';
 function box(m, title, html, cl = '') {
@@ -51,30 +51,38 @@ function bonusLab() {
   );
 }
 
+function simProgress() {
+  return names[demo?.tier || 0] + '　' + (demo?.pts || 0) + ' / ' + (demo?.goal || 2);
+}
+function timerLab() {
+  box('timerLab', '到期试玩',
+    '<div class="lcGrid">' + names.map((name,i) =>
+      btn('lcTimer'+i, tierPic(i,78) + name + '<span>' + (i ? '2/3' : '1/2') + '　·　剩 5 秒</span>', 'lcTile')
+    ).join('') + '</div><div class="lcSub">选择档位，观察倒计时归零后的进度变化</div>' +
+    '<div class="lcFlex">' + pill('lcLab','返回试玩') + '</div>', 'lcLabBox clockLab');
+}
 function lab() {
+  if (demo) expire(Date.now(), demo);
   box(
     'lab',
     '幸运底牌试玩',
-    '<div class="lcGrid">' +
+    trialControls() + rankDemos() + '<div class="lcGrid">' +
       cases
         .map(([name, desc, id], i) => btn('lcCase' + i, pic(id) + name + '<span>' + desc + '</span>', 'lcTile'))
         .join('') +
       '</div><div class="lcFlex">' +
+      pill('lcIntro', '激活回放', true) +
       pill('lcAttackLab', '建筑攻击') +
       pill('lcRaidLab', '偷袭对比', true) +
       pill('lcTryAll', '分档与奇遇') +
       pill('lcSimWin', '模拟胜局') +
       pill('lcSimLose', '模拟败局') +
+      pill('lcTimeLab', '到期试玩', true) +
       pill('lcSimReset', '重置试玩') +
       pill('lcRules', '玩法规则') +
-      '</div><div class="lcSub">模拟进度　' +
-      names[demo?.tier || 0] +
-      '　' +
-      (demo?.pts || 0) +
-      ' / ' +
-      (demo?.goal || 2) +
-      '　·　试玩独立结算，回馆后恢复正式进度</div>',
-    'lcLabBox',
+      '</div><div class="lcSub">模拟进度　<span id="lcSimStage">' + simProgress() +
+      '</span>　·　试玩独立结算，回馆后恢复正式进度</div>',
+    'lcLabBox motionLab',
   );
 }
 function rules() {
@@ -101,7 +109,7 @@ function rules() {
             ' 张</span></div>',
         )
         .join('') +
-      '</div><div style="text-align:left;line-height:1.64;font-size:26px;color:#e5f4ff">首轮 2 局，之后每 3 局自动开。白银、黄金保档 2 小时。<br>超时回青铜，进度保留。全胜基础金币 +20%。<br>问号触发奇遇，挑战次数仅在奇遇中获得。每张抵 5 秒，不足 5 秒按 1 张。<br>金锤每次发 1 把。金锤、蓝盾各限 3，超出按本档散牌折金。<br>本轮 0 / 1 / 2 / 3 败，助攻率 10% / 20% / 35% / 60%。<br>连续两次未助攻，下次可补必出手。首抽三连不计。<br>每胜先攻一次，金锤使赏金变为 3 倍。眼罩三连立即偷袭。</div><div class="lcFlex" style="margin-top:22px">' +
+      '</div><div style="text-align:left;line-height:1.64;font-size:26px;color:#e5f4ff">青铜 2 局，白银、黄金各 3 局。满进度自动领奖。<br>每档 2 小时。领奖后升一档并重新计时，黄金只续时。<br>到期回到青铜 0/2，本轮败局和助攻保底清零。全胜基础金币 +20%。<br>问号触发奇遇，挑战次数仅在奇遇中获得。每张抵 5 秒，不足 5 秒按 1 张。<br>金锤每次发 1 把。金锤、蓝盾各限 3，超出按本档散牌折金。<br>本轮 0 / 1 / 2 / 3 败，助攻率 10% / 20% / 35% / 60%。<br>连续两次未助攻，下次可补必出手。首抽三连不计。<br>每胜先攻一次，金锤使赏金变为 3 倍。眼罩三连立即偷袭。</div><div class="lcFlex" style="margin-top:22px">' +
       pill('lcLab', '返回试玩', true) +
       '</div>',
   );
@@ -130,7 +138,7 @@ function details() {
     str += row('眼罩三连', lastScore.raidResult ? '偷袭另得 ' + lastScore.raidResult.total + ' 金币' : '立即进入偷袭');
   if (lastScore.raidResult?.kind === 'hold')
     str += row(
-      '长按 ' + lastScore.raidResult.seconds.toFixed(2) + ' 秒 · 累计 ' + lastScore.raidResult.gross + ' 金',
+      (lastScore.raidResult.auto ? '自动偷取' : '长按 ' + (lastScore.raidResult.held ?? lastScore.raidResult.seconds).toFixed(2) + ' 秒') + ' · 累计 ' + lastScore.raidResult.gross + ' 金',
       lastScore.raidResult.note,
     );
   else if (z.item === 3) str += row('加速卡 · 每张 5 秒', z.qty + ' 张');
@@ -194,3 +202,4 @@ function bag(msg = '') {
   );
 }
 // 每个胜局只有一条待处理攻击。动画只读落锤快照，回放不写账。
+// 攻击层独立于偷袭室内场景。城市沿用主界面图集的上半幅，不重复嵌入。

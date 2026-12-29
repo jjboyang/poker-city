@@ -21,8 +21,8 @@ function changeLook(el,delay=0){
  line.className='wardrobeLight';dress.appendChild(line);
  motion(el.querySelector('.box'),[{scale:1},{scale:boss?1.075:1.035,offset:.31},{scale:.99,offset:.8},{scale:1}],duration,delay,'ease-in-out');
  // 光带、衣服和原头像按相同进度衔接，避免光线扫过时短暂露出空白。
- const height=boss?118:108;
- const seam=(boss?26:16)+old.offsetTop;
+ const height=dress.offsetHeight;
+ const seam=old.parentElement.offsetTop+old.parentElement.parentElement.clientTop+old.offsetTop-dress.offsetTop;
  const sy=Math.abs(new DOMMatrixReadOnly(getComputedStyle(old).transform).d)||1;
  const start=.12,end=.61;
  const at=(frac)=>start+(end-start)*frac;
@@ -77,11 +77,13 @@ function textMini(c){
 }
 function updateHUD(){
  const kitReady=p&&!showingKit(), playTools=seated()&&phase!=='enter';
- const control=watch()&&watchingBlue()?btn('feedback',icon('record',26)+'配合记录','topKey goAuto'):'';
+ const control=watch()&&watchingBlue()&&!p.winner?btn('feedback',icon('record',26)+'配合记录','topKey goAuto'):'';
+ const displayFactor=num(boosts[0]?.before??mult)+'倍';
+ const showFactor=kitReady||['confirm','flip','collect'].includes(phase);
  const now=new Date().toTimeString().slice(0,5);
  const hud=$('hud'),old=hud.querySelector('.kit b')?.textContent;
  const html=btn('menu',icon('menu',50),'topKey plateMenu',false,'aria-label="菜单"')+recordKey()+
- (kitReady?'<div class="kit" aria-label="底牌与倍数">'+bottom.map(miniBottom).join('')+'<b>'+num(mult)+'倍</b></div>':'')+
+ (showFactor?'<div class="kit" aria-label="底牌与倍数">'+(kitReady?bottom.map(miniBottom).join(''):'')+'<b>'+displayFactor+'</b></div>':'')+
  (playTools&&control?control:'<div class="time">'+now+'</div>');
  if(hud._html!==html){
   const previous=hud.querySelector('.kit'),oldStrip=hud.querySelector('.countStrip:not(.closing)');
@@ -103,8 +105,8 @@ function updateHUD(){
     fold.onfinish=()=>oldStrip.remove()
    }
   }
-  if(kitReady&&!old)motion(hud.querySelector('.kit'),[{opacity:0,transform:'translateY(-13px)'},{opacity:1,transform:'none'}],240);
-  else if(kitReady&&old!==num(mult)+'倍')motion(hud.querySelector('.kit b'),[{scale:'1'},{scale:'1.25',color:'#fff',offset:.4},{scale:'1'}],410)
+  if(showFactor&&!old)motion(hud.querySelector('.kit'),[{opacity:0,transform:'translateY(-13px)'},{opacity:1,transform:'none'}],240);
+  else if(kitReady&&old!==displayFactor)pulseMultiplier(kit.querySelector('b'))
  }
  $('tools').replaceChildren()
 }
@@ -151,9 +153,9 @@ function actors(){
   el.style.cssText='left:'+x+'px;top:'+y+'px';
   el.dataset.name=nm[id];el.dataset.actor=nm[actor];el.dataset.role=role;el.dataset.count=count;
   el.setAttribute('aria-label',nm[id]+'，'+role+(pair?(delegated()?'，小蓝托管中':sub?'，我的小头像':'，小蓝辅助'):''));
-  const identity=pair?'':(boss||farm)?'<span class="outfit">'+dressed(id,boss)+'</span>':'<span class="role '+(rest?'idle':'')+'">'+role+'</span>';
+  const identity=pair?'':(boss||farm)?'<span class="outfit">'+dressed(id,boss)+'</span>':'<span class="role '+(rest?'idle':'')+'">'+(rest?icon('wait',26):'')+role+'</span>';
   const pic=pair?pairFrame():'<div class="box"><span class="photo"><i class="portrait '+art[id]+'"></i></span></div><span class="who">'+nm[id]+'</span>';
-  const localControl=trio&&place==='home'&&id===0;
+  const localControl=pair&&id===0;
   const frame=pic+identity+(localControl?'<button type="button" class="seatSwitch" data-a="auto"></button>':'');
   if(el._html!==frame){
    const prev=el.querySelector('.role')?.textContent;
@@ -174,5 +176,6 @@ function actors(){
 
 let shownHint=null;
 function hintButton(){
+ if(!ourLord()||delegated())return action('hint','提示','cool',!p.legal.length);
  return action('hint','<span class="helperFace" aria-hidden="true"><i class="portrait pal"></i></span><span>提示</span>','cool withBlue',!p.legal.length)
 }

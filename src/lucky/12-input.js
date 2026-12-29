@@ -1,6 +1,13 @@
 function handle(a) {
+  if(trialAction(a))return true;
+  if (mode === 'lab' && /^lcUpgrade[01]$/.test(a)) {
+    close();
+    preview('lose', {quick:true, key:0, tier:Number(a.slice(-1)), rankDemo:true});
+    return true;
+  }
+  if(mode==='lab'&&a==='lcIntro'){close();if(!resume())home(true);return true}
   if (mode === 'holding') {
-    if (hold8?.done && ['close', 'lcClose'].includes(a)) close();
+    if (hold8?.done && ['close', 'lcClose'].includes(a)) finishFilm();
     return true;
   }
   if (mode === 'event') {
@@ -36,7 +43,7 @@ function handle(a) {
   }
 
   if (mode === 'raid' && !a.startsWith('lcPick')) {
-    if (picks.done && ['lcClose', 'close'].includes(a)) close();
+    if (picks.done && ['lcClose', 'close'].includes(a)) finishFilm();
     return true;
   }
   if (mode === 'strike') {
@@ -62,12 +69,12 @@ function handle(a) {
   if (a === 'lcAuto') {
     state.autoHit = !state.autoHit;
     save();
-    bag('自动攻击仅影响后续胜局。默认使用普通锤。');
+    bag(state.autoHit ? '下次获胜后，小蓝会直接攻击。' : '下次获胜后手动选楼，5 秒未操作由小蓝接手。');
   } else if (a === 'lcGold' && level() >= 5) {
     const limits = [0, 40, 60, 100];
     state.autoGold = limits[(limits.indexOf(state.autoGold) + 1) % limits.length];
     save();
-    bag('仅托管或自动攻击生效，按基础赏金判断，有盾不用。');
+    bag('仅开启自动攻击时生效，按基础赏金判断，有盾不用。');
   } else if (a === 'lcLab') lab();
   else if (a === 'lcAttackLab') strikeLab();
   else if (a === 'lcSpeedLab') {
@@ -80,8 +87,13 @@ function handle(a) {
     close();
     preview('win', 'strike' + a.slice(-1));
   } else if (a === 'lcReview' && lastScore?.strike) beginStrike(lastScore.strike);
-  else if (a === 'lcRules') rules();
+  else if (a === 'lcTimeLab') timerLab();
+  else if (mode === 'timerLab' && /^lcTimer[0-2]$/.test(a)) {
+    close();
+    preview('lose', 'timer' + a.slice(-1));
+  } else if (a === 'lcRules') rules();
   else if (a === 'lcInfo') info();
+  else if (a === 'lcAgentHelp' && mode === 'info') selectInfo(3);
   else if (a === 'lcSum') bill9();
   else if (a === 'lcDetail') details();
   else if (a === 'lcBag') bag();
@@ -94,6 +106,7 @@ function handle(a) {
   else if (a === 'lcRevenge') {
     records8();
   } else if (a === 'lcSimReset') {
+    trialSnapshot=null;
     demo = initState();
     lab();
   } else if (a.startsWith('lcCase')) {
@@ -113,27 +126,7 @@ function handle(a) {
     match();
     practice = sim;
   } else if (a.startsWith('lcPick') && mode === 'raid') {
-    let n = +a.slice(-1),
-      z = picks;
-    if (n >= 0 && n < 5 && !z.done && !z.opened.includes(n)) {
-      if (!z.firstAt) z.firstAt = Date.now();
-      z.opened.push(n);
-      const unit = z.unit || 15;
-      z.gain = 0;
-      if (n !== z.guard && n !== z.empty) {
-        z.gain = z.total === 2 * unit ? unit * 2 : unit;
-        state.coins += z.gain;
-        z.total += z.gain;
-      }
-      z.done = n === z.guard || z.opened.length === 3;
-      if (z.done) {
-        saveRaid8(z, n === z.guard, z.total);
-      }
-      save();
-      raidView(n);
-      refresh();
-      line();
-    }
+    if(!picks.showcase && /^lcPick[0-4]$/.test(a)) revealChest(picks,+a.slice(-1));
   }
   return true;
 }
@@ -141,8 +134,8 @@ pane.addEventListener('click', (e) => {
   if (mode === 'event' && !state.encounter && !e.target.closest('button')) finishFilm();
 });
 v.addEventListener('click', (e) => {
-  if (mode === 'holding' && hold8?.done && Date.now() - hold8.ended > 480) {
-    close();
+  if (mode === 'holding' && hold8?.done && Date.now() - hold8.ended >= hold8.pauseMs+520) {
+    hold8.exitAt = Math.min(hold8.exitAt,Date.now());
     return;
   }
   if (mode === 'raid') {
@@ -159,6 +152,14 @@ v.addEventListener('click', (e) => {
     strikeTap((x * W) / 1600, (y * H) / 900);
     return;
   }
+  if (mode==='duel') {
+    skipComparison=true;
+    return;
+  }
+  if (mode === 'promotion') {
+    close();
+    return;
+  }
   if (mode === 'film') {
     finishFilm();
     return;
@@ -167,18 +168,14 @@ v.addEventListener('click', (e) => {
   let [x, y] = point(e);
   x *= W / 1600;
   y *= H / 900;
-  if (y > 778 || x < 325 || x > 1345 || (x > 1193 && y < 188)) {
+  if (y > 859 || x < 302 || x > 1370 || (x > 1193 && y < 188)) {
     close();
     return;
   }
-  if ((view === 'home' || view === 'result') && x > 1110 && x < 1280 && y > 625 && y < 701) {
-    lab();
+  if (x > 312 && x < 544 && y > 520 && y < 792) {
+    selectInfo(3);
     return;
   }
-  if (x > 330 && x < 583 && y > 521 && y < 750) {
-    selected = selected === 3 ? -1 : 3;
-    return;
-  }
-  const k = coordinates.findIndex((n) => Math.hypot(x - n, y - 249) < 91);
-  selected = k === selected ? -1 : k;
+  const k = coordinates.findIndex((n) => Math.abs(x - n) < 119 && y >= 178 && y <= 306);
+  selectInfo(k);
 });

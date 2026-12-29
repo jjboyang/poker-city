@@ -1,16 +1,7 @@
 function addArt() {
-  token.push(
-    paint(canvas(186, 186), () => {
-      group(93, 93, 1, 0.66, 1, () => {
-        rr(-16, -24, 32, 116, 12, lx(-16, 32, '#8a3710', '#ffc46f', '#ab4512'), 6, '#622214');
-        for (let i = 0; i < 4; i++) rr(-15, 32 + i * 11, 30, 5, 2, '#6a290d');
-        rr(-70, -58, 140, 63, 12, ly(-58, 63, '#fffdd1', '#ffde40', '#ffae00', '#a74406'), 6, '#182955');
-        for (let x of [-68, 43])
-          rr(x, -65, 26, 76, 6, ly(-65, 76, '#fff6b6', '#ffac1b', '#953d0d', '#ffd75e'), 4, '#92310c');
-        star(0, -26, 24, '#fffbe2');
-      });
-    }),
-  );
+  // 奖池、仓库、挥锤和护盾抵挡使用同一组图标。
+  token[1] = paint(canvas(186, 186), () => strikeSprite(5, 93, 93, 184));
+  token.push(paint(canvas(186, 186), () => group(94, 93, 0.32, 0.53, 1, () => strikeSprite(4, 0, 0, 512))));
   token.push(
     paint(canvas(186, 186), () =>
       group(93, 93, 1, -0.27, 1, () => {
@@ -78,11 +69,6 @@ function addArt() {
     spark(56, -48, 31);
   });
 
-  steel = paint(canvas(186, 186), () => {
-    c.filter = 'grayscale(1) brightness(1.12)';
-    c.drawImage(token[6], 0, 0);
-    c.filter = 'none';
-  });
   wealth = [
     token[0],
     icon7(() => {
@@ -112,27 +98,58 @@ function addArt() {
   ready = true;
   refresh();
 }
-boot = Promise.all(
-  ['{{asset:lucky/stage.png}}', '{{asset:lucky/symbols.png}}'].map(async (data) => {
-    let a = new Image();
-    a.src = data;
-    await a.decode();
-    return a;
-  }),
-).then((images) => {
-  [art, items] = images;
-  layers();
+// 共用牌桌已有美术，避免在单文件中再次嵌入立绘和桌面。
+boot = Promise.all([
+  faces.decode(),
+  $('cloth').decode(),
+  (async () => {
+    const img = new Image();
+    img.src = '{{asset:lucky/stage.png}}';
+    await img.decode();
+    return img;
+  })(),
+  strikeAtlas.decode(),
+  (async () => {
+    const image = new Image();
+    image.src = '{{asset:lucky/symbols.png}}';
+    await image.decode();
+    return image;
+  })(),
+  treasureAtlas.decode(),
+]).then(([, , symbols, , raidIcon]) => {
+  items = symbols;
+  layers(raidIcon);
   addArt();
 });
 setInterval(() => {
-  if (!ready || state.pending) return;
-  if (mode === 'shop') shopTick();
-  if (expire()) {
+  if (ready && !state.pending && mode === 'shop') shopTick();
+}, 1000);
+function syncStage() {
+  if (!ready) return;
+  const now = Date.now();
+  if (demo && state !== demo && mode === 'lab') expire(now, demo);
+  if (expire(now)) {
+    if (mode === 'info') selectInfo(-1);
+    if (starScene?.kind === 'collect' && !lastScore?.result) starStop();
     refresh();
     line();
   }
-  const timer = entry.querySelector('small');
-  if (timer && state.end) timer.textContent = fmtTime(state.end);
+  const sim = $('lcSimStage');
+  if (sim && sim.textContent !== simProgress()) sim.textContent = simProgress();
+  if (state.pending) return;
+  const timer = entry.querySelector('small'), rankTime = $('lcRankTime');
+  if ((timer || rankTime) && state.end) {
+    const time = fmtTime(state.end);
+    if (timer && timer.textContent !== time) timer.textContent = time;
+    if (rankTime && rankTime.textContent !== time) rankTime.textContent = time;
+  }
   const ct = document.querySelector('#lcLine .clock9');
-  if (ct && state.end) ct.textContent = fmtTime(state.end);
-}, 1000);
+  if (ct) {
+    const time = fmtTime(Number(ct.dataset.end));
+    if (ct.textContent !== time) ct.textContent = time;
+  }
+}
+setInterval(syncStage, 250);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) syncStage(); });
+window.addEventListener('pageshow', syncStage);
+window.addEventListener('focus', syncStage);

@@ -1,3 +1,82 @@
+const strikeAtlas = new Image();
+strikeAtlas.src = '{{asset:lucky/strike.webp}}';
+const plaza = new Image();
+plaza.src = getComputedStyle($('journey'))
+  .getPropertyValue('--paint')
+  .trim()
+  .replace(/^url\(["']?|["']?\)$/g, '');
+const plazaReady = plaza.decode().catch(() => null);
+let attackStage;
+const propArt = [],
+  hammerArt = [];
+function strikeSprite(i, x, y, size) {
+  const w = strikeAtlas.naturalWidth / 3,
+    h = strikeAtlas.naturalHeight / 2;
+  c.drawImage(strikeAtlas, (i % 3) * w, Math.floor(i / 3) * h, w, h, x - size / 2, y - size / 2, size, size);
+}
+function bakeAttack() {
+  if (attackStage) return;
+  attackStage = paint(canvas(), () => {
+    rr(0, 0, W, H, 0, '#071a3a');
+    c.save();
+    if (plaza.naturalWidth) {
+      c.filter = 'blur(3px)';
+      c.drawImage(plaza, 0, 0, plaza.naturalWidth, Math.floor(plaza.naturalHeight / 2) - 2, -12, -92, W + 24, H + 108);
+    } else c.drawImage($('cloth'), 0, 0, W, H);
+    c.restore();
+    rr(0, 0, W, H, 0, ly(0, H, '#020c25c9', '#0d285484', '#10336a6b', '#071d48a1', '#030e28f5'));
+    halo(836, 380, 627, 358, '#5baafb', 0.27);
+    const vignette = c.createRadialGradient(836, 420, 376, 836, 420, 955);
+    vignette.addColorStop(0, '#00123500');
+    vignette.addColorStop(1, '#030d2ab3');
+    rr(0, 0, W, H, 0, vignette);
+  });
+  for (let i = 0; i < 3; i++)
+    propArt.push(
+      paint(canvas(500, 500), () => {
+        c.shadowColor = '#020c2ebd';
+        c.shadowBlur = 12;
+        c.shadowOffsetY = 10;
+        strikeSprite(i, 250, [248, 223, 243][i], [406, 456, 412][i]);
+      }),
+    );
+  for (let i = 0; i < 2; i++) hammerArt.push(paint(canvas(512, 512), () => strikeSprite(3 + i, 256, 256, 512)));
+}
+// 双侧斜切打开。入口和出口都在不透明场景上合成。
+function strikeCurtain(progress) {
+  if (progress >= 1) return;
+  const reveal = at(progress, 0, 0.98);
+  if (reduced) {
+    rr(0, 0, W, H, 0, 'rgba(5,18,43,' + (1 - reveal) + ')');
+    return;
+  }
+  group(836, 470, 1, -0.34, 1, () => {
+    for (const sign of [-1, 1])
+      group(0, 0, 1, sign === 1 ? 0 : P, 1, () => {
+        c.translate(1010 * reveal - 4, 0);
+        rr(0, -890, 1310, 1780, 0, lx(0, 950, '#194989', '#0a2551', '#030f28'));
+        rr(0, -880, 125, 1760, 0, lx(0, 125, '#5edaff99', '#4079e533', '#4079e500'));
+        for (let x of [6, 24, 164, 680]) rr(x, -880, x === 6 ? 5 : 2, 1760, 0, x < 24 ? '#fff2b6' : '#92dfff55');
+        for (let i = 0; i < 9; i++) {
+          const h = -1060 + ((i * 269 + reveal * 1290) % 2170);
+          rr(45 + ((i * 113) % 650), h, 3, 267, 0, ly(h, 267, '#88ceff00', '#b9eeff77'));
+        }
+      });
+  });
+  group(836, 470, 1 + 0.35 * reveal, 0, 1 - at(progress, 0.03, 0.46), () => {
+    halo(0, 0, 413, 255, '#58c6ff', 0.7);
+    path(spadePath, ly(-64, 124, ...metals[2]), 4, '#fff4bd');
+  });
+}
+function platform(i, base, hot, broken) {
+  const w = [213, 237, 197][i];
+  const col = hot ? '#ffe9a0' : '#8acfff';
+  halo(0, base, w * 1.28, 64, '#040e23', 0.94);
+  el(0, base + 8, w, 36, '#041334bf', 2, '#326ab5');
+  el(0, base, w, 36, ly(base - 36, 72, '#12325d', '#225185', '#0a1834'), 2, broken ? '#698dbe' : col);
+  el(0, base, w - 10, 30, '#091d3b', 1, '#74bcfb');
+  if (hot) halo(0, base, 240, 60, '#ffc948', 0.55);
+}
 const sites = ['招牌', '贵宾桌', '奖杯柜'],
   centers = [346, 836, 1326];
 const samples = [
@@ -11,18 +90,10 @@ const samples = [
   ['护盾抵挡', '金锤不消耗', 'rev', null, false, [1, 2, 3], 1, 1, 60, 3],
   ['托管金锤', '已开自动金锤 ≥60', 'auto', null, false, [1, 3, 3], 0, 1, 100, 5, 60],
 ];
-const hall = new Image(),
-  furniture = new Image();
+const hall = new Image();
 hall.src = '{{asset:lucky/hall.jpg}}';
-const probe = document.createElement('i');
-probe.className = 'lcProp';
-probe.style.display = 'none';
-document.body.append(probe);
-furniture.src = getComputedStyle(probe).backgroundImage.slice(5, -2);
-probe.remove();
-const artReady = Promise.all([hall.decode(), furniture.decode()]);
-let battle = null,
-  steel = null;
+const artReady = hall.decode();
+let battle = null;
 function strikeLab() {
   box(
     'attackLab',
@@ -66,7 +137,10 @@ function earnings9(pending = false) {
   if (x) {
     lines.push([names[x.tier] + '底牌', x.coins]);
     if (l.eventCoins) lines.push([l.eventName || '奇遇', l.eventCoins]);
-    if (r) lines.push([r.vault ? '秘密金库' : '偷袭' + users8[r.owner][0], r.total]);
+    if (r) {
+      const source=r.vault?'秘密金库':users8[r.owner][0];
+      lines.push([r.note==='完美偷袭' ? '完美偷袭 · '+source : r.vault ? source : '偷袭'+source, r.total]);
+    }
   }
   const total = lines.reduce((sum, r) => sum + r[1], 0);
   const loot =
@@ -116,9 +190,82 @@ function pickBuilding() {
   const n = Math.min(...state.hp.filter(Boolean));
   return choose([0, 1, 2].filter((i) => state.hp[i] === n));
 }
+// 瞄准、金锤预览与入账使用同一公式。回放只播放已经入账的那一次。
+function strikeGold(bounty, multi, blocked, remaining) {
+  return blocked ? 5 : Math.floor(bounty * (remaining ? 1 : 1.5) * multi);
+}
+function priceStrike(b, a) {
+  const h = spoils;
+  if (b.record) {
+    h.blocked = !!a.block;
+    h.cap = a.gold;
+    h.capLabel = a.block ? '护盾保底' : a.after ? '命中可得' : '击破可得';
+    return;
+  }
+  const dragging = b.drag?.up && b.drag.ok;
+  const gold = dragging ? b.drag.gold : a.multi === HAMMER_RATE;
+  const rate = gold && state.hammers > 0 ? HAMMER_RATE : 1;
+  const aimed = b.hover >= 0 && state.hp[b.hover] > 0;
+  const hp = aimed ? state.hp[b.hover] : Math.min(...state.hp.filter(Boolean));
+  h.blocked = state.ward > 0;
+  h.cap = strikeGold(a.bounty, rate, h.blocked, hp - 1);
+  h.capLabel = h.blocked ? '护盾保底' : !aimed ? '最高可得' : hp === 1 ? '击破可得' : '命中可得';
+}
+function strikeWinnings(b, a, q, x, y, age, now) {
+  const h = spoils;
+  priceStrike(b, a);
+  const hit = age >= 0;
+  const blocked = h.blocked;
+  const summary = !hit
+    ? ''
+    : blocked
+      ? h.person[0] + '的护盾挡住了攻击'
+      : a.outcome + h.person[0] + '的' + sites[a.i];
+  if (hit && !h.volleys.length) {
+    const count = blocked ? 4 : a.spent ? 13 : a.after ? 7 : 10;
+    for (let i = 0; i < count; i++) {
+      const f = i / (count - 1);
+      const start = (blocked ? 0.24 : 0.115) + f * 0.202;
+      const land = start + 0.36 + 0.103 * f;
+      const portion = Math.floor((a.gold * (i + 1)) / count) - Math.floor((a.gold * i) / count);
+      h.volleys.push({ x, y: y - 19, start, land, portion, index: i });
+    }
+  }
+  let amount = 0;
+  for (const coin of h.volleys) {
+    const u = s(age, coin.start, coin.land);
+    if (!reduced && u > 0 && u < 1) flyLoot(coin, lootTarget, u, coin.index, 'box');
+    if (age >= coin.land) {
+      h.flash = Math.max(h.flash, now - (age - coin.land));
+      amount += coin.portion * at(age, coin.land, coin.land + 0.066);
+    }
+  }
+  const finish = hit ? age - b.collect : -1;
+  const value = hit && (reduced || finish >= 0) ? a.gold : Math.round(amount);
+  const face = !hit ? 'calm' : blocked ? 'guard' : !a.after ? 'shock' : a.spent ? 'angry' : 'sweat';
+  drawSpoils({
+    intro: q,
+    now,
+    value,
+    finish,
+    summary,
+    face,
+    age,
+    message: hit && blocked && a.multi > 1 ? '金锤已保留' : '',
+  });
+}
+function strikeShield(age) {
+  const p = reduced || age < 0 ? 0 : Math.sin(Math.PI * s(age, 0, 0.45));
+  group(49, 39, 1 + 0.27 * p, 0, 1, () => {
+    halo(0, 0, 49, 49, '#2fcdff', 0.58 + 0.3 * p);
+    c.drawImage(token[1], -30, -30, 60, 60);
+  });
+}
+
 function commitHit(i, agent = false) {
   const p = state.pending;
   if (!p || p.record || !state.hp[i]) return;
+  battle.delegate?.stop();
   const block = state.ward > 0,
     hp = state.hp.slice(),
     after = hp[i] - Number(!block);
@@ -126,7 +273,7 @@ function commitHit(i, agent = false) {
   const multi = state.hammers > 0 && (p.manual ? p.multi === HAMMER_RATE : autoUse) ? HAMMER_RATE : 1;
   const spent = !block && multi > 1,
     bounty = p.bounty;
-  const gold = block ? 5 : Math.floor(bounty * (after ? 1 : 1.5) * multi);
+  const gold = strikeGold(bounty, multi, block, after);
   const a = {
     i,
     hp,
@@ -154,6 +301,16 @@ function endStrike() {
   if (!battle?.record) return;
   const b = battle;
   battle = null;
+  // 从最后一帧溶入已更新的结算页，不插入纯色闪屏。
+  if (b.last) {
+    const cover = canvas();
+    cover.getContext('2d').drawImage(v,0,0);
+    cover.className='strikeOut';
+    cover.setAttribute('aria-hidden','true');
+    $('lc').appendChild(cover);
+    const fade=cover.animate([{opacity:1},{opacity:0}],{duration:payout8.fade,easing:'ease-in-out'});
+    fade.onfinish=fade.oncancel=()=>cover.remove();
+  }
   if (b.review) {
     close();
     return;
@@ -167,19 +324,10 @@ function endStrike() {
     advanceLucky(p.r, p.plan, p.now);
   } else save();
   close();
-  bank.animate([{ filter: 'brightness(2)' }, { filter: 'brightness(1)' }], { duration: 330 });
   if (!p.legacy) present();
 }
-function assetAt(i, size) {
-  const w = furniture.width / 3,
-    h = furniture.height / 3;
-  c.drawImage(furniture, (i % 3) * w, Math.floor(i / 3) * h, w, h, -size / 2, -size / 2, size, size);
-}
-// 公用舞台。静态景深预烘焙，交互层仍使用原牌馆坐标。
-let scenery,
-  skyEdge,
-  hammerArt = [],
-  propArt = [];
+// 偷袭使用室内场景，攻击使用广场。
+let scenery, skyEdge;
 const groundY = [510, 421, 507],
   fade5 = (x) => Math.min(1, Math.max(0, x)),
   mix5 = (a, b, t) => a + (b - a) * t;
@@ -202,17 +350,6 @@ function bakeScene() {
     g.addColorStop(1, '#20133288');
     rr(0, 0, W, H, 0, g);
   });
-  for (let id of [3, 1, 4]) {
-    propArt.push(
-      paint(canvas(500, 500), () => {
-        c.translate(250, 250);
-        c.shadowColor = '#45110480';
-        c.shadowBlur = 14;
-        c.shadowOffsetY = 16;
-        assetAt(id, 448);
-      }),
-    );
-  }
   skyEdge = paint(canvas(2080, 560), () => {
     for (let k of [0, 1, 2]) {
       for (let i = 0; i < 19; i++) {
@@ -229,49 +366,11 @@ function bakeScene() {
     }
     rr(0, 411, 2080, 150, 0, ly(410, 149, '#ffdfba', '#fff7db'));
   });
-  hammerArt = [false, true].map((gold) =>
-    paint(canvas(420, 500), () => {
-      c.translate(210, 137);
-      c.lineJoin = 'round';
-      const side = gold ? '#923108' : '#11265c',
-        hi = gold ? '#fff7ba' : '#eeffff',
-        mid = gold ? '#ffb715' : '#55c8ff',
-        low = gold ? '#cb5201' : '#2176cd';
-      rr(-32, 43, 64, 290, 21, lx(-32, 64, '#321c3a', '#884221', '#d9873b', '#843520', '#341e36'), 7, '#261532');
-      for (let j = 0; j < 7; j++)
-        group(0, 146 + 21 * j, 1, -0.16, 1, () =>
-          rr(-34, -10, 68, 21, 10, ly(-10, 21, '#b96939', '#5c2931'), 2, '#311e33'),
-        );
-      for (let y of [89, 290]) rr(-42, y, 84, 34, 11, lx(-42, 84, side, mid, hi, mid, low), 5, side);
-      path(
-        'M-155 -98 L138 -98 L178 -69 L178 69 L145 95 L-150 95 L-178 65 L-178 -65Z',
-        ly(-97, 193, hi, mid, low),
-        8,
-        side,
-      );
-      rr(-145, -76, 294, 151, 27, ly(-76, 152, hi, mid, low, side), 4, hi);
-      for (let k of [-1, 1])
-        group(147 * k, 0, 1, 0, 1, () => {
-          rr(-41, -108, 82, 210, 23, lx(-40, 80, low, mid, hi, mid), 7, side);
-          rr(-33, -97, 66, 186, 18, ly(-97, 184, '#ffffff', hi, mid, low, side), 3, hi);
-          rr(-25, -81, 50, 27, 11, '#ffffffb3');
-        });
-      path('M0 -92 L88 -3 L0 85 L-88 -3Z', ly(-94, 180, '#fffbd2', '#ffce53', '#ed7e09'), 6, side);
-      path(
-        'M0 -72 L67 -3 L0 64 L-67 -3Z',
-        ly(-70, 135, gold ? '#ff652e' : '#375ab7', gold ? '#a01c02' : '#101d65'),
-        3,
-        '#fff7b6',
-      );
-      label('♠', 0, -5, 75, '#fffcda', null);
-      path('M-96 -64 L-24 -64 L-95 -15Z', '#ffffff45');
-    }),
-  );
 }
 function mallet(x, y, r, z, gold, op = 1) {
   group(x, y, z, r, op, () => {
-    c.drawImage(hammerArt[+gold], -210, -137);
-    spark(-129, -90, 22 + 17 * Math.cos(clockTime * 8));
+    c.drawImage(hammerArt[+gold], -256, -124);
+    spark(gold ? -134 : -112, -78, 19 + 10 * Math.cos(clockTime * 6));
   });
 }
 function rollIn(u) {
@@ -299,70 +398,16 @@ function spiral(x, y, r, k, op, col) {
   });
 }
 function glintMark(x, y, r, t, hot) {
-  group(x, y, r * (hot ? 1.13 : 1), 0, 1, () => {
-    halo(0, 0, 98, 98, '#ff2031', 0.55);
-    let k = 43 + Math.sin(5 * t) * 3;
-    el(0, 0, k, k, '#ff0d2236', 10, '#c91f32');
-    el(0, 0, k, k, null, 5, '#fff');
-    for (let i = 0; i < 4; i++)
-      group(0, 0, 1, (i * P) / 2, 1, () => {
-        rr(-6, -k - 18, 12, 38, 6, '#fff', 4, '#dc1b35');
+  group(x, y, r * (hot ? 1.1 : 1), 0, 1, () => {
+    const k = 46 + 2 * Math.sin(5 * t);
+    halo(0, 0, 94, 94, '#ff2344', 0.65);
+    el(0, 0, k, k, '#a6002259', 8, '#c20830');
+    el(0, 0, k, k, null, 4, '#fff5e0');
+    for (let j = 0; j < 4; j++)
+      group(0, 0, 1, (j * P) / 2, 1, () => {
+        path('M-8 -67H8L5 -45 0 -30 -5 -45Z', '#fff9ef', 3, '#d81435');
       });
-    el(0, 0, 8, 8, '#ff2033', 3, '#fff');
-  });
-}
-function cash5(x, y, gain, progress, count = 14) {
-  for (let j = 0; j < count; j++) {
-    let v = s(progress, (0.27 * j) / count, 0.71 + (0.29 * j) / count);
-    if (v <= 0 || v >= 1) continue;
-    let a = out(s(v, 0, 0.44)),
-      b = s(v, 0.19, 1) ** 1.7,
-      dx = 138 * Math.sin(j * 2.41) * a,
-      dy = -(106 + 135 * Math.sin(j * 7.2) ** 2) * a + v * 220;
-    const fight = mode === 'strike';
-    let xx = mix5(x + dx, fight ? 836 : 828, b),
-      yy = mix5(y + dy, fight ? 490 : 84, b) - 135 * Math.sin(P * b);
-    const weight =
-      1 -
-      0.75 * (1 - at(Math.abs(xx - 836), 90, 290)) * (1 - at(Math.abs(yy - 462), 78, 146)) * at(progress, 0.03, 0.19);
-    group(
-      xx,
-      yy,
-      0.64 + 0.38 * Math.sin(v * P),
-      Math.sin(j + v * 6) * 0.7,
-      Math.min(1, v * 17) * (1 - at(v, 0.74, 1)) * weight * (fight ? 1 - at(progress, 0.23, 0.57) : 1),
-      () => {
-        if (!(j % 3)) spark(5, 33, 24);
-        c.scale(0.4 + 0.6 * Math.abs(Math.sin(j + v * 8)), 1);
-        c.drawImage(token[0], -43, -43, 86, 86);
-      },
-    );
-  }
-}
-function fadeOwner9() {
-  const badge = $('owner8');
-  if (badge && !badge.classList.contains('fade9')) badge.classList.add('fade9');
-}
-function moneyText(gold, x, y, z, tag) {
-  group(x, y, z, 0, 1, () => {
-    const digits = '+' + num(gold);
-    halo(0, 0, 308, 135, '#fda222', 0.32);
-    if (tag) label(tag, 0, -108, 44, '#fffef8', '#2a142a', 900, 6);
-    c.font = '1000 125px Arial';
-    const w = c.measureText(digits).width;
-    c.drawImage(token[0], -w / 2 - 65, -49, 104, 104);
-    label(digits, 59, 9, 125, '#bc5002', '#4d210e', 1000, 12);
-    label(digits, 59, 0, 125, ly(-61, 122, '#fffcdc', '#fff083', '#ffce2b', '#ff9e04'), '#783406', 1000, 6);
-    spark(51 + w / 2, -37, 27);
-  });
-}
-function take9(gold, y, bop = 0) {
-  group(836, y, 1 + bop * 0.043, 0, 1, () => {
-    const digits = '+' + num(gold);
-    c.font = '1000 75px Arial';
-    const w = c.measureText(digits).width;
-    c.drawImage(token[0], -w / 2 - 51, -36, 76, 76);
-    label(digits, 42, 0, 75, ly(-34, 73, '#fffad5', '#ffe476', '#ffb628'), '#4a1c07', 1000, 7);
+    el(0, 0, 7, 7, '#ff183c', 3, '#fff');
   });
 }
 // 火花沿撞击法线喷射，碎块先飞出再下坠。
@@ -433,13 +478,12 @@ function defense5(x, y, t) {
 function beginStrike(review = null) {
   const p = review || state.pending;
   if (!p) return;
-  const filmOrigin = mode === 'film' && !review;
-  const image = filmOrigin ? paint(canvas(), () => c.drawImage(v, 0, 0)) : null;
   show('strike');
-  showOwner8(lastScore.enemy || 0, review ? '攻击回放' : rev ? '复仇' : '攻击');
+  initSpoils({kind:'strike',owner:lastScore.enemy || 0, action:review ? '攻击回放' : rev ? '复仇' : '攻击'});
   let id = runId;
   v.hidden = false;
-  mask.style.background = 'transparent';
+  // 清除曾经绘制在同一画布的底牌、战报或室内场景。
+  ctx.clearRect(0, 0, W, H);
   mask.style.backdropFilter = 'none';
   battle = {
     review: !!review,
@@ -448,47 +492,57 @@ function beginStrike(review = null) {
     manual: p.manual,
     hover: -1,
     elapsed: 0,
-    filmOrigin,
-    image,
     last: 0,
   };
-  Promise.all([boot, artReady]).then(() => {
+  Promise.all([boot, plazaReady]).then(() => {
     if (id !== runId) return;
-    bakeScene();
+    bakeAttack();
     if (!battle.record && !p.manual) commitHit(pickBuilding(), true);
+    if (!battle.record && p.manual) {
+      battle.delegate = createDelegate8('攻击', () => {
+        if (id === runId && mode === 'strike' && state.pending === p && !p.record)
+          commitHit(pickBuilding(), true);
+      });
+    }
     const frame = (ts) => {
       if (id !== runId || mode !== 'strike') return;
       const b = battle,
         dt = b.last ? Math.min(0.09, Math.max(0, (ts - b.last) / 1000)) : 0;
       b.last = ts;
       b.elapsed += dt * (rate === 0.5 ? 0.65 : Math.min(1.45, rate));
-      const now = Date.now(),
-        gold = (b.record || p).multi > 1;
-      const intro = b.manual ? 0.74 : 0.39;
-      if (!b.record && b.elapsed >= intro && !p.due) {
-        p.due = now + 10000;
-        save();
+      const now = Date.now();
+      const intro = reduced ? 0.12 : b.manual ? 0.74 : 0.39;
+      if (!b.record && b.delegate && b.elapsed >= intro) {
+        if (!b.waiting) {
+          b.waiting = true;
+          // 恢复未完成的对局时保留原截止时间，旧版剩余时间最多按五秒计。
+          const deadline = now + delegateDelay8;
+          if (!Number.isFinite(p.due) || p.due <= 0 || p.due > deadline) {
+            p.due = deadline;
+            save();
+          }
+          b.delegate.start(p.due);
+        } else b.delegate.update();
       }
-      if (!b.record && p.due && p.due <= now) commitHit(pickBuilding(), true);
       const a = b.record;
       if (a && b.start === null) b.start = Math.max(intro, b.elapsed);
       let u = a ? (b.elapsed - b.start) * (b.manual ? 1 : 1.52) : 0;
       clockTime = ts / 1000;
-      const end = b.manual ? 2.46 : 2.21;
+  
       // 命中帧短暂停顿，慢放恢复时保持原有力度。
       if (u > 0.72) u = 0.72 + Math.max(0, u - 0.72 - (b.manual ? 0.075 : 0.056));
-      if (a && u > end - 0.19 && !b.settled && !b.review) {
-        b.settled = true;
-        lastScore.strike = a;
-        total9(true);
-        bankDraw(state);
+      // 代打可加快挥锤。命中后的金币、头像和读数时间不受代打或演示倍速影响。
+      if(a && u>=.72 && b.hitAt==null){
+        b.hitAt=ts;
+        b.collect=reduced ? .32 : a.block ? 1.125 : 1;
       }
-      if (a && u > end) {
+      const age=b.hitAt==null ? -1 : (ts-b.hitAt)/1000;
+      if(age>=0 && age>=b.collect+rest8()/1000){
         endStrike();
         return;
       }
-      c.clearRect(0, 0, W, H);
-      drawEncounter(a || p, b.elapsed / intro, u, end);
+      c.clearRect(0,0,W,H);
+      drawEncounter(a || p,b.elapsed/intro,u,age);
       requestAnimationFrame(frame);
     };
     requestAnimationFrame(frame);
@@ -525,7 +579,7 @@ function strikeTap(x, y) {
   }
   const p = state.pending;
   if (!p) return;
-  if (!p.manual || (p.due && Date.now() >= p.due) || x < 0 || (y >= 768 && x > 1270)) {
+  if (!p.manual || (p.due && Date.now() >= p.due) || x < 0) {
     commitHit(pickBuilding(), true);
     return;
   }
@@ -598,7 +652,7 @@ function rack9(b, a, hot, bob) {
     drag = d?.up && d.ok;
   const warn = b.empty != null && b.elapsed - b.empty < 1.15;
   const gold = drag ? d.gold : hot;
-  rr(0, 703, W, 238, 0, ly(703, 238, '#2b0f2300', '#32152d44', '#1b0a20aa'));
+  rr(0, 703, W, 238, 0, ly(703, 238, '#04143300', '#051a4077', '#05142dec'));
   for (let j = 0; j < 2; j++) {
     const x = j ? 978 : 694,
       on = !!j === gold,
@@ -606,32 +660,42 @@ function rack9(b, a, hot, bob) {
     const col = j ? '#ffb321' : '#39caff',
       rim = j ? '#fff0a3' : '#c2faff';
     const f = drag ? +on : on ? sw : 1 - sw;
-    group(x, 857, 1, 0, usable ? 1 : 0.58, () => {
+    group(x, 841, 1, 0, usable ? 1 : 0.58, () => {
       halo(0, -38, 151, 109, col, 0.15 + 0.59 * f);
-      el(0, 10, 105, 22, '#1608217d');
-      el(0, 6, 98, 20, j ? '#903606' : '#11256c');
-      el(0, 0, 98, 19, ly(-19, 38, '#190e21', j ? '#a84b05' : '#123483', col), 4, on ? rim : col);
+      // 选中的锤子沿用结算按钮的高光和底边，未选中时保留深色槽位。
+      const top = -62, h = 92;
+      let face = '#0c1d39';
       if (on) {
-        el(0, 0, 87 + 5 * bob, 14, 0, 3, '#fffcdc');
-        glints(0, -65, 96, 72, clockTime, 8);
+        const grad = c.createLinearGradient(0, top, 0, top + h);
+        const stops = j ? [[0, '#fffed4'], [.31, '#ffdb54'], [.56, '#ffad16'], [1, '#f4730e']]
+          : [[0, '#cffcff'], [.36, '#52c0fe'], [.58, '#2183eb'], [1, '#125dbd']];
+        for (const [at, color] of stops) grad.addColorStop(at, color);
+        face = grad;
+      }
+      rr(-122, top + 5, 244, h, h/2, on ? (j ? '#bd5506' : '#0c4889') : '#04132a');
+      rr(-122, top, 244, h, h/2, face, 2.5, on ? rim : '#9ab8e9');
+      if (on) {
+        halo(0, -68, 118, 91, col, 0.48);
+        glints(0, -93, 91, 35, clockTime, 6);
       }
       if (!(drag && on)) {
         const jump = Math.sin(P * sw) * 14;
-        const angle = (j ? 1 : -1) * (0.34 + 0.17 * f + 0.07 * bob * f + 0.37 * Math.sin(P * sw));
-        const z = 0.254 + 0.111 * f;
+        const angle = (j ? 1 : -1) * (0.28 + 0.08 * f + 0.04 * bob * f + 0.16 * Math.sin(P * sw));
+        const z = (j ? 0.237 : 0.257) + 0.073 * f;
         group(0, 0, 1, 0, 1, () => {
           if (!usable) c.filter = 'grayscale(.6)';
-          mallet(Math.sin(angle) * 265 * z, -68 - 38 * f + 5 * f * bob - jump, angle, z, !!j);
+          mallet((j ? 1 : -1) * (74 + f * 9), -60 - 32 * f + 4 * f * bob - jump, angle, z, !!j);
         });
       }
+      const shadow = on ? (j ? '#c86305' : '#10518c') : '#051b42';
       if (j) {
-        rr(46, -57, 88, 47, 23, '#301527', 3, '#ffdb87');
-        label(count + '/' + LIMIT, 90, -33, 29, '#fff4be', null);
-      }
+        label('金锤', -37, -33, 29, on ? '#fff' : '#ffec99', shadow, 900, 3);
+        label(count + '/' + LIMIT, -37, 0, 27, '#fff', shadow, 900, 3);
+      } else label('普通锤', 32, -15, 29, '#fff', shadow, 900, 3);
     });
   }
   group(836, 823, 1, -P * sw, 1, () => {
-    el(0, 0, 37, 37, '#26122d99', 2, '#ffe4b780');
+    el(0, 0, 35, 35, '#09204ae6', 2, '#9bccffbb');
     for (let j = 0; j < 2; j++)
       group(0, 0, 1, P * j, 1, () => {
         c.beginPath();
@@ -653,7 +717,7 @@ function rack9(b, a, hot, bob) {
           : boost
             ? '推荐金锤 · 赏金3倍'
             : '点建筑或拖锤攻击';
-    label(msg, 836, 904, 29, gold || boost ? '#ffeb9b' : '#fff8df', '#3e1d2b', 900, 5);
+    label(msg, 836, 904, 29, gold || boost ? '#ffeb9b' : '#fff8df', '#031831', 900, 5);
   } else {
     const i = b.hover,
       x = d.hx,
@@ -662,16 +726,6 @@ function rack9(b, a, hot, bob) {
     if (i >= 0) el(centers[i], groundY[i], 80 + 6 * bob, 80 + 6 * bob, null, 5, '#fff7aa');
     mallet(x, y, 0.62 + 0.09 * bob, 0.55, gold);
   }
-  const remain = Math.max(0, (a.due || Date.now() + 10000) - Date.now());
-  rr(1352, 808, 254, 74, 37, '#1a112eab', 2, '#ffeac76e');
-  el(1392, 845, 29, 29, '#1c1738');
-  c.beginPath();
-  c.arc(1392, 845, 29, -P / 2, -P / 2 + (T * remain) / 10000);
-  c.lineWidth = 5;
-  c.strokeStyle = remain > 3000 ? '#8affaf' : '#ff9a61';
-  c.stroke();
-  label(Math.ceil(remain / 1000), 1392, 845, 28, '#fff', null);
-  label('交给小蓝', 1509, 845, 29, '#fff', null);
 }
 function target5(x, y) {
   return centers.findIndex((cx, i) => state.hp[i] > 0 && Math.abs(cx - x) < 232 && Math.abs(y - groundY[i]) < 231);
@@ -689,12 +743,11 @@ function building5(i, hp, current, t, intro, reticle, dim) {
     fall = broken ? (current ? out(s(t, 0.015, 0.33)) : 1) : 0;
   const jerk = current && t > 0 ? Math.sin(43 * t) * Math.exp(-t * 9) : 0;
   const scale =
-    (i === 1 ? 0.91 : 1) * (hot ? 1.052 : 1) * (0.86 + 0.14 * bo(s(intro, 0.56 + 0.045 * i, 0.96 + 0.045 * i)));
+    (i === 1 ? 0.91 : 1) * (hot ? 1.052 : 1) * (0.86 + 0.14 * bo(s(intro, 0.18 + 0.045 * i, 0.81 + 0.045 * i)));
   group(x, y, scale, 0, 1, () => {
-    let base = i === 1 ? 128 : 162;
-    halo(1, base, 234, 48, '#4d0d0c', 0.75);
-    el(0, base, 156, 26, '#45101550');
-    if (hot) halo(0, 0, 290, 296, '#fff19b', 0.82);
+    let base = i === 1 ? 135 : 174;
+    platform(i, base, hot, broken);
+    if (hot) halo(0, 0, 290, 296, '#ffcf6e', 0.68);
     group(11 * jerk, fall * 112, 1, -0.11 * jerk - 0.11 * fall, 1, () => {
       c.scale(1 + 0.11 * jerk - 0.13 * fall, 1 - 0.17 * jerk - 0.66 * fall);
       if (broken && fall > 0.57) c.filter = 'brightness(.52) saturate(.5)';
@@ -724,10 +777,11 @@ function building5(i, hp, current, t, intro, reticle, dim) {
     if (reticle && hp) {
       let f = bo(s(intro, 0.71 + 0.043 * i, 1.02 + 0.043 * i));
       glintMark(0, 0, f * 0.96, clockTime + 0.62 * i, hot);
-      group(0, base + 47, f, 0, 1, () => {
-        rr(-62, -12, 124, 24, 13, '#321929bd', 2, '#ffe4a7');
-        for (let k = 0; k < 3; k++) rr(-55 + k * 38, -6, 34, 12, 6, k < hp ? '#92f272' : '#161325a0');
-        if (hot) label(sites[i], 0, 48, 32, '#fff', '#482031', 900, 5);
+      group(0, base + 52, f, 0, 1, () => {
+        rr(-70, -13, 140, 26, 13, '#031939ee', '#92c6f5', 2);
+        for (let k = 0; k < 3; k++)
+          rr(-55 + k * 38, -6, 34, 12, 3, k < hp ? ly(-6, 12, '#abfff3', '#39e3c2', '#159884') : '#304972');
+        if (hot) label(sites[i], 0, 47, 30, '#fff', '#0a1f48', 900, 5);
       });
     }
   });
@@ -735,15 +789,15 @@ function building5(i, hp, current, t, intro, reticle, dim) {
 function hammerFlight(a, u, t, x, y) {
   const gold = a.multi > 1,
     col = gold ? '#ffd64c' : '#3aeaff';
-  const dir = x < 516 ? -1 : 1;
-  const up = out(s(u, 0, 0.44)),
-    punch = s(u, 0.44, 0.72) ** 2;
-  const curl = out(s(t, 0.07, 0.38)),
-    follow = at(t, 0.06, 0.64);
-  const ax = mix5(battle.origin?.[0] ?? (gold ? 978 : 694), x - dir * 155, up) + dir * 155 * punch - dir * 87 * curl;
-  const ay = mix5(battle.origin?.[1] ?? 773, y - 263, up) + punch * 264 - 136 * curl + 330 * follow;
-  const theta = dir * (-0.38 - 0.32 * up + 1.42 * punch - 0.32 * curl);
-  const z = 0.65 + 0.42 * up + 0.19 * Math.sin(punch * P);
+  const dir = a.i===0 ? 1 : a.i===2 ? -1 : gold ? -1 : 1;
+  const up=out(s(u,0,.44)),punch=s(u,.44,.72)**2;
+  const curl=out(s(t,.07,.38)),follow=at(t,.06,.64);
+  const reach=a.i===1 ? 506 : 210;
+  const lift=a.i===1 ? 180 : 208;
+  const ax=mix5(battle.origin?.[0] ?? (gold ? 1061 : 611),x-dir*reach,up)+dir*reach*punch-dir*87*curl;
+  const ay=mix5(battle.origin?.[1] ?? 749,y-lift,up)+punch*lift-92*curl+330*follow;
+  const theta = mix5(gold ? 0.49 : -0.49, -dir * 0.7, up) + dir * (1.42 * punch - 0.32 * curl);
+  const z = 0.34 + 0.59 * up + 0.16 * Math.sin(punch * P);
   if (t < -0.06) {
     let q = at(u, 0.07, 0.31);
     halo(ax, ay, 276, 277, col, 0.56 * q);
@@ -756,12 +810,12 @@ function hammerFlight(a, u, t, x, y) {
   if (u < 0.79 && punch > 0) {
     for (let k = 7; k > 0; k--) {
       const f = Math.max(0, punch - 0.076 * k);
-      mallet(x - dir * 155 * (1 - f), y - 263 + 264 * f, dir * (-0.7 + 1.42 * f), 1.11, gold, 0.14 * (1 - k / 8));
+      mallet(x - dir * reach * (1 - f), y - lift + lift * f, dir * (-0.7 + 1.42 * f), 1.11, gold, 0.14 * (1 - k / 8));
     }
   }
   if (a.agent && u < 1.2) {
     group(
-      mix5(630, x - dir * 232, up),
+      mix5(630, x + (a.i===0?205:-205), up),
       mix5(853, y + 57, up) - 78 * Math.sin(up * P),
       1,
       0,
@@ -774,101 +828,583 @@ function hammerFlight(a, u, t, x, y) {
   }
   mallet(ax, ay, theta, z, gold, 1 - at(t, 0.045, 0.31));
 }
-function drawEncounter(a, q, u, end) {
+function drawEncounter(a, q, u, age) {
   const b = battle,
     aim = !b.record || u < 0,
     hot = a.multi > 1;
-  const cut = s(q, 0.22, 0.92),
-    leaving = s(u, end - 0.38, end);
+
   const t = u - 0.72,
     idx = b.record ? a.i : 1,
     x = centers[idx],
     y = groundY[idx];
-  if (cut < 0.5) {
-    if (b.image) {
-      rr(0, 0, W, H, 0, '#050c23da');
-      const zoom = 1 + 0.13 * at(q, 0, 0.5);
-      group(836, 470, zoom, 0, 1 - at(q, 0.08, 0.56), () => c.drawImage(b.image, -836, -470));
-      if (hot) {
-        const merge = at(q, 0, 0.33);
-        for (let k of [-1, 1])
-          group(
-            836 + k * (1 - merge) * 256,
-            472 - 60 * Math.sin(P * merge),
-            1 - 0.4 * merge,
-            k * merge,
-            1 - merge,
-            () => {
-              halo(0, 0, 174, 154, '#ffd62c');
-              c.drawImage(token[6], -87, -87, 174, 174);
-            },
-          );
-      }
-    }
-    rr(0, 0, W, H, 0, 'rgba(11,13,38,' + 0.53 * at(q, 0, 0.28) + ')');
-    group(836, 461, bo(s(q, 0, 0.35)), 0, 1, () => {
-      spiral(0, 0, 458, q, 0.36, hot ? '#fff8b7' : '#9dfdff');
-      halo(0, 0, 471, 458, hot ? '#ffc226' : '#36bfff', 0.89);
-      glints(0, 0, 310, 250, clockTime, 26);
-      mallet(0, -73, 0.46 - 0.22 * q, 1.18 + q * q * 3.2, hot);
-      if (hot) label('赏金3倍', 166, 106, 59, '#fffbb7', '#983c14', 1000, 14);
-    });
-  } else if (leaving < 0.5) {
-    const cam = at(u, 0.02, 0.5) * (1 - at(t, 0.54, 1.23));
-    const kick = t >= 0 ? Math.sin(104 * t) * Math.exp(-t * 11) : 0;
-    const push = 0.21 * cam + 0.15 * (1 - out(s(q, 0.55, 1.07))) + 0.055 * kick;
-    const dx = -(x - 836) * cam * 0.55;
-    const hold = aim ? 0 : at(u, 0.01, 0.31) * (1 - at(t, 0.16, 0.62));
-    const main = () => {
-      c.translate(836 + dx + 11 * kick, 470 + 16 * kick);
-      c.scale(1 + push, 1 + push);
-      c.translate(-836, -470);
-    };
-    c.save();
-    c.translate(836 + dx * 0.4 + 8 * kick, 470 + 11 * kick);
+  const cam = at(u, 0.02, 0.5) * (1 - at(t, 0.54, 1.23));
+  const kick = t >= 0 && !reduced ? .34 * Math.sin(42 * t) * Math.exp(-t * 12) : 0;
+  const push = reduced ? 0 : 0.19 * cam + 0.14 * (1 - out(s(q, 0, 0.98))) + 0.045 * kick;
+  const dx = reduced ? 0 : -(x - 836) * cam * 0.55;
+  const hold = aim ? 0 : at(u, 0.01, 0.31) * (1 - at(t, 0.16, 0.62));
+  const main = () => {
+    c.translate(836 + dx + 11 * kick, 470 + 16 * kick);
     c.scale(1 + push, 1 + push);
     c.translate(-836, -470);
-    c.drawImage(scenery, -6, -6, W + 12, H + 12);
-    c.restore();
-    c.save();
-    main();
-    const hp = b.record ? a.hp : state.hp;
-    for (let i = 0; i < 3; i++) if (i !== idx) building5(i, hp[i], false, t, q, aim, hold);
-    c.restore();
-    if (hold) rr(0, 0, W, H, 0, 'rgba(17,10,35,' + 0.45 * hold + ')');
-    c.save();
-    main();
-    building5(idx, t >= 0 ? a.after : hp[idx], true, t, q, aim, 0);
-    c.restore();
-    const X = 836 + dx + (x - 836) * (1 + push),
-      Y = 470 + (y - 470) * (1 + push);
-    if (aim) {
-      const slide = out(s(q, 0.54, 1.02)),
-        bob = Math.sin(clockTime * 3.6);
-      group(0, (1 - slide) * 198, 1, 0, slide, () => {
-        if (b.manual) rack9(b, a, hot, bob);
-      });
-    } else {
-      hammerFlight(a, u, t, X, Y);
-      if (a.block && t > -0.24 && t < 0.8) defense5(X, Y, t - 0.052);
-      if (t >= 0) {
-        if (t < 0.115) rr(0, 0, W, H, 0, 'rgba(255,251,226,' + 0.32 * (1 - t / 0.115) + ')');
-        impact5(X, Y, t, a.block, !a.after);
-        if (!a.after && !a.block) glints(X, Y, 237, 206, t * 2, 31);
-        const dark = at(t, 0.27, 0.57);
-        rr(0, 0, W, H, 0, 'rgba(17,10,36,' + 0.76 * dark + ')');
-        cash5(X, Y, a.gold, (t - 0.21) / (b.manual ? 0.94 : 0.77), a.multi > 1 ? 15 : 10);
-        if (t > 0.24) {
-          const beat = bo(s(t, 0.24, 0.49));
-          moneyText(a.gold, 836, 498, beat, a.block ? '护盾抵挡' : '从' + users8[lastScore.enemy || 0][0] + '处获得');
-        }
-      }
+  };
+  c.save();
+  c.translate(836 + dx * 0.4 + 8 * kick, 470 + 11 * kick);
+  c.scale(1 + push, 1 + push);
+  c.translate(-836, -470);
+  c.drawImage(attackStage, -12, -12, W + 24, H + 24);
+  c.restore();
+  c.save();
+  main();
+  const hp = b.record ? a.hp : state.hp;
+  for (let i = 0; i < 3; i++) if (i !== idx) building5(i, hp[i], false, t, q, aim, hold);
+  c.restore();
+  if (hold) rr(0, 0, W, H, 0, 'rgba(17,10,35,' + 0.45 * hold + ')');
+  c.save();
+  main();
+  building5(idx, t >= 0 ? a.after : hp[idx], true, t, q, aim, 0);
+  c.restore();
+  const X = 836 + dx + (x - 836) * (1 + push),
+    Y = 470 + (y - 470) * (1 + push);
+  if (aim) {
+
+    const slide = out(s(q, 0.54, 1.02)),
+      bob = Math.sin(clockTime * 3.6);
+    group(0, (1 - slide) * 198, 1, 0, slide, () => {
+      if (b.manual) rack9(b, a, hot, bob);
+    });
+  } else {
+    if (!reduced) hammerFlight(a, u, t, X, Y);
+    if (a.block && t > -0.24 && t < 0.8) defense5(X, Y, reduced ? 0 : t - 0.052);
+    if (t >= 0 && !reduced) {
+      impact5(X, Y, t, a.block, !a.after);
+      if (!a.after && !a.block) glints(X,Y,237,206,t*2,31);
     }
-    if (!aim && t >= 0) fadeOwner9();
-    if (aim && state.ward) c.drawImage(token[1], 1290, 34, 72, 72);
   }
-  rollIn(cut);
-  rollIn(leaving);
+  strikeWinnings(b,a,q,X,Y,age,clockTime);
+  if (q < 0.72) strikeCurtain(q / 0.72);
 }
 let picks = null;
-// 按下时计时，收益、惊醒与结算共用墙钟时间。惊醒点在进入牌馆前抽定。
+// 建筑攻击、选宝箱和木头人共用同一个只读收益面板。
+// 头像取自同一张对局图集，避免记录、牌桌和结算出现三个不同的玩家。
+let spoils=null;
+const lootTarget={x:861,y:173};
+function initSpoils(z){
+  const strike=z.kind==='strike',hold=z.kind==='hold',person=users8[z.owner],cap=strike?0:hold?limit8(z):z.unit*4;
+  const readout=document.createElement('output');
+  readout.id='owner8';
+  readout.style.cssText='position:absolute;inset:0 auto auto 0;overflow:hidden;clip-path:inset(50%);width:1px;height:1px;padding:0;border:none;pointer-events:none;white-space:nowrap;animation:none';
+  readout.setAttribute('aria-live','off');
+  mask.appendChild(readout);
+  if(strike) v.setAttribute('aria-label',z.action+person[1]+'牌馆 · '+person[0]+' ID '+person[2]);
+  else v.setAttribute('aria-label',person[0]+'的牌馆，ID '+person[2]+'。最高可偷 '+cap+' 金币。'+(hold?'按住偷取，松手躲避。':'选三个宝箱，遇守卫立即结束。'));
+  const house=person[0]+'的牌馆';
+  const h=spoils={strike,hold,person,house,cap,readout,capLabel:strike?'最高可得':'最高可偷',caption:strike?'已获赏金':hold?'袋中金币':'已偷取',base:z.total||0,
+    volleys:[],flight:[],lastGain:0,numberAt:-3,before:0, mood:'',moodAt:0, flash:-10,
+    portrait:paint(canvas(228,228),()=>{
+      rr(0,0,228,228,0,ly(0,228,'hsl('+person[3]+' 62% 54%)','#142456'));
+      const crop=[[1668,0,499],[1098,125,478],[19,0,489],[575,116,483]][z.owner%4];
+      c.drawImage(faces,...crop,crop[2],0,0,228,228);
+    })};
+  h.bar=paint(canvas(720,142),()=>{
+    c.lineJoin='round'; c.lineCap='round';
+    // 上层固定显示馆主和开局金额，不随取走的金币变化。
+    rr(73,17,607,110,35,'#020e28c9');
+    rr(71,11,607,110,34,ly(11,112,'#fff8bf','#ffce65','#cf8435','#ffeeb5'),2,'#8e5727');
+    rr(75,15,599,102,30,ly(15,102,'#326498','#17386b','#102349','#122951'),2,'#fffff5');
+    rr(82,21,585,90,25,ly(21,88,'#143567','#0d214b','#112c54'),1.5,'#3774bc');
+    path('M123 18H637Q672 19 670 46Q475 62 135 54Z',ly(17,39,'#85cdff40','#96f6ff00'));
+    path('M374 33V99',null,2,ly(33,66,'#ffc44d00','#ddd8ae','#ffc44d00'));
+    path('M374 60l5 6 -5 6 -5 -6Z','#ffe8ad');
+    label(house,258,46,34,'#fff3ce','#06142c',950,4);
+    label('ID '+person[2],258,86,25,'#c5e5ff',null,700);
+
+    c.drawImage(token[0],534,42,48,48);
+
+  });
+  h.tray=paint(canvas(480,120),()=>{
+    const band='M16 11L464 11Q449 11 436 41L419 76Q412 91 385 91H95Q68 91 61 76L44 41Q31 11 16 11Z';
+    path(band,ly(16,77,'#70e6ff','#1578e6','#1251a8','#123471'),8,'#061b49');
+    path(band,ly(19,73,'#1677dc','#1885ef','#145cc6','#0e3c99'),3,'#82ddff');
+    path('M43 22H437L427 45Q242 69 53 45Z',ly(21,36,'#c8ffff4a','#afe9ff00'));
+    path('M94 85H385',null,2,lx(94,291,'#60f4ff00','#a4ffff','#60f4ff00'));
+    for (const j of [-1,1])group(240+j*157,55,1,0,1,()=>path('M0 -6L5 0 0 6 -5 0Z','#80ddff'));
+    label(h.caption,h.strike?161:168,54,32,'#f2fcff','#083375',900,5);
+  });
+}
+function markAnger(x,y,size,ts){
+  group(x,y,size,.22*Math.sin(15*ts),1,()=>{
+    halo(0,0,64,64,'#ff2306',.83);
+    c.lineCap='round';
+    for(const w of [14,9])for(let j=0;j<4;j++) group(0,0,1,j*P/2,1,()=>{
+      path('M-24 -6 Q-7 -6 -6 -24',null,w,w===14?'#fff7cc':'#fc2645');
+    });
+  });
+}
+function sweatMark(x,y,k){
+  group(x,y+20*k,1-.21*k,.3,1-.62*k,()=>{
+    path('M0 -21C-4 -12 -15 -3 -14 6C-12 26 13 25 14 6 Q13 -4 0 -21Z',ly(-23,40,'#dbfdff','#47d7ff','#1d79ff'),3,'#e8fdff');
+    el(-6,5,3.2,5,'#fff');
+  });
+}
+function raidPortrait(h,x,y,scale,time){
+  const age=time-h.moodAt, on=!reduced;
+  const mood=h.mood, angry=mood==='angry', hot=mood==='shock', sweat=mood==='sweat';
+  const j=on?Math.exp(-6*age):0;
+  const wobble=(angry?7*Math.sin(36*age):sweat?3*Math.sin(31*age):0)*j;
+  const pop=on?Math.sin(P*s(age,0,.205))*(hot?.21:angry?.14:sweat?.08:0):0;
+  const rim=h.blocked?'#72dcff':angry?'#ff4330':hot?'#ffd047':sweat?'#49cbff':'#ffbc52';
+  group(x+wobble,y,scale*(1+pop),angry?.123*j*Math.sin(53*age):hot?-.10*j:0,1,()=>{
+    halo(0,0,107,103,rim,h.mood==='calm'?.21:.72);
+    rr(-60,-56,120,120,32,'#060b27cc');
+    rr(-60,-60,120,120,31,ly(-60,120,'#ffffce',rim,angry?'#ee4530':'#be7430','#fff1a0'),2,'#fff2c4');
+    rr(-54,-54,108,108,25,'#09163a',1.5,'#6f330a');
+    c.save();
+    rr(-51,-51,102,102,23,'#10183b'); c.clip();
+    const mag=1+(hot?.12:angry?.1:0);
+    c.drawImage(h.portrait,-51*mag,-51*mag,102*mag,102*mag);
+    if(angry)rr(-52,-52,104,104,0,ly(-52,104,'#ff28187a','#ff531300'));
+    c.restore();
+    path('M-51 -38Q-48 -54 -29 -55H11',null,3,'#ffffeb');
+    if(sweat){
+      const k=on?(age*1.66)%1:.35;
+      sweatMark(-50,-23,k);
+      group(-36,-1,.67,0,1,()=>sweatMark(-44,-16,(k+.49)%1));
+    } else if(angry) {
+      markAnger(-44,-33,.93,on?age:0);
+      if(on)markAnger(42,-34,.57,age+.4);
+    } else if(hot) {
+      group(-61,-27,1,-.19,1,()=>{
+        label('!!',0,0,52,'#f46a09','#632108',1000,10);
+        label('!!',0,-4,52,'#ffdb19','#fffabc',1000,4);
+      });
+      spark(48,-37,21+13*(on?Math.sin(20*age):0));
+      spark(-42,48,17);
+    }
+  });
+}
+function lootCoin(x,y,d,p,i,alpha){
+  group(x,y,1,.15*Math.sin(p*9+i),alpha,()=>{
+    const face=.18+.82*Math.abs(Math.cos(2.5*P*p+i*.95));
+    c.scale(face,1);
+    c.drawImage(token[0],-d/2,-d/2,d,d);
+    if(face>.9)spark(-.28*d,-.24*d,d*.24);
+  });
+}
+// 金币在起点弹起，随后沿弧线收束到计数器的金币槽。返还时沿反方向落进箱子。
+function flyLoot(a,b,p,i,kind){
+  if(p<=0||p>=1||reduced)return;
+  const box=kind==='box',back=kind==='back';
+  const dx=b.x-a.x,dy=b.y-a.y;
+  const spread=Math.sin(i*2.377+.32),sway=Math.cos(i*4.7);
+  function point(u){
+    const pull=box?s(u,.14,1)**1.68:back?u**1.63:u**1.16;
+    const lift=Math.sin(P*u);
+    const x=a.x+dx*pull+(box?182*spread:back?106*spread:-44+36*spread)*lift;
+    const y=a.y+dy*pull - (box?103+49*sway:back?20+23*sway:64+19*sway)*lift;
+    return [x,y];
+  }
+  const [x,y]=point(p),[px,py]=point(Math.max(0,p-.096));
+  const size=(box?53:back?39:36)*(1+.33*Math.sin(P*p)-.45*p);
+  const opacity=at(p,0,.08)*(1-at(p,.92,1));
+  group(x,y,1,Math.atan2(y-py,x-px),opacity,()=>{
+    const w=Math.max(5,Math.hypot(x-px,y-py)*1.25);
+    path('M0 -9L-'+w+' 0L0 9Z',lx(-w,w,'#ffd74900','#fff4a2cf'));
+    halo(-7,0,size*.91,size*.74,'#ffae02',.34);
+  });
+  lootCoin(x,y,size,p,i,opacity);
+  if(!(i%2))spark(px,py,13*opacity);
+}
+function lootPop(x,y,age,power){
+  if(reduced||age<0||age>.27)return;
+  const k=age/.27;
+  halo(x,y,76,62,'#ffed5c',power*(1-k));
+  el(x,y,21+22*k,21+22*k,null,3*(1-k)+.1,'rgba(255,246,157,'+power*(1-k)+')');
+  for(let i=0;i<6;i++){
+    const a=T*i/6+.4;
+    spark(x+Math.cos(a)*(26+25*k),y+Math.sin(a)*(21+23*k),power*(1-k)*16);
+  }
+}
+// 数字只翻动发生变化的位。金额在每个采样点取自当前展示值，绝不反向回写结算。
+function lootDigits(value,x,y,size,h,now,fall,final,space=0){
+  const a=''+value, before=''+h.before;
+  const u= reduced||final||a.length!==before.length ? 1:out(s(now-h.numberAt,0,fall?.039:.056));
+  const ink=fall&&!final?['#ffe7d3','#ffb49a','#ff6759']:['#ffffe7','#ffe879','#ffb624'];
+  c.save();
+  c.font='1000 '+size+'px Arial';
+  const cell=c.measureText('8').width+space,w=cell*a.length;
+  rr(x-w*.5-10,y-size*.49,w+20,size*1.07,0,null);c.clip();
+  function stamp(d,cx,cy){
+    label(d,cx,cy+.055*size,size,fall&&!final?'#a52127':'#aa510e','#462015',1000,size*.11);
+    label(d,cx,cy,size,ly(cy-size*.4,size*.82,...ink),'#69280d',1000,size*.043);
+  }
+  for(let k=0;k<a.length;k++){
+    const cx=x+cell*(k+.5-a.length*.5),prev=before[k+before.length-a.length];
+    if(u<1&&prev&&prev!==a[k]) {
+      const jump=size*(fall?-1:1);
+      stamp(prev,cx,y-u*jump);
+      stamp(a[k],cx,y+(1-u)*jump);
+    }else stamp(a[k],cx,y);
+  }
+  c.restore();
+}
+function drawSpoils(data) {
+  const h=spoils;
+  const {now,value,alert,angry,finish,loss}=data;
+  const full=h.strike ? data.face==='shock' : value>=h.cap;
+  const mood=data.face || (angry?'angry':full?'shock':value*2>=h.cap?'sweat':'calm');
+  if(h.mood!==mood){h.mood=mood;h.moodAt=now;}
+  if(value!==h.lastGain){
+    h.before=h.lastGain;
+    h.lastGain=value;h.numberAt=now;
+  }
+  const perfect=data.perfect;
+  const closing=finish>=0;
+  const u=closing?(reduced?1:at(finish,0,payout8.glide/1000)):0;
+  const appear=reduced?1:at(data.intro,.485,.685);
+  const down=14*(1-u)-32*(1-appear),visible=1-at(u,0,.54);
+  const pop=reduced?0:Math.sin(P*s(now-h.flash,0,.138))*(h.hold?.082:.13);
+  const mid=closing&&u>.45;
+  const moodLabel={calm:'平静',sweat:'冒汗',shock:'震惊',angry:'生气',guard:'防住'}[mood];
+  const headline=h.strike ? data.summary : '从'+h.house+'偷得';
+  const say=mid?(perfect?'完美偷袭，':'')+headline+' '+value+' 金币':h.house+' ID '+h.person[2]+' '+h.capLabel+' '+h.cap+' '+h.caption+' '+value;
+  if(h.readout.textContent!==say)h.readout.textContent=say;
+  if(h.readout.dataset.mood!==moodLabel)h.readout.dataset.mood=moodLabel;
+  if(!appear)return;
+  if(u>0) {
+    rr(0,0,W,H,0,'rgba(3,8,30,'+(.69*u)+')');
+    halo(836,446,449,310,'#05081e',.86*u);
+    halo(836,538,285,103,loss?'#f55c34':'#ffb41d',.22*u);
+  }
+  if(perfect) perfectShow(perfect.open,perfect.age,finish,u);
+  const x=lootTarget.x;
+  group(0,down,1,0,appear,()=>{
+    group(0,-20*u,1,0,visible,()=>{
+      if(alert){
+        const k=reduced?.55:.64+.25*Math.cos(now*29);
+        halo(834,161,300,99,loss?'#ff3b15':'#ffc01a',k);
+        
+      }
+      c.drawImage(h.tray,596,104);
+      if(alert){
+        path('M633 128L656 179Q663 195 695 195H977Q1009 195 1016 179L1039 128',null,5,loss?'#ff6931':'#ffc646');
+      }
+      c.drawImage(h.bar,476,2);
+      label(h.capLabel,938,68,29,'#dbeeff','#071731',800,3);
+      label(String(h.cap),1095,68,h.cap>99?41:46,ly(49,35,'#fffbd6','#ffe788','#ffbd3f'),'#351928',1000,5);
+    });
+    const px=perfect ? mix5(551,672,u)-167*Math.sin(u*P) : mix5(551,836,out(u));
+    const py=mix5(67,perfect ? 718 : 277,u)-29*Math.sin(u*P);
+    raidPortrait(h,px,py,perfect ? 1-.29*u : 1+.33*u,closing?now-Math.max(0,finish-payout8.glide/1000):now);
+    if(h.blocked)group(px,py,1+.33*u,0,1,()=>strikeShield(data.age));
+    const captionAlpha=at(u,.70,1);
+    if(perfect && captionAlpha>0)group(881,718,1,0,captionAlpha,()=>{
+      label(headline,0,0,36,'#fff6da','#0d1733',850,6);
+    });
+    if(!perfect && captionAlpha>0)group(836,404-170*(1-u),1,0,captionAlpha,()=>{
+      label(headline,0,0,45,'#fff6da','#0d1733',950,8);
+      if(data.message)label(data.message,0,237,36,'#ffca93','#0a1132',850,5);
+    });
+    const countScale=1+pop*(1-u);
+    const ty=mix5(159,perfect?571:523,u);
+    const sz=mix5(51,121,u);
+    const space=perfect ? 7*u : 0;
+    const textWidth=(''+value).length*(.557*121+space);
+    const numX=mix5(936,931,u),coinX=mix5(x,836-textWidth/2-(perfect?49:42),u);
+    const dia=mix5(50,102,u)*(1+pop);
+    group(coinX,ty,1,0,1,()=>{
+      halo(0,0,dia*.89,dia*.85,'#ffbb26',.26+pop*2);
+      c.drawImage(token[0],-dia/2,-dia/2,dia,dia);
+      if(u<.1&&!loss)lootPop(0,0,now-h.flash,h.hold||h.strike ? .72 : 1);
+    });
+    group(numX,ty,countScale,0,1,()=>{
+      if(u>.78)group(-textWidth/2-40,2,1,0,captionAlpha,()=>{
+        label('+',0,0,92,'#ffe074','#562303',1000,7);
+      });
+      lootDigits(value,0,0,sz,h,now,loss,mid,space);
+    });
+    if(u>.85) spark(925+textWidth/2,perfect?529:481,19*captionAlpha);
+    if(full&&!angry&&!reduced){
+      const burst=s(now-h.moodAt,0,.49);
+      for(let i=0;i<12;i++){
+        const a=i*T/12;
+        spark(px+(82+57*burst)*Math.cos(a),py+(79+48*burst)*Math.sin(a),24*(1-burst));
+      }
+    }
+  });
+}
+// 完美偷袭只检查三个不同的金币箱。收益完全沿用原来的开箱计算。
+function perfectBoxes(z) {
+  return z.kind==='box' && z.done && z.opened.length===3 && new Set(z.opened).size===3 &&
+    z.opened.every(n=>n!==z.guard && n!==z.empty);
+}
+function previewPerfect() {
+  const idle=[240,480,800][tier8];
+  picks={kind:'box',showcase:true,tier:tier8,owner:1+3*tier8,idle,unit:idle/16,
+    opened:[],guard:0,empty:2,vault:false,total:0,done:false};
+  raidView();
+}
+function revealChest(z,n) {
+  if(n<0 || n>=5 || z.done || z.opened.includes(n)) return;
+  if(!z.firstAt) z.firstAt=Date.now();
+  z.opened.push(n);
+  const unit=z.unit || 15;
+  z.gain=(n===z.guard || n===z.empty) ? 0 : z.total===2*unit ? 2*unit : unit;
+  z.total+=z.gain;
+  z.done=n===z.guard || z.opened.length===3;
+  if(!z.showcase) {
+    state.coins+=z.gain;
+    if(z.done) saveRaid8(z,n===z.guard,z.total);
+    save();
+  }
+  raidView(n);
+  if(!z.showcase){refresh();line();}
+}
+function chestResultTime(z) {
+  return perfectBoxes(picks) ? (reduced ? .50 : 1.02) : z.gain ? .86 : .68;
+}
+// 三颗星在箱盖内点亮，然后跟随各自箱位飞到同一块结算画面。
+let victoryStarArt;
+function prizeStar() {
+  if(victoryStarArt) return victoryStarArt;
+  victoryStarArt=paint(canvas(240,240),()=>{
+    c.translate(120,119);
+    c.lineJoin='round';
+    const pts=Array.from({length:10},(_,i)=>{
+      const a=i*P/5, scale=i%2?52:100;
+      return [Math.sin(a)*scale,-Math.cos(a)*scale];
+    });
+    const shape='M'+pts.map(p=>p.join(' ')).join('L')+'Z';
+    group(0,6,1,0,1,()=>path(shape,'#c35b0a',13,'#6b3412'));
+    group(0,5,1,0,1,()=>path(shape,'#d77509',9,'#e78314'));
+    path(shape,ly(-99,195,'#fffadd','#fffab4','#ffcd44','#ffef99'),10,'#ffef99');
+    path(shape,ly(-97,179,'#fffde5','#ffc535','#ff9406','#ffde65'),4,'#ffffeb');
+    const fills=['#ffd337','#fff5a4','#ffcc27','#f89c03','#ffbf15','#f07b00','#ffa310','#fff18d','#ffdc32','#ffffcc'];
+    group(0,0,.88,0,1,()=>{
+      pts.forEach(([x,y],i)=>{
+        const p=pts[(i+1)%10];
+        path('M0 -1L'+x+' '+y+'L'+p.join(' ')+'Z',fills[i],1.5,fills[i]);
+      });
+    });
+    halo(0,-12,48,43,'#ffffbb',.61);
+    path('M-80 -24L-37 -31L-16 -65L-32 -26Z','#ffffef');
+  });
+  return victoryStarArt;
+}
+function treasureHalo(k){
+  if(!k)return;
+  halo(0,-48,233,207,'#ffb018',.88*k);
+  halo(0,-63,170,137,'#fff5a3',.62*k);
+  group(0,-19,1,0,.73*k,()=>{
+    for(let j=-2;j<=2;j++)group(0,0,1,j*.47,1,()=>{
+      path('M-8 0L-31 -200L33 -200L6 0Z',ly(-202,180,'#ffe17e00','#ffdd64ac'));
+    });
+  });
+}
+function goldSprig(dir) {
+  group(836+dir*287,406,1,0,1,()=>{
+    c.scale(dir,1);
+    path('M8 46Q85 37 106 -58',null,3,'#ffd172');
+    for(let j=0;j<6;j++){
+      const t=j/6;
+      const x=9+151*t-54*t*t,y=46-18*t-86*t*t;
+      group(x,y,1-t*.16,.01-t*1.02,1,()=>{
+        path('M0 0Q11 -27 32 -27Q25 -5 0 0Z',ly(-28,30,'#fff9c2','#ffc141','#cd6810'));
+        path('M6 1Q30 19 52 4Q32 -5 6 1Z',ly(-2,15,'#fffad0','#ffc73e','#c76b18'));
+      });
+    }
+  });
+}
+function perfectShow(open,age,finish,u) {
+  const still=reduced;
+  const clock=still ? 1.85 : age;
+  const glow=still?u:at(finish,.015,.37);
+  const stage=still?u:bo(s(finish,.31,.61));
+  const head=still?u:at(finish,.31,.52);
+  if(glow>0)group(836,384,1,0,glow,()=>{
+    halo(0,32,711,452,'#052365',.91);
+    halo(0,-81,456,284,'#ffac17',.46);
+    for(let i=0;i<22;i++)group(0,0,1,i*T/22+.076*clock,.57,()=>{
+      const len=i%2 ? 476 : 610;
+      path('M0 0L-45 -'+len+'L52 -'+len+'Z',ly(-len,len,'#fff1cf00','#ffcf5725','#ffd26884'));
+    });
+    for(let j=0;j<30;j++){
+      const a=j*2.399, r=329+(j*47%279);
+      const px=r*Math.sin(a), py=r*.63*Math.cos(a)-12*Math.sin(clock*2+a);
+      if(Math.abs(px)<278 && py>-104)continue;
+      const k=(Math.cos(j*8+clock*3)+1)/2;
+      if(j%4===0)spark(px,py,8+14*k);
+      else el(px,py,1+2*k,1+2*k,j%2?'#ffe789':'#aff7ff');
+    }
+  });
+  const order=open.slice().sort((a,b)=>chests5[a][0]-chests5[b][0]);
+  order.forEach((n,i)=>{
+    const [x,y]=chests5[n],dir=i-1;
+    const appear=still?1:s(clock,.215+.045*i,.525+.045*i);
+    if(!appear)return;
+    const travel=still?u:at(finish,-.13+Math.abs(dir)*.035,.35+(!dir ? .055 : 0));
+    const arrive=still?0:Math.sin(P*s(finish,.30+.045*(1-Math.abs(dir)),.54+.045*(1-Math.abs(dir))));
+    const radius=(dir?67:93), size=mix5(43*bo(appear),radius,travel)*(1+.115*arrive);
+    const tx=836+dir*164,ty=dir?229:182;
+    const sx=x,sy=y-26-65*out(appear);
+    const loc=v=>[mix5(sx,tx,v)+dir*68*Math.sin(v*P),mix5(sy,ty,v)-Math.sin(v*P)*(dir?80:43)];
+    const [ax,ay]=loc(travel);
+    if(travel>0 && travel<1 && !still){
+      for(let m=1;m<12;m++){
+        const [bx,by]=loc(Math.max(0,travel-.017*m));
+        halo(bx,by,49-3*m,41-2*m,'#ffcb40',.53*(1-m/12)*Math.sin(travel*P));
+      }
+    }
+    group(ax,ay,1,dir*.18*travel+Math.sin(P*travel)*(dir||1)*.28,at(appear,0,.55),()=>{
+      halo(0,0,size*1.94,size*1.84,'#ffae00',.58+.37*arrive);
+      c.drawImage(prizeStar(),-size*1.2,-size*1.2,2.4*size,2.4*size);
+      spark(-size*.64,-size*.29,size*(.21+.19*Math.abs(Math.sin(clock*3+i))+arrive*.24));
+    });
+  });
+  if(head>0)group(836,401+18*(1-head),.88+.12*stage,0,head,()=>{
+    c.translate(-836,-401);
+    for(const dir of [-1,1])goldSprig(dir);
+    const size=118;
+    // 给汉字的内白和描边留出空间，各端不依赖字距属性。
+    const stamp=(offset,fill,line,w)=>Array.from('完美偷袭').forEach((ch,i)=>{
+      label(ch,(i-1.5)*134,offset,size,fill,line,800,w);
+    });
+    group(836,396,1,0,1,()=>{
+      c.transform(1,0,-.112,1,0,0);
+      stamp(8,'#98500d','#081939',12);
+      stamp(5,'#cd7117','#8c4310',5);
+      stamp(0,ly(-58,118,'#ffffff','#fff6c6','#ffdb73','#ffae25','#ffdf7d'),'#fffac6',1.35);
+      if(!still && finish<1.13){
+        const p=s(finish,.53,1.13),x=-348+705*p;
+        stamp(0,lx(x-54,108,'#ffffff00','#ffffffe0','#ffffff00'),null);
+        spark(x,Math.sin(2*P*p)*30,24*Math.sin(P*p));
+      }
+    });
+    rr(492,481,688,3,0,lx(492,688,'#ffbd3000','#ffcf62','#fff7ac','#ffcf62','#ffbd3000'));
+    spark(836,482,15);
+  });
+}
+
+function chestBurst(n,now,gain){
+  const [x,y]=chests5[n], count=gain>picks.unit?11:7;
+  // 同时保留前一箱未落地的金币，连点下一箱也不会截断已经开出的奖励。
+  for(let i=0;i<count;i++){
+    const portion=Math.floor((i+1)*gain/count)-Math.floor(i*gain/count);
+    const start=now+.175+.16*i/(count-1);
+    spoils.volleys.push({x,y:y-48,start,land:start+.343+.084*i/(count-1),portion,index:i+n*7});
+  }
+}
+function chestPrompt(t){
+  rr(580,837,512,76,38,'#061534bd',2,'#88bdff7a');
+  label(picks.showcase?'自动开箱':'选一个宝箱',730,874,35,'#fff6d5','#07112a',900,4);
+  for(let i=0;i<3;i++){
+    const lit=i<3-picks.opened.length;
+    group(895+i*68,874,.76,0,lit?1:.29,()=>{
+      el(0,0,34,34,ly(-34,68,'#f1ffff','#8adaff'),3,'#fff');
+      c.drawImage(token[2],-37,-37,74,74);
+    });
+  }
+}
+function boxSpoils(t,d,guard,resultAt) {
+  const h=spoils;
+  let amount=h.base;
+  for(const q of h.volleys){
+    const u=s(t,q.start,q.land);
+    if(!reduced && u>0 && u<1)flyLoot(q,lootTarget,u,q.index,'box');
+    if(t>=q.land){
+      h.flash=Math.max(h.flash,q.land);
+      amount+=q.portion*at(t,q.land,q.land+.064);
+    }
+  }
+  const ending=picks.done && d>=resultAt;
+  const value=reduced||ending ? picks.total: Math.round(amount);
+  const perfect=perfectBoxes(picks) ? {open:picks.opened,age:d} : null;
+  drawSpoils({intro:t,now:t,value,perfect,alert:guard&&d>.075,angry:guard&&d>.075,loss:false,finish:ending?d-resultAt:-1});
+}
+function holdSpoils(h,f,ms,end,gain) {
+  const hud=spoils,now=(ms+end)/1000,z=h.board;
+  const loss=h.done&&h.gross>z.total;
+  const value=loss&&!reduced?Math.round(mix5(h.gross,z.total,at(end,65,425))):gain;
+  const start=h.done?h.pauseMs / 1000:0;
+  if(!reduced && !h.done){
+    // 手动接管后节奏加快。松手后数字立即冻结，只让余下的金币轻轻落袋。
+    if(f.working && now>=(hud.nextCoin||0)){
+      hud.flight.push({born:now,index:(hud.seq=(hud.seq||0)+1)});
+      hud.nextCoin=now+(f.manual?.106:.228);
+    }
+    hud.flight=hud.flight.filter(q=>now-q.born<.314);
+    for(const q of hud.flight) {
+      const u=s(now-q.born,0,.279);
+      if(u>=1){hud.flash=Math.max(hud.flash,q.born+.279); continue;}
+      flyLoot({x:512,y:425},lootTarget,u,q.index,'bag');
+    }
+  }
+  if(loss && end<485 && !reduced) {
+    for(let i=0;i<7;i++) {
+      const u=s(end-i*22,30,343);
+      flyLoot(lootTarget,{x:836,y:402},u,i,'back');
+    }
+  }
+  drawSpoils({intro:h.intro,now,value,alert:f.warning||f.watching||h.caught,angry:h.caught,loss,
+    message:h.caught?(loss?(z.skill===3?'被发现 · 保留七成':'被发现 · 保留一半'):'逃脱成功'):'',
+    finish:h.done?end/1000-start:-1});
+}
+
+// 两种偷袭共用眼罩亮相、合幕、推进和退场。转场时钟独立于按住后的收益计时。
+// 两种偷袭统一结算。数字先落稳，面板再平移，完整金额停留后直接溶入对局结算页。
+const payout8 = { glide: 420, read: 1650, fade: 360, normal: 200, loss: 540 };
+const rest8 = () => (reduced ? 0 : payout8.glide) + payout8.read;
+function fadeRaid8(time, exitAt) {
+  if (time < exitAt) return false;
+  const k = at(time,exitAt,exitAt+payout8.fade);
+  if (k >= 1) {
+    if(mode==='raid' && picks?.showcase) comparison8();
+    else finishFilm();
+    return true;
+  }
+  v.style.opacity = String(1-k);
+  return false;
+}
+function readyHint8() {
+  group(836,683,1,0,1,()=>{
+    label('看到',-99,0,39,'#fff6de','#081633',900,6);
+    group(-21,0,1,-.14,1,()=>{
+      halo(0,0,49,48,'#ff9e22',.45);
+      label('!',0,1,64,'#aa4e10','#341232',1000,9);
+      label('!',0,-3,64,'#ffdb32','#fff5ba',1000,3);
+    });
+    label('就松手',79,0,39,'#fff6de','#081633',900,6);
+  });
+}
+
+const raidInDuration = .70;
+function raidStage(t, drawRoom) {
+  const f = reduced ? 1 : s(t, .02, raidInDuration);
+  c.clearRect(0, 0, W, H);
+  if (f < .5) {
+    rr(0, 0, W, H, 0, 'rgba(5,12,32,' + (.68 + .23 * out(s(t, 0, .2))) + ')');
+    group(836, 433, bo(s(t, 0, .26)), 0, 1, () => {
+      halo(0, 0, 534, 321, '#2dafff', .9);
+      spiral(0, 0, 412, t, .35, '#79ebff');
+      c.drawImage(token[2], -202, -202, 404, 404);
+      glints(0, 0, 273, 158, t, 18);
+    });
+  } else {
+    const zoom = reduced ? 0 : .15 * (1 - out(s(t, .32, .91)));
+    drawRoom(zoom);
+
+  }
+  if (!reduced) {
+    rollIn(f);
+  }
+}
+function beginRaidStage(kind) {
+  show(kind);
+  initSpoils(picks);
+  // 不让上一帧的底牌或结算控件在等待贴图时透出。
+  rr(0, 0, W, H, 0, '#071937');
+  v.hidden = false;
+  mask.style.background = 'transparent';
+  mask.style.backdropFilter = 'none';
+}
+
+// 节点时间相对于手动开局或小蓝接管。按键事件也先核算上一个时间段，避免掉帧或在回头后立刻松手绕过判定。

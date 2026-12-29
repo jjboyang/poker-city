@@ -73,7 +73,10 @@ async () => {
     const st = read();
     assert(st.plays === n && st.tier === (n < 5 ? 1 : 2) && st.pts === (n - 2) % 3, 'tier ' + n);
     if (prize) {
-      assert(st.last.kind === 2 && st.last.item === 0 && st.end === r.finishedAt + 7200000, 'wrong prize or expiry');
+      assert(st.last.kind === 2 && st.last.item === 0, 'wrong prize');
+      // 完局与入账可能相差数毫秒，保档期从实际入账起算。
+      assert(st.last.now === r.finishedAt && st.last.claimedAt >= r.finishedAt &&
+        st.end === st.last.claimedAt + 7200000, 'wrong expiry');
       run('lcSum');
       run('lcDetail');
       run('lcReplay');
@@ -112,11 +115,15 @@ async () => {
   const r = saveRound([0, 2, 3], [0, 2, 3], 0, true, 3, 1);
   r.outcome = '地主方胜利';
   r.fame = 10;
+  auto = true; // 牌桌托管与胜局后的攻击偏好独立。
   lucky.settle(r);
   resultPage(r);
   await until(canvasReady);
   assert(read().history[0].consumed && read().pending.rev && read().plays === 11, 'pending revenge');
-  run('close');
+  await until(() => $('delegate8') && !$('delegate8').hidden);
+  assert(read().pending.manual && !read().pending.record, 'table autoplay triggered automatic attack');
+  $('delegate8').click();
+  assert(read().pending.record.agent, 'handoff ignored');
   run('close');
   await until(closed);
   assert(read().plays === 12 && read().pts === 1 && !read().pending, 'revenge must count once');

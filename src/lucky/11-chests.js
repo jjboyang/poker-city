@@ -16,82 +16,102 @@ function openRaid() {
 }
 let sneak = null;
 const chests5 = [
-  [330, 339],
-  [836, 299],
-  [1342, 339],
-  [567, 664],
-  [1105, 664],
+  [329, 390], [836, 390], [1343, 390],
+  [563, 680], [1109, 680],
 ];
-function boxArt5(f) {
-  c.save();
-  c.lineJoin = 'round';
-  const style = picks?.vault ? 3 : picks?.tier || 0;
-  const gold = ly(
-    -100,
-    173,
-    ...[
-      ['#ffe8b4', '#e6904e', '#a64419', '#ffbd7b'],
-      ['#ffffff', '#bde9ff', '#6272aa', '#e3faff'],
-      ['#fffdac', '#ffc93e', '#db6408', '#ffb822'],
-      ['#ffffcd', '#ffda16', '#bc5400', '#fff988'],
-    ][style],
-  );
-  const wood = ly(
-    -60,
-    158,
-    ...[
-      ['#ff9751', '#b44412', '#71230d'],
-      ['#62caff', '#1c63af', '#142653'],
-      ['#ffa631', '#ce5512', '#922200'],
-      ['#ca84ff', '#742ecb', '#300c6c'],
-    ][style],
-  );
-  el(0, 105, 145, 28, '#21122a77');
-  halo(0, 101, 191, 49, '#1c1131', 0.97);
-  path('M-126 -24L128 -24L109 82L94 100L-98 100L-110 82Z', wood, 6, '#431527');
-  for (let i = 0; i < 3; i++) rr(-105, 15 + i * 25, 210, 6, 3, '#68290f');
-  for (let j of [-1, 1]) {
-    c.save();
-    c.scale(j, 1);
-    path('M83 -30L121 -23L106 94L78 94Z', gold, 4, '#8f3c13');
-    c.restore();
+// 共用一套箱体和锁牌，箱盖围绕后铰链转动。箱底和接触阴影留在原处。
+const treasureAtlas = new Image();
+treasureAtlas.src = '{{asset:lucky/chests.webp}}';
+const finishes = new Map();
+function woodFinish(tier) {
+  if (tier === 0) return treasureAtlas;
+  if (finishes.has(tier)) return finishes.get(tier);
+  const sheet = canvas(treasureAtlas.width, treasureAtlas.height);
+  const g = sheet.getContext('2d');
+  g.drawImage(treasureAtlas, 0, 0);
+  // 木纹沿用同一明暗关系，档位只影响红漆，不染金币、金边和锁扣。
+  const pixels = g.getImageData(0,0,sheet.width,sheet.height), buf = pixels.data;
+  const [r,g1,b] = [[0,0,0],[.05,.47,1],[1,.32,-.06],[.52,.15,1]][tier];
+  for (let i=0; i<buf.length; i+=4) {
+    if (!buf[i+3]) continue;
+    const red=buf[i], green=buf[i+1], blue=buf[i+2];
+    const sat=red-blue;
+    if(sat < 9 || red <= green) continue;
+    const k = at((red-green)/sat,.49,.73)*at(sat,9,36);
+    if(!k) continue;
+    buf[i] += ((blue+sat*r)-red)*k;
+    buf[i+1] += ((blue+sat*g1)-green)*k;
+    buf[i+2] += sat*b*k;
   }
-  rr(-106, 76, 212, 24, 9, ly(76, 24, '#ffeb8f', '#ffae10', '#c56811'), 4, '#8e3208');
-  rr(-131, -37, 262, 54, 13, '#602026', 13, '#ffbc30');
-  rr(-117, -31, 234, 39, 9, '#30142a', 4, '#9f4821');
-  for (let i of [-1, 1]) {
-    el(i * 95, 48, 10, 10, gold, 3, '#8c390f');
-    el(i * 95 - 2, 45, 4, 4, '#fff5a6');
+  g.putImageData(pixels,0,0);
+  finishes.set(tier,sheet);
+  return sheet;
+}
+function boxArt5(f, coins=false, tier=0, shine=0) {
+  const sheet=woodFinish(tier);
+  const part=(mid,start,end,top,bottom)=>{
+    if(bottom-top>.01)c.drawImage(sheet,mid-280,start,560,end-start,-140,top,280,bottom-top);
+  };
+  // 关箱、掀盖、开箱三种视角的锁扣和底座共用一条基线。
+  if(f<=0){
+    part(316,136,548,-106,100);
+    if(shine>0) spark(-86,-80,shine*15);
+    return;
   }
-  group(0, -9 - 63 * f, 1, 0, 1, () => {
-    c.scale(1, 1 - 0.37 * f);
-    path(
-      'M-137 9L-132 -55Q-126 -106 -83 -106H83Q130 -106 134 -55L137 9Z',
-      style === 1 || style === 3 ? wood : ly(-108, 115, '#ffcf62', '#ff882c', '#a63107', '#6e1b12'),
-      6,
-      '#471120',
-    );
-    for (let i of [-1, 1]) {
-      c.save();
-      c.scale(i, 1);
-      path(
-        'M72 7L72 -60Q72 -100 51 -105L91 -105Q110 -97 110 -53L112 7Z',
-        ly(-98, 108, '#f7a716', '#fff28e', '#ffb613', '#bf5810'),
-        4,
-        '#893417',
-      );
-      c.restore();
+  const hinge=-39;
+  part(coins ? 931:316,917,1195,hinge,100);
+  if(f<1){
+    const lip=5-44*s(f,0,.32);
+    const roof=-106-58*f;
+    if(f<.32){
+      part(316,136,377,roof,lip);
+    }else{
+      const sweep=s(f,.32,1);
+      const crown=hinge-90*sweep;
+      const mid=at(sweep,.18,.73);
+      part(931,94,248,roof,crown);
+      part(931,248,310,crown,hinge+.5);
+      group(0,0,1,0,mid,()=>part(316,650,919,roof,hinge+.5));
     }
-    rr(-138, -17, 276, 32, 10, ly(-17, 32, '#fff9ac', '#ffc100', '#d76403'), 4, '#85351d');
-    rr(-57, -87, 114, 7, 4, '#fff198aa');
-    if (f > 0.15) group(0, 0, 1, 0, at(f, 0.15, 0.7), () => rr(-110, -77, 220, 81, 11, '#3b1629', 7, '#7a390b'));
-    if (f < 0.7)
-      group(0, 14, 1, 0, 1 - f, () => {
-        rr(-41, -40, 82, 78, 18, ly(-39, 77, '#fffcc7', '#ffbe09', '#fa8002'), 6, '#86320b');
-        label('♠', 0, 1, 55, '#602039', null);
-      });
+    // 搭扣固定于下半箱，起盖时不随上盖漂移。
+    if(f<.32)c.drawImage(sheet,251,358,130,124,-32.5,5,65,62);
+  } else part(316,650,919,-164,hinge+.5);
+  if(coins){
+    const reveal=at(f,.32,.85);
+    group(0,0,1,0,reveal,()=>{
+      part(931,886,1029,-54.5,17);
+      halo(0,-34,128,63,'#ffb628',.22);
+      if(shine>0)spark(42,-47,13*shine);
+    });
+  }
+}
+// 空箱只透出空的绒面内衬。开盖带起浅色尘团，散去后留下一点暗部。
+function emptyChest(phase,age) {
+  if (phase<.5) return;
+  group(0,-16,1,0,at(phase,.5,1),()=>{
+    el(0,7,79,6,'#0a0e223b');
+    el(0,6,58,4,'#080d242e');
   });
-  c.restore();
+  if(reduced || age<.16 || age>=.82) return;
+  const u=s(age,.16,.82);
+  for (let i=0;i<3;i++) {
+    const side=[-1,1,.18][i];
+    const q=s(u,.085*i,.88+.06*i), p=out(q);
+    const a=at(q,0,.16)*(1-at(q,.26,1));
+    if(!a)continue;
+    const x=side*(13+53*p), y=-10-([58,49,83][i])*p-16*q;
+    group(x,y,(.42+.70*p)*(i===2 ? .69 : 1),side*(-.16+.4*q),a,()=>{
+      const shade=ly(-21,36,'#f0f3ffdb','#d1dceec6','#b9c5da7c');
+      path('M-19 10C-33 8 -30 -9 -17 -9C-13 -26 11 -21 12 -8C30 -11 32 10 17 11Z',shade);
+      path('M-15 -10 Q-9 -21 2 -15',null,2,'#ffffffc2');
+    });
+  }
+  for (let j=0;j<7;j++){
+    const q=s(u,.03*(j%4),.81+.06*(j%4)), k=1-at(q,.25,1);
+    const dx=(j%2?1:-1)*(12+((j*31)%84)*out(q));
+    const dy=-15-(54+(j*19)%64)*q+31*q*q;
+    if(q>0 && k>0) el(dx,dy,(2+j%3)*k,(2+j%3)*k,'#dce7efb8');
+  }
 }
 function raidView(n = -1) {
   if (n >= 0) {
@@ -100,16 +120,13 @@ function raidView(n = -1) {
     sneak.active = n;
     sneak.at = sneak.time;
     sneak.gain = hit ? picks.gain : 0;
+    if (sneak.gain) chestBurst(n, sneak.time, sneak.gain);
     return;
   }
-  show('raid');
-  showOwner8(picks.owner, '潜入');
-  v.hidden = false;
-  mask.style.background = 'transparent';
-  mask.style.backdropFilter = 'none';
+  beginRaidStage('raid');
   const serial = runId;
-  sneak = { time: 0, active: -1, at: -10, gain: 0, last: 0, exit: null };
-  artReady.then(() => {
+  sneak = { time: reduced || picks.opened.length ? 1 : 0, active: -1, at: -10, gain: 0, last: 0, exit: null };
+  Promise.all([boot,artReady]).then(() => {
     if (serial !== runId) return;
     bakeScene();
     function raidFrame(now) {
@@ -118,91 +135,63 @@ function raidView(n = -1) {
       if (z.last) z.time += Math.min(0.085, (now - z.last) / 1000);
       z.last = now;
       clockTime = now / 1000;
-      const t = z.time,
-        d = t - z.at,
-        j = z.active,
-        f = s(t, 0.02, 0.71),
-        hit = z.gain > 0;
-      if (picks.done && d > 2.55 && z.exit === null) z.exit = t;
-      const end = z.exit === null ? 0 : s(t, z.exit, z.exit + 0.39);
-      if (end === 1) {
-        close();
-        return;
-      }
-      c.clearRect(0, 0, W, H);
-      if (f < 0.5) {
-        rr(0, 0, W, H, 0, 'rgba(5,12,32,' + 0.76 * out(s(t, 0, 0.2)) + ')');
-        group(836, 433, bo(s(t, 0, 0.26)), 0, 1, () => {
-          halo(0, 0, 534, 321, '#2dafff', 0.9);
-          spiral(0, 0, 412, t, 0.35, '#79ebff');
-          c.drawImage(token[2], -202, -202, 404, 404);
-          glints(0, 0, 273, 158, t, 18);
-        });
-      } else if (end < 0.5) {
+      const t=z.time;
+      // 固定开箱顺序的演示独立于随机试玩和正式存档。
+      if(picks.showcase && !picks.done && t>=1.06+picks.opened.length*.92)
+        revealChest(picks,[3,4,1][picks.opened.length]);
+      const d=t-z.at, j=z.active;
+      const perfect=perfectBoxes(picks);
+      const resultAt=chestResultTime(z);
+      if (picks.done && d >= resultAt+rest8()/1000 && z.exit === null) z.exit = t;
+      if (z.exit !== null && fadeRaid8(t*1000,z.exit*1000)) return;
+      raidStage(t, zoom => {
         const guard = picks.guard === j;
-        const shake = guard && d > 0.16 ? 12 * Math.sin(90 * d) * (1 - at(d, 0.18, 0.43)) : 0;
-        group(836 + shake, 470, 1.03 + 0.15 * (1 - out(s(t, 0.32, 0.91))), 0, 1, () => {
+        group(836, 470, 1.03 + zoom, 0, 1, () => {
           c.translate(-836, -470);
           c.drawImage(scenery, 0, 0, W, H);
           rr(0, 0, W, H, 0, ly(0, H, '#001339bf', '#16235d97', '#151c5599', '#0d113caa'));
-          if (guard && d < 0.8) rr(0, 0, W, H, 0, 'rgba(204,12,39,' + 0.35 * Math.sin(d * 13) ** 2 + ')');
+          // 警示只在守卫和馆主头像上显示。
         });
-        glints(836, 412, 800, 340, t, 22);
-        if (!picks.done)
-          for (let i = 0; i < 3; i++)
-            group(778 + i * 58, 149, 0.65, 0, i < 3 - picks.opened.length ? 1 : 0.26, () => {
-              el(0, 0, 34, 34, '#a6dcff', 2, '#fff');
-              c.drawImage(token[2], -37, -37, 74, 74);
-            });
+        if (!reduced) glints(836,416,765,312,t,8);
         for (let i = 0; i < 5; i++) {
-          let [x, y] = chests5[i],
-            opened = picks.opened.includes(i),
-            active = i === j,
-            age = active ? d : 6;
-          const lift = opened ? Math.sin(P * s(age, 0, 0.3)) * 32 : Math.sin(3 * t + 1.1 * i) * 5;
-          group(
-            x,
-            y - lift,
-            bo(s(t, 0.34 + i * 0.055, 0.66 + i * 0.055)) * (i > 2 ? 1.1 : 1),
-            opened ? 0.08 * Math.sin(s(age, 0, 0.26) * T) : 0,
-            1,
-            () => {
-              if (!opened) {
-                halo(0, -13, 252, 173, '#ffba2a', 0.45);
-                glints(1, -36, 136, 94, t + 0.2 * i, 7);
+          const [x, y] = chests5[i], opened = picks.opened.includes(i);
+          const age = i===j && !reduced ? d : 6;
+          const empty = i===picks.empty, alarm = i===picks.guard;
+          const n = opened ? at(age,.04,.265) : 0;
+          const scale=(i>2 ? 1.075:1) * (reduced?1:bo(s(t,.31+i*.045,.61+i*.045)));
+          const punch = opened ? .035*Math.sin(P*s(age,0,.09))-.035*Math.sin(P*s(age,.09,.27)) : 0;
+          const twinkle = reduced ? 0 : Math.pow(Math.max(0,Math.cos(2.35*t - 1.26*i)),10);
+          const warm=perfect ? (reduced ? 1 : at(d,.17,.34)*(1-at(d,1,1.38))) : 0;
+          const lift=perfect && opened && !reduced ? .048*Math.sin(P*s(d,.20,.53)) : 0;
+          group(x,y,scale*(1+lift),0,opened?1:1-.63*warm,()=>{
+            if(opened)treasureHalo(warm);
+            halo(0,91,177,39,'#0c0c2b',.74);
+            el(0,92,114,12,'#11081e45');
+            if(!opened)halo(0,-3,168,128,'#ffac31',.16);
+            group(0,94,1,0,1,()=>{
+              c.scale(1+punch,1-punch);
+              c.translate(0,-94);
+              boxArt5(n,!empty && !alarm,picks.vault?3:picks.tier,twinkle);
+              if(warm && opened && !reduced) {
+                spark(-109,-15,29*warm);
+                spark(102,14,24*warm);
               }
-              const n = opened ? out(s(age, 0, 0.23)) : 0;
-              boxArt5(n);
-              if (opened) {
-                if (i === picks.guard) {
-                  group(0, -62 - 87 * n + 264 * at(age, 0.81, 1.19), 1, 0, 1 - at(age, 0.78, 1.17), () => {
-                    halo(0, 0, 204, 151, '#ff423b', 0.8);
-                    jet(0, 0, 1.11, -0.14, 1);
-                    label('!', 106, -64, 94, '#ffda46', '#bc2320', 1000, 9);
-                  });
-                } else if (i === picks.empty) {
-                  if (!picks.done || d < 0.83) label('空箱', 0, 47, 35, '#e6d6de', '#3d1933', 900, 6);
-                } else {
-                  halo(0, -46, 149, 100, '#ffbe00', 0.89);
-                  for (let q = -2; q <= 2; q++) c.drawImage(token[0], q * 34 - 39, -86 + q * q * 8, 76, 76);
-                }
-              } else spark(76, -88, 19 + 17 * Math.sin(clockTime * 4 + i));
-            },
-          );
+            });
+            if (opened && alarm) {
+              const peek=at(age,.09,.27)*(1-at(age,.50,.84));
+              group(0,-36-32*peek,.89*bo(s(age,.09,.28)),0,peek,()=>{
+                halo(0,0,128,117,'#ff423b',.68);
+                jet(0,0,1,-.14,1);
+                label('!',94,-45,78,'#ffda46','#bc2320',1000,8);
+              });
+            } else if(opened && empty) {
+              emptyChest(n,age);
+            }
+          });
         }
-        if (hit && d < 1) cash5(...chests5[j], z.gain, (d - 0.1) / 0.86, 10);
-        const a = at(d, 0.46, 0.95);
-        if (!picks.done || d < 0.86) take9(picks.total - Math.round(z.gain * (1 - a)), 71, Math.sin(P * a));
-        if (!picks.done) label('选一个钱箱', 836, 877, 38, '#fffbec', '#1a1233');
-        if (picks.done && d > 0.83) {
-          const k = at(d, 0.83, 1.16);
-          rr(0, 0, W, H, 0, 'rgba(6,8,33,' + 0.73 * k + ')');
-          fadeOwner9();
-          moneyText(picks.total, 836, 498, bo(k), guard ? '惊动守卫 · 实得' : '从' + users8[picks.owner][0] + '处偷得');
-        }
-      }
-      rollIn(f);
-      rollIn(end);
+        if(!picks.done) chestPrompt(t);
+        boxSpoils(t, d, guard, resultAt);
+      });
       requestAnimationFrame(raidFrame);
     }
     requestAnimationFrame(raidFrame);
@@ -211,11 +200,12 @@ function raidView(n = -1) {
 function raidTap(x, y) {
   if (!sneak || sneak.exit !== null) return;
   const t = sneak.time;
-  if (picks.done && t - sneak.at > 0.56) {
+  if (picks.done && t - sneak.at > chestResultTime(sneak) + .52) {
     sneak.exit = t;
     return;
   }
   if (t < 0.49 || picks.done || t - sneak.at < 0.51) return;
+  if(picks.showcase) return;
   const n = chests5.findIndex(([cx, cy]) => Math.abs(cx - x) <= 195 && Math.abs(cy - y) <= 153);
   if (n >= 0) handle('lcPick' + n);
 }

@@ -11,7 +11,7 @@ function printedFace(c){
  return '<span class="id printed"><svg class="rankInk" preserveAspectRatio="none" aria-hidden="true" viewBox="0 0 60 70"><text fill="currentColor" x="30" y="56" text-anchor="middle" textLength="'+width+'" lengthAdjust="spacingAndGlyphs">'+c.rank+'</text></svg>'+pip+'</span>'+pip
 }
 function roleCorner(){
- return '<span class="roleCorner" aria-hidden="true"></span>'
+ return '<span class="roleCorner" aria-hidden="true"><b>地主</b></span>'
 }
 function markHand(hand,slot){
  const last=hand.lastElementChild;
@@ -20,7 +20,7 @@ function markHand(hand,slot){
  for(const mark of hand.querySelectorAll('.roleCorner')){
   if(mark.parentElement!==last||role!=='地主')mark.remove()
  }
- if(last&&role==='地主'&&!last.querySelector('.roleCorner'))last.insertAdjacentHTML('beforeend',roleCorner())
+ if(last&&role==='地主'&&phase!=='flip'&&!last.querySelector('.roleCorner'))last.insertAdjacentHTML('beforeend',roleCorner())
 }
 // 记牌器仅扣除本视角已知的手牌和公开打出的牌。留在地主手中的底牌仍计入余牌。
 let recorderOpen=false;
@@ -44,7 +44,7 @@ function miniBottom(c){
 }
 function doubleLabel(id,slot){
  if(!seated()||!doubles?.[slot]||!['doubled','play','played'].includes(phase))return '';
- return '<b class="doubleTag" aria-label="'+nm[id]+'已加倍">加倍</b>'
+ return '<b class="doubleTag" aria-label="'+nm[id]+'已加倍">倍</b>'
 }
 
 function showHand({deal=false,incoming=null,delay=0}={}){
@@ -57,29 +57,17 @@ function showHand({deal=false,incoming=null,delay=0}={}){
  hand.setAttribute('aria-label',watchingBlue()?'小蓝的手牌':'我的手牌');
  const span=handSpan(list),id=list.map(c=>c.value).join(',')+'-'+owner;
  if(id!==hand._id||deal){
-  const keep=incoming?new Map([...hand.children].map(el=>[+el.dataset.v,{el,x:el.offsetLeft+hand.offsetLeft-hand.offsetWidth/2}])):null;
   hand.style.setProperty('--span',span+'px');
-  if(keep){
-    const next=document.createDocumentFragment();
-    list.forEach((c,i)=>{
-     const prev=keep.get(c.value);
-     if(prev)next.append(prev.el);
-     else{const t=document.createElement('template');t.innerHTML=card(c,i,'hand');next.append(t.content)}
-    });
-    hand.replaceChildren(next)
+  if(incoming){
+   const kit=$('centerKit');
+   const nodes=new Map([...hand.children,...kit.querySelectorAll('.card')].map(el=>[+el.dataset.v,el]));
+   hand.replaceChildren(...list.map(c=>nodes.get(c.value)));
+   kit.replaceChildren()
   }else hand.innerHTML=list.map((c,i)=>card(c,i,'hand')).join('');
   hand._id=id;
   [...hand.children].forEach((el,i)=>{
-    const prev=keep?.get(+el.dataset.v);
     el.style.setProperty('--k',i);
-    if(prev){
-      const dx=prev.x-(handLeft(list)+i*span);
-      motion(el,[{translate:dx+'px 0'},{translate:'0 0'}],249,0,'ease-in-out')
-    }else if(incoming){
-      const arrival=pace.insert+bottom.indexOf(list[i])*pace.insertGap;
-      motion(el,[{opacity:0},{opacity:1}],50,arrival-53,'linear');
-      motion(el,[{boxShadow:'inset 0 0 0 3px #ffca38,0 0 10px #ffbf31'},{boxShadow:'inset 0 0 0 0 transparent'}],355,arrival-20,'ease-out','none')
-    }else if(deal)motion(el,[{opacity:0,translate:'36px 70px',rotate:'3deg'},{opacity:1,translate:'0 0',rotate:'0deg'}],230,delay+i*19)
+    if(deal)motion(el,[{opacity:0,translate:'36px 70px',rotate:'3deg'},{opacity:1,translate:'0 0',rotate:'0deg'}],230,delay+i*19)
   })
  }
  markHand(hand,s);
