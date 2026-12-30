@@ -1,8 +1,4 @@
-const fs=require('fs'),vm=require('vm'), assert=require('assert/strict');
-const code=fs.readFileSync(require('path').join(__dirname, '../dist/斗牌城_Agent升级与晋升.html'),'utf8').split('<script>')[1].split('</script>')[0];
-const nodes={},ctx=vm.createContext({console,assert,document:{body:{appendChild(){}},createElement:()=>({setAttribute(){},addEventListener(){},style:{},focus(){},remove(){}}),head:{appendChild(){}},getElementById:id=>nodes[id]??={dataset:{},setAttribute(){},style:{setProperty(){}},addEventListener(){}}},addEventListener(){},setTimeout(){},clearTimeout(){},setInterval(){},innerWidth:1366,innerHeight:768});
-vm.runInContext(code,ctx);
-vm.runInContext("animateB=()=>{};stagePoint=()=>[1,1];document.getElementById('modal').firstElementChild={querySelector(){}};document.getElementById('modal').querySelectorAll=()=>[];lobbyGainB=()=>{};document.getElementById('modal').querySelector=()=>({getBoundingClientRect:()=>({})});",ctx);
+const {ctx, vm, assert} = require('./agent-context.cjs');
 vm.runInContext(`
 for (const plan of ['A', 'B']) {
   mode=plan;
@@ -12,22 +8,33 @@ for (const plan of ['A', 'B']) {
   go('hall');
   handle('start');
   assert(exam.puzzle && !exam.preview);
-  assert(endLayout().includes('模拟过关'));
+  assert(endLayout().includes('模拟通关'));
   handle('restartEnd');
   handle('simulateEndPass');
   assert(!exam.over, 'ignore input behind the restart dialog');
   handle('close');
-  if (plan==='B') handle('blueNow');
-  else handle('intervene');
+  assert.equal(exam.duration,5000);
+  const planned=exam.plan.cards.slice();
+  clock.now+=1200;
+  handle('hint');
+  assert(exam.edit);
+  assert.equal(exam.left,13800);
+  handle('hint');
+  assert.equal(exam.left,13800);
+  clock.now+=13800;
+  schedule();
+  assert.deepEqual(exam.hand.history[0].cards,planned);
+  assert.equal(exam.assists,0);
   const before=JSON.stringify(career);
   const oldExam=exam;
   handle('simulateEndPass');
-  assert(exam.passed && dialog==='result' && !exam.plan && !exam.edit);
-  assert.equal(JSON.stringify(career),before);
-  assert($('modal').innerHTML.includes('确认晋升'));
+  assert(oldExam.passed && oldExam.claimed);
+  assert.equal(exam,null);
+  assert.equal(dialog,'success');
+  const after=JSON.stringify(career);
   handle('simulateEndPass');
   handle('promote');
-  assert.equal(dialog,'success');
+  assert.equal(JSON.stringify(career),after);
   assert.equal(career.rank,3);
   assert.equal(limit(),40);
   assert.equal(points(),5);
@@ -48,7 +55,10 @@ for (const plan of ['A', 'B']) {
   assert.equal(JSON.stringify(career),saved);
   handle('switchExam');
   handle('previewTeam');
-  assert(!exam.puzzle && !$('scene').innerHTML.includes('模拟过关'));
+  assert(!exam.puzzle && teamExamOnly(exam));
+  handle('skipTeamExam');
+  assert(exam.preview && exam.over && exam.wins===2 && dialog==="result");
+  assert.equal(JSON.stringify(career),saved);
   console.log('PASS',plan,'endgame pass, promotion once, preview isolation');
 }
 `,ctx);

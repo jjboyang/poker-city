@@ -4,6 +4,18 @@
 
 在 GitHub 文件页点击 **Download raw file**，下载后可直接用浏览器打开。融合版从大厅进入，包含牌馆攻擂、幸运底牌、培养、晋升考试、见闻册、好友集、纪念册、离线见闻和守擂战报。默认使用 PLAN A，在大厅的「调试」里可以切换成长方案。
 
+## 第 54 版晋升考试
+
+从「调试」进入考试试玩，可分别体验牌型速识、残局和组队实战。试玩不改写正式档案。正式考试通过后直接晋升，同一场考试只发一次奖励。
+
+| 晋升目标 | 玩法 | 操作与判定 |
+| --- | --- | --- |
+| 新秀牌手 | 牌型速识 | 30 秒内点按或上划补牌，达到 900 分通过。补出 3 手后可用万能球，优先补分值更高的一手并翻倍。 |
+| 进阶牌手、大师牌手 | 组队实战 | 与小蓝组队对战考官，三局两胜。 |
+| 精英牌手 | 明牌残局 | 476 道题。蓝色表示小蓝预选，5 秒后自动出牌。点牌、滑选或点「提示」可改牌，金色表示你的选择。预选和修改共用 15 秒，超时仍按原计划出牌。 |
+
+融合版的四种玩法共用 [SVG 牌面](src/agent/js/02-printer.js)。牌型速识和攻擂通过各自的 iframe 加载同一份绘制函数。攻擂和考试的花色编号顺序不同，修改时按点数和花色核对。攻擂独立版保留原来的资源和牌面。
+
 ## 幸运底牌
 
 从大厅进入「牌馆攻擂」，右上角可查看底牌档位和倒计时。青铜累计 2 局，白银、黄金各累计 3 局。胜局先完成攻击再累计进度，败局直接累计。满进度自动开奖，每档有效期 2 小时。
@@ -22,15 +34,19 @@ node tests/agent-settlement.cjs
 node tests/agent-preview.cjs
 node tests/agent-endgame.cjs
 node tests/agent-lucky.cjs
+node tests/agent-recognition.cjs
+node tests/agent-deck.cjs
 ```
 
-Node.js 用例检查连续 28 局的成长提示、结算入账、调试预览、残局模拟过关，以及幸运底牌升档、攻击奖励和重新进入。生成文件由构建脚本维护，修改源文件后请一并更新对应的 `dist/` 文件。
+Node.js 用例检查连续 28 局的成长提示、结算入账、调试预览、牌型速识计分、晋升与重试、残局改牌与模拟通关、全题库自动对局、54 张牌的一致性，以及幸运底牌升档、攻击奖励和重新进入。生成文件由构建脚本维护，修改源文件后请一并更新对应的 `dist/` 文件。
 
 | 功能 | 维护位置 |
 | --- | --- |
 | 入口与样式 | [模板](src/agent/index.template.html) 按标签引入 [样式](src/agent/styles/)，脚本按文件名顺序拼接 |
 | 生活、好友与照片 | [事件](src/agent/js/02-life-events.js)、[奖励](src/agent/js/06-life.js)、[见闻册](src/agent/js/07-album.js) |
 | 培养与晋升 | [培养](src/agent/js/05-training.js)、[残局](src/agent/js/09-endgame.js)、[考试](src/agent/js/10-exam.js)、[成长方案](src/agent/js/11-plans.js) |
+| 牌型速识 | [考场与晋升](src/agent/js/09-recognition.js)、[限时玩法](src/agent/speed/)、[动作图](assets/agent/speed/) |
+| SVG 扑克牌 | [共用绘制函数](src/agent/js/02-printer.js)、[考试样式](src/agent/styles/13-deck.css)、[攻擂适配](src/agent/arena/faces/) |
 | 战报与大厅 | [战报](src/agent/js/14-reports.js)、[大厅](src/agent/js/16-lobby.js) |
 | 幸运底牌 | [活动逻辑](src/agent/arena/lucky/js/)、[样式](src/agent/arena/lucky/styles/)、[图集](assets/lucky/)、[余额与进度同步](src/agent/js/15-arena.js) |
 | 攻擂结算 | [大厅接收结算](src/agent/js/15-arena.js)、[对局消息](src/agent/arena/bridge.js)、[成长信息条](src/agent/arena/settlement.css) |
