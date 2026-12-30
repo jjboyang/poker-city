@@ -18,10 +18,7 @@ function enterArena(preview=null){
  const startData={gold:career.gold,fame:venue.fame,books:!inB(),preview,quiet:document.body.classList?.contains?.("stillH"),first:!venue.played,w:innerWidth,h:innerHeight,cache:venue.cardStore||{}};
  const payload=JSON.stringify(startData).replace(/</g,'\\u003c');
  frame.srcdoc=arenaDocument.replace('/*HALL_STATE*/null',()=>payload);
- $('game').inert=true;
- frame.addEventListener('load',fitArena);
- document.body.appendChild(frame);
- frame.focus()
+ mountDesk(frame,fitArena,exitArena)
 }
 function fitArena(){
  const f=raidSession?.frame;
@@ -31,7 +28,7 @@ addEventListener('resize',fitArena);
 function exitArena(){
  if(!raidSession)return;
  const {frame}=raidSession;raidSession=null;
- frame.remove();$('game').inert=false;stashLife();go('lobby');
+ clearTimeout(frame.loadTimer);frame.remove();$('game').inert=false;stashLife();go('lobby');
  $('scene').querySelector('[data-act="raidH"]')?.focus({preventScroll:true})
 }
 function recordArena(session,data){
@@ -77,6 +74,7 @@ function receiveCards(session,d){
 addEventListener('message',event=>{
  const s=raidSession,d=event.data;
  if(!s||event.source!==s.frame.contentWindow||d?.channel!=='hall-raid')return;
+ if(deskStatus(s.frame,d.action,exitArena))return;
  if(d.action==='return')exitArena();
  else if(d.action==='settle')recordArena(s,d);
  else if(d.action==='cards')receiveCards(s,d)

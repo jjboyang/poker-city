@@ -31,28 +31,28 @@ function fitRecognition(){
 addEventListener('resize',fitRecognition);
 function enterRecognition(preview){
  if(speedFrame||(!preview&&!eligible(1)))return;
- closeBox();clearTimeout(timer);pick=[];auto=fast=false;
+ clearTimeout(timer);pick=[];auto=fast=false;
  exam=new RecognitionExam(preview);screen='recognition';
  const f=document.createElement('iframe');
  f.title='新秀牌手晋升考试 · 牌型速识';f.id='speedDesk';f.setAttribute('sandbox','allow-scripts');
  f.srcdoc=speedDocument.replace('/*PREVIEW*/false',()=>String(preview)).replace('/*EXAM_SIZE*/null',()=>JSON.stringify({w:innerWidth,h:innerHeight}));
- f.addEventListener('load',fitRecognition);
- speedFrame=f;$('game').inert=true;document.body.appendChild(f);f.focus()
+ speedFrame=f;mountDesk(f,fitRecognition,exitRecognition)
 }
 function exitRecognition(){
- speedFrame?.remove();speedFrame=null;$('game').inert=false;exam=null;go('hall')
+ clearTimeout(speedFrame?.loadTimer);speedFrame?.remove();speedFrame=null;$('game').inert=false;exam=null;go('hall')
 }
 function leaveSpeedPreview(){
  speedPreview=false;exam=null;go(previewFrom);examPicker()
 }
 window.addEventListener('message',event=>{
  if(!speedFrame||event.source!==speedFrame.contentWindow||event.data?.channel!=='blue-speed'||!(exam instanceof RecognitionExam)||exam.over)return;
+ if(deskStatus(speedFrame,event.data.type,exitRecognition))return;
  if(event.data.type==='exit')return exitRecognition();
  if(event.data.type!=='finish')return;
  const {hits,best,wilds,score}=event.data;
  if(![hits,best,wilds,score].every(v=>Number.isSafeInteger(v)&&v>=0)||best>hits||wilds>hits||score>hits*360)return;
  const ex=exam;ex.over=true;ex.passed=score>=speedGoal;
- speedFrame.remove();speedFrame=null;$('game').inert=false;
+ clearTimeout(speedFrame.loadTimer);speedFrame.remove();speedFrame=null;$('game').inert=false;
  if(ex.passed&&!ex.preview)return promote({score,hits,best,wilds});
  const title=ex.passed?'考试通过':'本次考试未通过';
  const reply=ex.passed?'牌型认得准，配合也漂亮！':'还差 '+(speedGoal-score)+' 分。牌型熟练度不够，再接再厉！';

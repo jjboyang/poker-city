@@ -109,4 +109,23 @@ board.addEventListener('click',e=>{
 addEventListener('keydown',e=>{if(e.key==='Escape'){if(phase==='pause')resume();else if(phase==='play'||phase==='ready')pause()}});
 const away=()=>{if(phase==='play')pause()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)away()});addEventListener('blur',away);
-start()
+
+// Decode the table, examiner and all three robot poses before dealing.
+async function prepareExam(){
+ const css=getComputedStyle(document.documentElement);
+ await Promise.all(['field','ribbon','xu','hold','sort','play'].map(key=>{
+  const img=new Image();
+  const url=css.getPropertyValue('--'+key).trim().match(/^url\((["']?)(data:image\/.+?)\1\)$/);
+  if(!url)throw new Error('缺少速识素材 '+key);
+  img.src=url[2];
+  return img.decode()
+ }));
+ start();
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  parent.postMessage({channel:'blue-speed',type:'ready'},'*')
+ }))
+}
+prepareExam().catch(err=>{
+ console.error('牌型速识初始化失败',err);
+ parent.postMessage({channel:'blue-speed',type:'failed'},'*')
+});

@@ -16,6 +16,7 @@ boot = Promise.all([
     return image;
   })(),
   treasureAtlas.decode(),
+  artReady,
 ]).then(([, , symbols, , raidIcon]) => {
   items = symbols;
   layers(raidIcon);
@@ -195,7 +196,7 @@ function enterTable() {
   }
   expire();
 }
-return { startReward,hasDraw,alignWallet,rememberGrowth,exampleReceipt,hasSettlement:r=>handled.has(r),starStop,starWelcome,starSeat,followSeat,shortcuts, enterTable, route, settle, presentRound, start, refresh, resume, scenes };
+return { boot, startReward,hasDraw,alignWallet,rememberGrowth,exampleReceipt,hasSettlement:r=>handled.has(r),starStop,starWelcome,starSeat,followSeat,shortcuts, enterTable, route, settle, presentRound, start, refresh, resume, scenes };
 
 
 })();
