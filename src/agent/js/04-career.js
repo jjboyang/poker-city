@@ -1,6 +1,5 @@
 const cap=1000; const $=id=>document.getElementById(id);
-for(const k of Object.keys(art))if(k!=='faces'&&!k.startsWith('hub'))$('game').style.setProperty('--'+k,'url("'+art[k]+'")');
-art.faces.forEach((src,i)=>$('game').style.setProperty('--card'+i,'url("'+src+'")'));
+for(const k of Object.keys(art))if(k!=='faculty'&&!k.startsWith('hub'))$('game').style.setProperty('--'+k,'url("'+art[k]+'")');
 function fit(){
  const upright=innerHeight>innerWidth*1.25;
  const width=upright?innerHeight:innerWidth,height=upright?innerWidth:innerHeight;
@@ -28,7 +27,7 @@ const act=(...buttons)=>'<div class="actions">'+buttons.join('')+'</div>',info=(
 function toast(t){$('toast').textContent=t;$('toast').style.opacity=1;clearTimeout(tt);tt=setTimeout(()=>$('toast').style.opacity=0,2150)}
 // 共用弹窗框架。粒子和高光跟随当前弹窗销毁，不参与奖励结算。
 const arrowMark='<svg class="riseMark" viewBox="0 0 52 34" aria-hidden="true"><path d="M3 17H44M32 4l14 13-14 13" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>';
-const portraitMini=(npc=false)=>'<i aria-hidden="true" class="palPic"'+(npc?' style="background-image:var(--p'+exam.target+');background-size:cover;background-position:50% 10%"':'')+'></i>';
+const portraitMini=(npc=false)=>npc&&exam.target===2?'<i class="palPic luFace" aria-hidden="true"></i>':'<i aria-hidden="true" class="palPic"'+(npc?' style="background-image:var(--p'+exam.target+');background-size:cover;background-position:50% 10%"':'')+'></i>';
 function sparkleRing(){
  return '<div class="trails" aria-hidden="true">'+Array.from({length:22},(_,i)=>{
  const a=Math.PI*i/11,d=185+(i*137%163);
@@ -67,10 +66,16 @@ function levelSuccess(old,next,a,b){
  <div class="growthReport">${rows}</div><p class="subNote">${note}</p>`,
  canTest?act(btn('close','稍后再考','cta blue'),btn('examInfo','前往晋升考试')):act(btn(full()?'back':'close',full()?'返回档案':'继续培养')))
 }
-function promotionSuccess(old){
+function promotionSuccess(old,report){
+ const record=report?`<div class="passReport" aria-label="牌型速识成绩">
+ <div>牌型速识<strong><b data-count="0">${report.score}</b> 分</strong></div>
+ <div>成功判定<strong>${report.hits} 次</strong></div>
+ <div>最高连击<strong>${report.best} 次</strong></div>
+ <div>万能球<strong>${report.wilds} 次</strong></div></div>`:'';
+
  show('success','晋升成功',`<div class="promotionPath"><span>${ranks[career.rank-1]}</span>${arrowMark}<strong>${ranks[career.rank]}</strong></div>
- <div class="awardCaption" role="status">已获得</div>${prizes(old+10,true)}`,
- act(inB()?btn('close','返回档案','cta blue'):btn('train','继续升级','cta blue'),btn('allocate',insignia(5)+'分配特质')))
+ ${record}<div class="awardCaption" role="status">已获得</div>${prizes(old+10,true)}`,
+ act(btn('lobbyH','返回牌馆','cta blue'),btn('allocate',insignia(5)+'分配特质')))
 }
 function prizes(capLv,large=false){
  const items=[['等级上限','Lv.'+capLv],['特质点','+'+promotionReward.traits],['钻石','+'+promotionReward.gems]];
@@ -80,12 +85,13 @@ function prizes(capLv,large=false){
 }
 function result(){
  if(exam?.raid)return settleRaid();
- const win=exam.hand.winner!==2,passed=exam.wins===2,over=exam.over;
+ const win=exam.simulated||exam.hand.winner!==2,passed=exam.wins===2,over=exam.over;
+ if(passed&&!exam.preview)return promote();
  const title=passed?'考试通过':over?'本次考试未通过':win?'我方拿下一局':'考官拿下一局';
  const score=`<div class="examScore">${portraitMini()}<strong>我方</strong><div><b class="${win?'won':''}">${exam.wins}</b><span>∶</span><b class="${win?'':'won'}">${exam.losses}</b></div><strong>考官</strong>${portraitMini(true)}</div>`;
- const line=['你','小蓝',exam.examiner.name][exam.hand.winner]+'率先出完手牌。'+(exam.preview?(over?'本次试玩不影响档案。':'再赢 '+(2-exam.wins)+' 局即可通过。'):passed?'可以晋升为<b>'+ranks[exam.target]+'</b>了！':over?(inB()?'对局经验和等级不受影响。':'等级和牌谱不受影响。'):'再赢 '+(2-exam.wins)+' 局即可晋升。');
+ const line=(exam.simulated?'模拟通关，我方获得两胜。':['你','小蓝',exam.examiner.name][exam.hand.winner]+'率先出完手牌。')+(exam.preview?(over?'本次试玩不影响档案。':'再赢 '+(2-exam.wins)+' 局即可通过。'):over?(inB()?'对局经验和等级不受影响。':'等级和牌谱不受影响。'):'再赢 '+(2-exam.wins)+' 局即可晋升。');
  const advice=passed?'':'<div class="hintStrip">'+hallGlyph('lens')+'<div><strong>小蓝的观察</strong><p>'+exam.examiner.advice+'</p></div></div>';
- show('result',title,score+'<p class="subNote">'+line+'</p>'+advice,exam.preview&&over?previewActions(false):passed?act(btn('promote','确认晋升')):over?act(btn('back','返回档案','cta blue'),btn('start','再次挑战')):act(btn('next','开始下一局')),passed)
+ show('result',title,score+'<p class="subNote">'+line+'</p>'+advice,exam.preview&&over?previewActions(false):over?act(btn('back','返回档案','cta blue'),btn('start','再次挑战')):act(btn('next','开始下一局')),passed)
 }
 function helpRows(rows){
  return '<div class="helpLines">'+rows.map(([i,h,d])=>'<div>'+i+'<div><strong>'+h+'</strong><p>'+d+'</p></div></div>').join('')+'</div>'
@@ -106,7 +112,7 @@ function traitDetails(){
 function playTips(){
  guide('小蓝的牌手生涯',helpRows([
   inB()?[hallGlyph('hand'),'去攻擂','每局获得 100 经验，任务和离线守擂也能获得经验。满 1,000 自动升级。']:[paintedBook(1,'tutor'),'升级培养','点选牌谱或一键放满，每 100 经验消耗 20 金币。'],
-  [hallGlyph('swords'),'职业晋升','莱昂考明牌残局，小蓝出牌，你可随时干预。顾澜考组队实战，三局两胜。'],
+  [hallGlyph('swords'),'职业晋升','新秀考牌型速识，精英考残局对弈。进阶和大师考组队实战，三局两胜。'],
   [insignia(4),'分配特质','初始 2 点，晋升再得 3 点。用加减号调整后确认。']
  ])+'<p class="subNote">试玩进度会保存在当前浏览器。</p>')
 }
@@ -131,7 +137,7 @@ function radar(){
  </svg>`;
 }
 function header(title){
- if(screen==='hall')return `<div class="nav cultivation"><div class="title">${btn('back','<i></i>','navBack',false,'aria-label="返回"')}职业晋升<span class="sub">棋牌学院 · ${ranks[targetRank()]}考核</span></div><div class="row">${debugButton()}<span class="pill money">${icon('gem')}${fmt(career.gems)}</span><span class="pill money">${icon('coin')}${fmt(career.gold)}</span></div></div>`;
+ if(screen==='hall')return `<div class="nav cultivation"><div class="title">${btn('back','<i></i>','navBack',false,'aria-label="返回"')}${speedPreview?'考试试玩':'职业晋升'}<span class="sub">棋牌学院 · ${ranks[hallTarget()]}考核</span></div><div class="row">${speedPreview?'':debugButton()}<span class="pill money">${icon('gem')}${fmt(career.gems)}</span><span class="pill money">${icon('coin')}${fmt(career.gold)}</span></div></div>`;
  return cultivationHeader()
 }
 function hero(){

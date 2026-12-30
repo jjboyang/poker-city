@@ -1,15 +1,5 @@
 // 牌面共用一套花色和点数基线。10 只调整宽度。
-const pipShapes={
- '♥':'M24 43C21 39 2 25 2 14C2 1 18 -1 24 10C30 -1 46 1 46 14C46 25 27 39 24 43Z',
- '♦':'M24 1L46 23L24 45L2 23Z',
- '♠':'M24 1C29 8 46 18 46 29C46 39 33 42 26 33Q26 39 32 45H16Q22 39 22 33C15 42 2 39 2 29C2 18 19 8 24 1Z',
- '♣':'M22 32C20 43 1 40 1 28C1 20 8 16 16 19C6 11 14 1 24 1S42 11 32 19C40 16 47 20 47 28C47 40 28 43 26 32Q26 39 32 45H16Q22 39 22 32Z'
-};
-function printedFace(c){
- const pip='<svg class="suitInk" aria-hidden="true" viewBox="0 0 48 46"><path fill="currentColor" d="'+pipShapes[c.suit]+'"/></svg>';
- const width=c.rank==='10'?56:/[AKQ]/.test(c.rank)?48:/[J]/.test(c.rank)?36:40;
- return '<span class="id printed"><svg class="rankInk" preserveAspectRatio="none" aria-hidden="true" viewBox="0 0 60 70"><text fill="currentColor" x="30" y="56" text-anchor="middle" textLength="'+width+'" lengthAdjust="spacingAndGlyphs">'+c.rank+'</text></svg>'+pip+'</span>'+pip
-}
+/*RAID_PRINTER*/
 function roleCorner(){
  return '<span class="roleCorner" aria-hidden="true"><b>地主</b></span>'
 }

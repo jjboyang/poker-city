@@ -6,7 +6,6 @@ const rank = (card        ) => card >= 52 ? card - 36 : 3 + Math.floor(card / 4)
 const names = ['3','4','5','6','7','8','9','10','J','Q','K','A','2','小王','大王'];
 const cardName = (card        ) => names[rank(card) - 3];
 const suit = (card        ) => card >= 52 ? '' : ['♠','♥','♣','♦'][card % 4];
-const cardArt = (card        ) => 'arena-card-' + (card < 10 ? '0' : '') + card;
 const red = (card        ) => card === 53 || (card < 52 && card % 2 === 1);
 function shuffle   (items     )      {
     const result = items.slice();
@@ -159,11 +158,11 @@ class RaidHand {
 const examiners                    =[
     {name:'许宁',role:'见习助教',tags:['先出单张','大牌慢出'],line:'别紧张，先跟我打一局。',advice:'我喜欢先出单张。接手后打对子，让搭档也有机会出牌。',
      art:'exam-xuning',cuts:[562,1047,1672,796,1427],top:219,height:581,face:[777,353,248],tip:[-102,-19]},
-    {name:'苏禾',role:'基础课导师',tags:['小牌起手','单张试探'],line:'别急着把大牌都用掉。',advice:'她常从小单张起手。留住大单张，接手后打长牌。',
-     art:'exam-faculty',cuts:[95,535,1190,320,955],top:0,height:435,face:[316,122,209],tip:[-133,-17]},
+    {name:'许宁',role:'见习助教',tags:['牌型速识'],line:'考考你对牌型的熟悉度',advice:'两手牌任选一手，留意还有哪张牌没补齐。',
+     art:'exam-xuning',cuts:[562,1047,1672,796,1427],top:219,height:581,face:[777,353,248],tip:[-102,-19]},
     {name:'陆驰',role:'速攻教练',tags:['长顺抢跑','连对施压'],line:'跟得上我的节奏吗？',advice:'他爱用长牌抢跑。拿回牌权后，换成他难接的牌型。',
      art:'exam-faculty',cuts:[75,531,1196,315,951],top:441,height:410,face:[304,540,197],tip:[-151,-14]},
-    {name:'莱昂',role:'战术教授',tags:['保护对子','残局留炸'],line:'残局差一步，可赢不了我。',advice:'他会保留炸弹。先用大牌逼他交炸，再送搭档走。',
+    {name:'莱昂',role:'战术教授',tags:['保护对子','残局留炸'],line:'小蓝，能算到最后一手吗？',advice:'双方明牌，留意对手还剩哪些牌，再决定何时拿回牌权。',
      art:'exam-leon',cuts:[42,935,2030,468,1668],top:0,height:602,face:[456,151,300],tip:[-159,-19]},
     {name:'顾澜',role:'学院院长',tags:['封堵报单','两手收官'],line:'你的下一手，我也算了。',advice:'她会封堵报单。搭档剩一张时，抢回牌权再送小单。',
      art:'exam-faculty',cuts:[65,529,1201,315,950],top:858,height:430,face:[311,958,196],tip:[-146,-20]},

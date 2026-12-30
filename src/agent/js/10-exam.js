@@ -10,28 +10,25 @@ function hallGlyph(kind){
  return '<svg class="hallGlyph" aria-hidden="true" viewBox="0 0 32 32"><defs><linearGradient id="hall'+kind+'" x1=".1" y1="0" x2=".35" y2="1"><stop stop-color="#fffad9"/><stop offset=".48" stop-color="#ffe4aa"/><stop offset="1" stop-color="#ca985d"/></linearGradient></defs>'+shapes[kind]+'</svg>'
 }
 function hallBody(){
- const t=targetRank(),ready=eligible(t);
+ const t=hallTarget(),ready=speedPreview||eligible(t);
  const row=(met,title,desc,battle=false)=>`<div class="reqRow ${battle&&ready?'challenger':''}">
  ${hallGlyph(met?'pass':battle?'swords':'wait')}
  <div><b>${title}</b><p>${desc}</p></div>
  <span class="statusPill ${met?'achieved':''}">${met?'已达成':battle?(ready?'待挑战':'未解锁'):'未达成'}</span></div>`;
- return frame+`<div class="examHeading"><h2>晋升考核条件</h2><span class="stream">${ready?'已就绪':'准备中'}</span></div>
+ return frame+`<div class="examHeading"><h2>晋升考核条件</h2><span class="stream">${speedPreview?'试玩':ready?'已就绪':'准备中'}</span></div>
  <div class="tasks">
- ${row(full(),'牌技成长要求',(full()?'成长值已达 ':'成长值 ')+stageGrowth()+'/1000')}
- ${row(career.raids>=3,'专业培养要求','有效攻擂 '+career.raids+' / 3 次')}
- ${row(false,isEndRank(t)?'残局对弈':'组队实战',isEndRank(t)?'小蓝出牌，你可随时干预':'与小蓝组队击败'+examiners[t].name,true)}
+ ${row(speedPreview||full(),'牌技成长要求',(speedPreview||full()?'成长值已达 ':'成长值 ')+(speedPreview?1000:stageGrowth())+'/1000')}
+ ${row(speedPreview||career.raids>=3,'专业培养要求','有效攻擂 '+(speedPreview?3:career.raids)+' / 3 次')}
+ ${row(false,t===1?'牌型速识':isEndRank(t)?'残局对弈':'组队实战',t===1?'30 秒内达到 900 分':isEndRank(t)?'帮小蓝先出完手牌':'与小蓝组队击败'+examiners[t].name,true)}
  </div>
- <div class="grant"><div class="awardCaption" role="status">晋升奖励</div>${prizes(limit()+10)}</div>
+ <div class="grant"><div class="awardCaption" role="status">${speedPreview?'奖励预览':'晋升奖励'}</div>${prizes((t+1)*10)}</div>
  <div class="examFooter">
- ${btn(ready?'start':'train',ready?(isEndRank(t)?'♠ 开始残局对弈':'♠ 开始组队考核'):inB()?'返回档案':'前往升级','cta hallGo',false,ready?(isEndRank(t)?'aria-label="开始残局对弈"':'aria-label="开始组队考核"'):'')}</div>`
+ ${btn(ready?'start':'train',ready?(t===1?'♠ 开始牌型速识':isEndRank(t)?'♠ 开始残局对弈':'♠ 开始组队考核'):inB()?'返回档案':'前往升级','cta hallGo',false,ready?(t===1?'aria-label="开始牌型速识"':isEndRank(t)?'aria-label="开始残局对弈"':'aria-label="开始组队考核"'):'')}</div>`
 }
 
-function start(preview=false){if(!preview&&!eligible(targetRank()))return;if(!preview&&isEndRank())return launchEnd(drawProblem());exam=new Exam(preview);auto=false;fast=false;pick=[];go('table');schedule()}
+function start(preview=false){if(!preview&&!eligible(targetRank()))return;if(!preview&&targetRank()===1)return enterRecognition(false);if(!preview&&isEndRank())return launchEnd(drawProblem());exam=new Exam(preview);auto=false;fast=false;pick=[];go('table');schedule()}
 // Promotion match. Each deal keeps its own hand nodes while the trick changes.
-function matchCard(c){
- const joker=c>=52,ten=cardName(c)==='10',picture=rank(c)>=11&&rank(c)<=13;
- return `<span class="matchFace ${red(c)?'rouge':''} ${joker?'joker':ten?'ten':picture?'court':''}" aria-hidden="true" data-pip="${suit(c)}" style="--art:var(--card${c})"><b>${cardName(c)}</b><i>${suit(c)}</i></span>`
-}
+function matchCard(c){return raidPrinter.examFace(c,'matchFace',false)}
 const matchName=i=>['我','小蓝',exam.examiner.name][i];
 function matchPlayer(i){
  const role=i===2?'地主':'农民';
@@ -46,12 +43,24 @@ const matchSymbol=k=>'<svg viewBox="0 0 32 32" aria-hidden="true" width="32" hei
  hint:'<path fill="currentColor" d="M12 25h8v2h-8zm1 4h6l-2 2h-2zM11 23C10 18 5 18 5 11a11 11 0 0 1 22 0c0 7-5 7-6 12h-4v-7l4-5-2-1-3 4-3-4-2 1 4 5v7Z"/>',
  play:'<path fill="currentColor" d="M2 3L31 16 2 29 5 18 23 16 5 14Z"/>'
 })[k]+'</svg>';
+function teamExamOnly(ex){
+ return ex instanceof Exam && !ex.practice && !ex.raid && (ex.target===2||ex.target===4)
+}
+function skipTeamExam(){
+ const ex=exam;
+ if(screen!=='table'||dialog||!teamExamOnly(ex)||ex.over||ex.hand.winner>=0||(!ex.preview&&!eligible(ex.target)))return;
+ clearTimeout(timer);pick=[];auto=fast=false;
+ $('toast').style.opacity=0;
+ ex.wins=2;ex.simulated=true;
+ $('matchScore').innerHTML=matchScore();
+ result()
+}
 function matchLayout(h){
  const time=exam.wins+exam.losses+(h.winner<0?1:0);
  return `<div class="matchDesk ${exam.raid?'raiding':''}" style="--host:url('${exam.raid?art['rival'+exam.venue.asset]:''}')">
  <div class="felt" data-act="clearHand"><span>♠</span></div>
  <div class="nav cultivation"><div class="title">${btn('leave','<i></i>','navBack',false,exam.practice||exam.raid?'aria-label="退出对局"':'aria-label="退出考试"')}${exam.raid?'牌馆攻擂':exam.practice?'实战对局':exam.preview?'考试试玩':'晋升考试'}<span class="sub">${exam.raid?'搭档场 · 单局':exam.practice?'斗地主 · 单局':'第 '+time+' 局 · 三局两胜'}</span></div>
- <div class="row">${btn('speed','','matchOption')}${btn('auto','','matchOption')}</div></div>
+ <div class="row${teamExamOnly(exam)?' teamTools':''}">${teamExamOnly(exam)?btn('skipTeamExam','<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 5v14l10-7zm10 0v14l10-7z"/></svg>模拟通关','matchOption teamSkip'):''}${btn('speed','','matchOption')}${btn('auto','','matchOption')}</div></div>
  <div class="matchCrown">
  <div id="matchScore"></div>
  <div class="matchBottom" aria-label="地主底牌"><b>底牌</b>${h.bottom.map(c=>'<div aria-label="'+suit(c)+cardName(c)+'">'+matchCard(c)+'</div>').join('')}</div></div>
@@ -221,15 +230,16 @@ function move(cards){
  if(h.winner>=0){if(exam.practice)practiceDone();else result()}else schedule()
 }
 
-function promote(){
+function promote(report){
  if(!exam||!exam.promote())return;
+ clearTimeout(timer);auto=fast=false;pick=[];
  tick();city.rememberEvent(mind,{type:'promoted',at:career.started+hours*3600000},cityContext());
  let old=limit()-10;exam=null;go('home');
- promotionSuccess(old);
+ promotionSuccess(old,report);
 }
 
 function back(){
-
+ if(speedPreview)return leaveSpeedPreview();
  if(screen==='lobby')return;
  if(screen==='home'||(screen==='hall'&&hallFrom==='lobby'))return go('lobby');
  if(screen==='table'&&!exam.over)return;

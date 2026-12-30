@@ -716,7 +716,7 @@ div.miniTrait{background:linear-gradient(115deg,#2b4b76,#1b3860);box-shadow:inse
 .logShade .actions .cta:not(.blue){background:linear-gradient(#fff6ba,#ffdd6d 42%,#ffc539 85%,#ffe184)}
 
 .logLeft{position:relative;border-radius:16px;overflow:hidden;border:1.5px solid #afcef580;background:linear-gradient(#172947,#10264a 80%,#254f84)}
-.dailyArt,.journalArt{background-image:url('{{asset:agent/journal.png}}')}
+.dailyArt,.journalArt{background-image:url('{{asset:agent/journal.webp}}')}
 .dailyArt{position:absolute;inset:0 0 auto;height:423px;background-position:left top;background-size:260% auto;background-repeat:no-repeat;mask-image:linear-gradient(black 79%,transparent 100%)}
 .dailyArt:after,.dailyArt:before{content:'✦';font:30px Georgia;color:#ffefba;position:absolute;left:73%;top:18%;text-shadow:0 0 10px #ffae45;animation:shine 2s infinite alternate}
 .dailyArt:after{left:14%;top:74%;animation-delay:-1.2s}
@@ -1056,36 +1056,73 @@ div.miniTrait{background:linear-gradient(115deg,#2b4b76,#1b3860);box-shadow:inse
 .pos1 .remain,.pos2 .remain{top:120px}
 
 .pos0 .matchBody{background-size:132% auto;background-position:46% 0}
-.matchFace{position:relative;background:linear-gradient(160deg,#fff 32%,#fefbf8 69%,#ebebf1);border:1.6px solid #bdb7bd;color:#151829;text-shadow:none;overflow:hidden;font-size:49px;line-height:1;isolation:isolate}
-.matchFace.rouge{color:#cf2432}
-.matchFace b,.matchFace i{display:block;width:1.14em;text-align:center;font:700 1em/1.07 Arial,sans-serif;margin-top:.095em;letter-spacing:-.04em}
-.matchFace.ten b{transform:scaleX(.86);letter-spacing:-.1em}
-.matchFace i{font:normal 1em/.94 Arial,sans-serif;margin-top:0}
-.matchFace.joker b{font:800 .79em/1.06 "PingFang SC",sans-serif;width:1.14em;margin:.2em .14em;white-space:normal}
-.trickCards>.matchFace:last-child:after,.inHand:last-child .matchFace:after{
-  content:attr(data-pip);position:absolute;bottom:6%;right:9%;font:normal 1.85em/1 Arial,sans-serif
-}
-.trickCards>.matchFace:is(.court,.joker):last-child:after,.inHand:last-child .matchFace:is(.court,.joker):after{
-  content:"";inset:0;background:var(--art) center/100% 100% no-repeat;clip-path:inset(51% 4% 4% 9% round 6px);mix-blend-mode:multiply
-}
 #myCards.shortHand{right:218px}
 
 
-.matchBottom .matchFace{font-size:22px;border:0}
-.matchBottom .matchFace b{margin-top:.06em}
-.matchBottom .matchFace i{font-size:.86em;width:1.33em}
-
-.matchBottom .matchFace:not(.joker) b,.matchBottom .matchFace:not(.joker) i{width:100%;line-height:1.12}
-.matchBottom .matchFace:not(.joker){font-size:29px}
-.matchBottom .matchFace.joker b{margin:.17em auto;font-size:1.08em}
-.matchDesk .matchFace.joker b{word-break:break-all}
 #matchControls .cta:disabled:not(.blue){filter:saturate(.6);opacity:.91}
 /* The curved felt extends past the viewport. Keep focus from scrolling the board. */
 #game:has(.matchDesk),.matchDesk{overflow:clip}
-.matchBottom .matchFace b{color:inherit}
-.matchBottom .matchFace.ten b{font-size:28px}
-.inHand:not(:last-child) .matchFace:not(.joker):before{content:"";position:absolute;left:14px;bottom:15px;width:28px;height:4px;background:currentColor;opacity:.09;border-radius:3px}
 .matchPlayer.pos1.played .matchBody{left:10px}
 .matchPlayer.pos1.played .bodyCrop{transform:scaleX(-1)}
 #scene[data-screen=table]~#toast{top:80px;font-size:23px;padding:8px 22px}
 
+/* 许宁考场 */
+#scene:has(.xuStage) .quote{height:57px;top:249px;font-size:24px;padding:0 19px;line-height:1.25;left:calc(var(--focus) + 112px);border-radius:17px;box-shadow:0 5px 9px #65462652,inset 0 2px #fff}
+#scene:has(.xuStage) .quote:after{content:"";position:absolute;width:18px;height:16px;left:-15px;bottom:10px;background:#fffdf3;clip-path:polygon(100% 0,0 93%,100% 100%)}
+#scene:has(.xuStage) .examName{font-size:23px;height:43px;bottom:140px}
+#scene:has(.xuStage) .reqRow p,#scene:has(.xuStage) .statusPill,#scene:has(.xuStage) .stream{font-size:22px}
+#scene:has(.xuStage) .statusPill{padding:0 9px;height:35px}
+#scene:has(.xuStage) .reqRow b{font-size:25px}
+#scene:has(.xuStage) .grant .cityPrize b{font-size:21px}
+#scene:has(.xuStage) .awardCaption{font-size:22px}
+.examStrip.recStrip{width:calc(618px + var(--extra)*.17);height:94px;bottom:26px;grid-template-columns:1fr 179px}
+.recStrip .recHelp{height:85px;font-size:23px}
+.recStrip b{font-size:24px}.recStrip p{font-size:22px;margin-top:2px}
+.cityBox.recGuide{width:860px}
+.cityBox.recGuide .helpLines>div{padding:14px 0}
+.cityBox.recGuide .helpLines p,.cityBox.result .recWords p{font-size:23px;line-height:1.45}
+.recGuide .helpLines strong,.recWords strong{font-size:24px}
+.cityBox.result:has(.recTotal){width:795px;padding:31px 45px 35px}
+.cityBox.result:has(.recTotal) h2{margin-bottom:9px}
+.recTotal{margin:0 auto 17px;display:flex;gap:12px;align-items:baseline;justify-content:center}
+.recTotal strong{font-size:67px;line-height:1.1;font-variant-numeric:tabular-nums}
+.recTotal span{font-size:23px;color:#ddecff;border-left:1px solid #9db9d7;padding-left:18px;margin-left:8px}
+.recStats>div{font-size:23px}.recStats b{font-size:31px}
+.recWords .xuFace{height:90px;width:90px}
+.recWords{gap:18px;padding:16px 20px}
+.cityBox .recWords p{margin-top:4px}
+.cityBox.result:has(.recTotal) .subNote{font-size:23px;margin-top:15px}
+@media(prefers-reduced-motion:no-preference){
+.recStats>div{animation:xuStat .32s cubic-bezier(.25,.9,.35,1.3) backwards}
+.recStats>div:nth-child(1){animation-delay:.21s}.recStats>div:nth-child(2){animation-delay:.29s}.recStats>div:nth-child(3){animation-delay:.37s}
+.recWords{animation:xuStat .33s .43s ease-out backwards}
+.recTotal.reached strong{animation:xuReach .37s ease-out}
+@keyframes xuStat{from{opacity:0;transform:translateY(14px) scale(.94)}}
+@keyframes xuReach{35%{transform:scale(1.12);text-shadow:0 0 22px #ffdb70,0 4px 0 #91551a}}
+}
+.matchDesk .nav .teamTools{gap:12px;margin-right:22px}
+.matchDesk .teamTools .matchOption{height:49px;min-width:0;padding:0 16px;font-size:23px;gap:7px;position:relative}
+.matchDesk .teamTools .matchOption:before{content:'';position:absolute;inset:-15px -4px}
+.matchDesk .teamTools .teamSkip{border-color:#ffdc8c;color:#fff0bf;background:linear-gradient(#395e87,#192f52)}
+.teamTools .teamSkip svg{width:22px;height:22px;color:#ffdd82}
+#scene:has(.duelStrip) .quote{font-size:23px;height:53px;left:calc(var(--focus) + 106px);padding:0 16px}
+#scene:has(.duelStrip) .reqRow.challenger p{font-size:22px}
+.examStrip.duelStrip{width:calc(630px + var(--extra)*.18);grid-template-columns:1fr 1.16fr}
+.duelStrip b{font-size:23px}.duelStrip p{font-size:21px;margin-top:3px}.duelStrip .hallGlyph{width:41px}
+.luStage{position:absolute;top:178px;left:calc(var(--focus) - 230px);height:441px;width:460px;overflow:hidden;pointer-events:none;mask-image:linear-gradient(black 86%,transparent);filter:drop-shadow(0 6px 6px #1837604d)}
+.matchPlayer.exam2 .matchBody{background-size:616px auto;background-position:62px 0px;clip-path:inset(0 0 0 103px)}
+.matchPlayer.exam2.played .matchBody{background-position:-270px 0px;clip-path:inset(0)}
+.palPic.luFace{background: #74b3ec 19% 0% / 560% auto no-repeat}
+#scene:has(.duelStrip) .quote{font-size:22px;left:calc(var(--focus) + 103px)}
+.matchPlayer.exam4:not(.played) .matchBody{clip-path:inset(7px 0 0 80px)}
+
+.luStage>img{display:block;position:absolute;left:-107px;top:0;width:1310px;max-width:none;height:auto}
+.cityBox.grand.success:has(.passReport){width:814px;padding:74px 54px 31px}
+.cityBox.success:has(.passReport) .promotionPath{height:64px}
+.cityBox.success:has(.passReport) .awardCaption{margin:12px auto 10px}
+.cityBox.success:has(.passReport) .actions{margin-top:22px}
+.passReport{display:grid;grid-template-columns:1.13fr 1fr 1fr 1fr;align-items:center;padding:12px 0;background:linear-gradient(100deg,#1e436b,#11294c99 45%,#122e53a6);border:1.5px solid #84afd08c;border-radius:19px;color:#cfe5fa;text-align:center;line-height:1.2;font-size:21px}
+.passReport div+div{border-left:1px solid #99bddd66}
+.passReport strong{display:block;margin-top:5px;font-size:25px;color:white;font-variant-numeric:tabular-nums}
+.passReport div:first-child strong{color:#ffdd81}
+@media(prefers-reduced-motion:no-preference){.passReport{animation:noteIn .3s .12s ease-out backwards}}

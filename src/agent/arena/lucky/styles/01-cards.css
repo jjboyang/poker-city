@@ -264,7 +264,7 @@
 }
 .lcProp {
   display: block;
-  background: url({{asset:lucky/rewards.png}}) 0 0/300% 300%;
+  background: url({{asset:lucky/rewards.webp}}) 0 0/300% 300%;
   width: 186px;
   height: 186px;
   filter: drop-shadow(0 8px 7px #010a27aa);

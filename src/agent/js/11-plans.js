@@ -35,11 +35,11 @@ function examLaunch(){
 function examPicker(last){
  const choice=(stage,kind,detail)=>{
    const end=stage===3;
-   const face='<i class="palPic" style="background-image:var(--p'+stage+');background-size:cover;background-position:50% 10%"></i>';
+   const face=stage===1?'<i class="palPic xuFace"></i>':'<i class="palPic" style="background-image:var(--p'+stage+');background-size:cover;background-position:50% 10%"></i>';
    const copy='<span class="examChoiceText"><small>Lv.'+(stage*10)+' · '+ranks[stage]+'晋升</small><strong>'+kind+'</strong><span>考官 · '+examiners[stage].name+'　'+detail+'</span></span>';
-   return btn(end?'previewEnd':'previewTeam',face+copy+'<span class="quickPlay">开局 <b>›</b></span>','examChoice',false,'aria-label="'+ranks[stage]+' · '+kind+'"')
+   return btn(stage===1?'previewSpeed':end?'previewEnd':'previewTeam',face+copy+'<span class="quickPlay">'+(stage===1?'进入':'开局')+' <b>›</b></span>','examChoice',false,'aria-label="'+ranks[stage]+' · '+kind+'"')
  };
- const body='<div class="examChoices"><div>'+choice(3,'残局对弈','小蓝出牌，你可干预')+
+ const body='<div class="examChoices"><div>'+choice(1,'牌型速识','30 秒内达到 900 分')+'</div><div>'+choice(3,'残局对弈','明牌对弈，一局定胜负')+
  '<div class="endDebug"><label for="previewNumber">残局题号</label><input id="previewNumber" inputmode="numeric" autocomplete="off" maxlength="3" placeholder="输入题号" aria-describedby="previewHint"><span id="previewHint" role="status">'+(last?'上次第 '+last+' 题，留空随机':'留空随机抽题')+'</span></div></div><div>'+
  choice(4,'三局两胜','你和小蓝组队')+'</div></div>';
  show('examPicker','调试 · 考试直达',body+'<p class="subNote">试玩不影响培养进度，不发放晋升奖励。</p>',act(btn('growthPicker','返回调试','cta blue'),btn('close','关闭','cta blue')))

@@ -44,7 +44,16 @@ def build(integrated=False):
     page = page.replace("{{activity}}", activity)
     styles = concatenate("styles", "css", arena / "styles" if integrated else None)
     scripts = concatenate("js", "js", arena / "js" if integrated else None)
+    # Keep the legacy single-table renderer independent of the shared Agent deck.
+    faces = (arena if integrated else SRC) / "faces"
+    for name in ("tiny", "card"):
+        marker = f"/*FACE_{name.upper()}*/\n"
+        if scripts.count(marker) != 1:
+            raise ValueError(f"Expected one {name} renderer slot")
+        scripts = scripts.replace(marker, (faces / f"{name}.js").read_text(encoding="utf-8"))
     if integrated:
+        deck_css = (arena / "deck.css").read_text(encoding="utf-8")
+        page = page.replace("</head>", f"<style>{deck_css}</style></head>")
         styles += (arena / "settlement.css").read_text(encoding="utf-8")
         styles += concatenate("agent/arena/lucky/styles", "css")
         # Load the activity after the table helpers and before the arena boots.
@@ -61,6 +70,13 @@ def build(integrated=False):
         if page.count(tag) != 1:
             raise ValueError(f"Expected one {tag} in the template")
         page = page.replace(tag, content)
+    if integrated:
+        # Match the six shared PNGs with their smaller, same-size offline variants.
+        for variant in sorted((ASSETS / "agent/arena").glob("*.webp")):
+            pattern = r"{{asset:(?:match|characters|table)/" + re.escape(variant.stem) + r"\.png}}"
+            page, count = re.subn(pattern, "{{asset:agent/arena/" + variant.name + "}}", page)
+            if count != 1:
+                raise ValueError(f"Unexpected number of references to {variant.stem}: {count}")
     return embed_assets(page)
 
 
@@ -69,6 +85,14 @@ def embed_assets(page):
     if "{{asset:" in page:
         raise ValueError("Unresolved image path")
     return page.encode("utf-8")
+
+
+def build_speed():
+    speed = AGENT / "speed"
+    page = (speed / "index.template.html").read_text(encoding="utf-8")
+    page = page.replace("{{styles}}", (speed / "styles.css").read_text(encoding="utf-8"))
+    page = page.replace("{{scripts}}", concatenate("agent/speed/js", "js"))
+    return embed_assets(page)
 
 
 def build_agent():
@@ -82,12 +106,14 @@ def build_agent():
     if "{{style:" in page or page.count("{{scripts}}") != 1:
         raise ValueError("Unresolved agent template")
     page = page.replace("{{scripts}}", concatenate("agent/js", "js"))
-    if page.count("{{arena}}") != 1:
-        raise ValueError("Expected one embedded arena")
-    # Escape HTML delimiters so the nested script cannot close the outer one.
-    arena = build(integrated=True).decode("utf-8")
-    literal = json.dumps(arena, ensure_ascii=False).replace("<", r"\u003c")
-    return embed_assets(page.replace("{{arena}}", literal))
+    # Escape HTML delimiters so the embedded documents cannot close the outer script.
+    for key, document in [("speed", build_speed()), ("arena", build(integrated=True))]:
+        slot = "{{" + key + "}}"
+        if page.count(slot) != 1:
+            raise ValueError(f"Expected one embedded {key} document")
+        literal = json.dumps(document.decode("utf-8"), ensure_ascii=False).replace("<", r"\u003c")
+        page = page.replace(slot, literal)
+    return embed_assets(page)
 
 
 if __name__ == "__main__":

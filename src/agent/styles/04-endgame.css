@@ -21,8 +21,6 @@
 #openTop{position:absolute;top:82px;right:var(--dealer-inset);height:122px;--span:86px;filter:drop-shadow(0 6px 5px #03193662)}
 #openTop .matchFace,.endStack .matchFace{flex:none;width:var(--span);font-size:37px;height:100%;border-radius:8px;box-shadow:-2px 0 4px #0e234559}
 #openTop .matchFace+.matchFace{margin-left:calc(var(--pitch) - var(--span))}
-.endDesk :is(#openTop,.endStack) .matchFace:last-child:after{content:attr(data-pip);position:absolute;right:7px;bottom:8px;font:normal 1.45em/1 Arial}
-.endDesk :is(#openTop,.endStack) .matchFace:is(.court,.joker):last-child:after{content:'';position:absolute;inset:0;background:var(--art) center/100% 100% no-repeat;clip-path:inset(52% 4% 4% 9% round 4px);mix-blend-mode:multiply}
 /* Own play and controls alternate in the space directly over the hand.
    The endRival's remaining and played cards share a fixed right edge. */
 #endPlays{position:absolute;inset:0;pointer-events:none}
@@ -52,8 +50,6 @@
 .endDesk #matchControls .cta:not(.blue):not(:disabled)::after{display:none}
 .endDesk #matchControls .cta svg{width:25px;height:25px}
 .endDesk #matchControls .cta[data-act=pass]{min-width:105px}
-.endDesk #matchControls .cta[data-act=intervene],.endDesk #matchControls .cta[data-act=resumeBlue]{min-width:166px}
-.endDesk #matchControls .cta[data-act=blueNow],.endDesk #matchControls .cta[data-act=play]{min-width:176px}
 .endDesk #matchControls .cta{height:59px;min-height:0;min-width:0;font-size:25px;letter-spacing:0;gap:8px;padding:0 16px;overflow:visible}
 .endDesk #matchControls .cta[data-act=hint]{min-width:236px;font-size:25px;gap:9px;padding:0 13px}
 .endDesk .palPic{width:46px;height:46px;border-width:2px;box-shadow:0 2px 4px #09163680}
@@ -62,7 +58,6 @@
 .endDesk #myCards .inHand{height:215px;opacity:1}
 .endDesk #myCards .inHand:disabled{cursor:default}
 .endDesk #myCards .matchFace{font-size:45px}
-.endDesk #myCards .matchFace.ten b{letter-spacing:-.12em}
 .duelNote~.actions .cta:not(:only-child){min-width:0;padding:0 22px;font-size:26px;flex:1}
 .duelNote~.hintStrip .palPic{flex:none}
 .endDebug{display:flex;align-items:center;justify-content:center;gap:15px;padding-top:16px;color:#deefff;font-size:22px}

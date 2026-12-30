@@ -115,6 +115,6 @@
 .abRight footer .cta:disabled{opacity:.75}
 .abPaper:focus-visible{outline:2px solid #fff}
 
-.abSprite{background-image:url({{asset:agent/album-sprites.png}})}
-.abPicture{background-image:url({{asset:agent/album-photos.png}})}
-.abPicture.abFriends{background-image:url({{asset:agent/album-friends.png}})}
+.abSprite{background-image:url({{asset:agent/album-sprites.webp}})}
+.abPicture{background-image:url({{asset:agent/album-photos.webp}})}
+.abPicture.abFriends{background-image:url({{asset:agent/album-friends.webp}})}

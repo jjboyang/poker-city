@@ -72,9 +72,7 @@ function tableZone(k,count){
  return {place,cx,cy:home?512:269,w,h,step,cw,ch}
 }
 
-function textMini(c){
- return c.value>=52?'<span class="tiny isJ '+(red(c)?'heart':'')+'">'+c.rank+'<br>王</span>':mini(c,true)
-}
+/*FACE_TINY*/
 function updateHUD(){
  const kitReady=p&&!showingKit(), playTools=seated()&&phase!=='enter';
  const control=watch()&&watchingBlue()&&!p.winner?btn('feedback',icon('record',26)+'配合记录','topKey goAuto'):'';

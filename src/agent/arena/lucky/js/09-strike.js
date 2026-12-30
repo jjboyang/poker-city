@@ -91,7 +91,7 @@ const samples = [
   ['托管金锤', '已开自动金锤 ≥60', 'auto', null, false, [1, 3, 3], 0, 1, 100, 5, 60],
 ];
 const hall = new Image();
-hall.src = '{{asset:lucky/hall.jpeg}}';
+hall.src = '{{asset:lucky/hall.webp}}';
 const artReady = hall.decode();
 let battle = null;
 function strikeLab() {

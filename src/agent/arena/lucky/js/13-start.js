@@ -4,14 +4,14 @@ boot = Promise.all([
   $('cloth').decode(),
   (async () => {
     const img = new Image();
-    img.src = '{{asset:lucky/symbols.png}}';
+    img.src = '{{asset:lucky/symbols.webp}}';
     await img.decode();
     return img;
   })(),
   strikeAtlas.decode(),
   (async () => {
     const image = new Image();
-    image.src = '{{asset:lucky/raid.png}}';
+    image.src = '{{asset:lucky/raid.webp}}';
     await image.decode();
     return image;
   })(),

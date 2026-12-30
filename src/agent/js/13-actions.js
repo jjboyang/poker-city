@@ -1,4 +1,6 @@
 function handle(id){
+ if(recognitionAction(id))return;
+ if(id==='skipTeamExam')return skipTeamExam();
  if(screen==='lobby'&&id!=='greetH')hideTalk();
  if(dialog==='offline'){
   if(id==='close')return leaveAway();
@@ -81,7 +83,7 @@ function handle(id){
  if(id==='odds')return traitDetails();
  if(albumAction(id))return;
  if(id==='guide')return playTips();
- if(id==='reset')return show('reset','重新试玩？','<p>仅重置 PLAN '+mode+'，小蓝将回到 Lv.27。<br>另一套方案的进度不受影响。</p>',act(btn('close','取消','cta blue'),btn('restart','重新开始')));
+ if(id==='reset')return show('reset','重新试玩？','<p>将重置 PLAN '+mode+' 的试玩进度，请选择起点。<br>另一套方案的进度不受影响。</p>',act(btn('close','取消','cta blue'),btn('rookieStart','Lv.10 见习'),btn('restart','Lv.27 进阶')));
  if(id==='restart'){freshPlan();allocation=null;hallFrom="home";exam=null;go('lobby');return}
  if(id==='talk'&&allocation)return toast('搭档，你想让我多做些什么？');
  if(id==='talk'&&resting)return toast('我先休息一下，见闻还会照常记录哦。');
@@ -122,7 +124,7 @@ $('game').addEventListener('click',e=>{
  handle(el.dataset.act)
 });
 addEventListener('keydown',e=>{
- if(e.key!=='Escape'||settling||raidSession)return;
+ if(e.key!=='Escape'||settling||raidSession||speedFrame)return;
  if(dialog){if(dialog==='battleEnd')handle('lobbyH');else if(dialog!=='result')handle('close')}
  else if(allocation)endTraits(false);else if(screen==='table')handle('leave');else back();
 });

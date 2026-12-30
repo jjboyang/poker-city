@@ -25,3 +25,64 @@
 .hPal .palTalk.still,.palTalk.still *{animation:none}
 .hPal:has(.lvStage) .palTalk{top:251px}
 @media(prefers-reduced-motion:reduce){.hPal .palTalk,.palTalk *,.palHello .hModel i{animation:none}}
+#speedDesk{position:fixed;inset:0;width:100%;height:100%;display:block;border:none;z-index:1100;background:#102c51}
+.xuStage{position:absolute;left:calc(var(--focus) - 189px);width:378px;top:160px;bottom:0;background:var(--xuAtlas) 2.78% 0/322.78% auto no-repeat;filter:drop-shadow(0 4px 7px #1420295e)}
+.xuFace,.examChoice .palPic.xuFace{flex:none;display:block;height:79px;width:79px;border-radius:50%;border:3px solid #ffe2a4;background:var(--xuAtlas) 45.68% 30.9%/534% auto no-repeat,linear-gradient(150deg,#a8e8ff,#448be7);box-shadow:0 4px 8px #0d244c8f}
+.examStrip.recStrip{grid-template-columns:1fr 168px;pointer-events:auto}
+.recExample{display:flex;gap:4px;align-items:center}
+.recExample i{width:37px;height:54px;display:block;position:relative;filter:drop-shadow(0 2px 1px #0c203b80)}
+.recExample i:nth-child(4):before{content:'?';display:grid;place-items:center;position:absolute;inset:0;background:#163255;color:#ffdf88;font:bold 27px Arial;border:2px dashed #ffdc79;border-radius:5px;animation:recCover 3.1s ease-in-out infinite}
+@keyframes recCover{0%,28%,93%,100%{opacity:1}43%,81%{opacity:0}}
+.recStrip .recHelp{height:55px;border-left:1px solid #9bc2e977;display:flex;align-items:center;justify-content:center;gap:7px;font-size:21px;font-weight:650}
+.recHelp .hallGlyph{width:34px;height:34px}.recHelp b{font:700 25px Arial}
+.recDemo{display:flex;gap:28px;padding:15px;align-items:center;justify-content:center;background:#122f56a6;border-radius:18px;margin-bottom:16px}
+.recDemo .recExample i{width:58px;height:84px}
+.cityBox.recGuide{width:814px}
+.recGuide .helpLines>div{padding:12px 14px}.recGuide .helpLines p{font-size:20px}
+.recTotal{font-size:23px;color:#ffedc6;margin:-6px 0 15px}
+.recTotal strong{font:900 62px Arial;color:#ffdb72;text-shadow:0 4px 0 #99522a,0 6px 8px #102047aa}
+.recStats,.recWords{display:flex;align-items:center;background:#0d26496e;border:1px solid #9bc3ff6b;border-radius:17px;padding:18px 0}
+.recStats>div{flex:1;color:#d1e9ff;font-size:21px}.recStats>div+div{border-left:1px solid #abcff970}
+.recStats b{display:block;color:white;font-size:28px;margin-top:5px}
+.recWords{gap:20px;text-align:left;padding:15px 26px;margin-top:17px;background:linear-gradient(120deg,#436496,#294571)}
+.recWords strong{font-size:20px}.recWords p{margin-top:3px}
+.cityBox.examPicker{padding-top:22px;padding-bottom:24px}
+.examPicker .examChoices{gap:11px}.examPicker .examChoice{padding:11px 21px}
+.examPicker .examChoice .palPic{width:80px;height:80px}
+.examPicker .examChoiceText{gap:2px}.examPicker .examChoiceText strong{font-size:25px}
+.examPicker .examChoiceText small,.examPicker .examChoiceText span{font-size:19px}
+.examPicker .endDebug{padding:8px 20px}.examPicker h2{margin-bottom:14px}
+@media(prefers-reduced-motion:reduce){.recExample i:nth-child(4):before{display:none}}
+.cityBox.reset .actions{gap:13px}
+.cityBox.reset .actions .cta{min-width:0;padding:0 10px;font-size:23px;white-space:nowrap}
+.cityBox.reset .actions .blue{flex:.7}
+.recDemo .recExample i:nth-child(4):before{font-size:35px}
+
+
+.endDesk #matchControls{top:411px;height:69px;gap:21px}
+.endDesk #matchControls .cta[data-act]{min-width:160px;font-size:28px;height:62px;display:flex;align-items:center;justify-content:center}
+.endDesk #matchControls .cta[data-act=hint]{gap:7px;padding:0 18px 0 9px}
+.endDesk #matchControls .cta[data-act=play]{min-width:176px}
+.endDesk #matchControls .cta[data-act=play]:disabled{color:#e9f0fc;background:linear-gradient(#9badc6,#677d9e);border-color:#c2d5ee;box-shadow:inset 0 2px 3px #fff6,0 4px #364566}
+.duelBot{width:52px;height:52px;border-radius:50%;background:var(--blue) center 5% / 232% auto no-repeat;filter:drop-shadow(0 2px 2px #154678b0)}
+.endDesk #matchControls .bluePass{outline:3px solid #5bf6ff;outline-offset:3px}
+.endDesk #myCards.planned .inHand[aria-pressed=true]{box-shadow:0 -1px 0 3px #3af4ff,0 0 18px #04dfff}
+.endDesk #myCards.planned .inHand[aria-pressed=true]:after{background:linear-gradient(#b1feff44,transparent 65%,#0adfff85);border-color:#11e8ff}
+.endDesk #endMsg.duelTalk{left:calc(50% + var(--anchor));top:350px;line-height:45px;height:49px;background:linear-gradient(white,#dbf2ff);border:2px solid #b5eeff;box-shadow:0 4px 9px #11366875;padding:0 20px;font-weight:700;font-size:23px;color:#164b85;border-radius:18px;text-shadow:none;pointer-events:none}
+.endDesk #endMsg.duelTalk:after{content:"";position:absolute;top:99%;left:calc(50% - 10px);width:20px;height:12px;background:#dcf5ff;clip-path:polygon(0 0,100% 0,50% 100%)}
+.endDesk #endMsg.duelTalk.warn{color:#ac361e}
+.endDesk .endFirst{top:231px}
+.endDesk .endFirst strong{font-size:31px}
+.endDesk .endFirst span{font-size:24px}
+.endDesk #duelFoot{position:absolute;bottom:7px;left:50%;transform:translateX(-50%);white-space:nowrap;margin:0;color:#d1fbff;font-size:21px;line-height:31px;font-weight:600;text-shadow:0 2px 4px #0a234e;pointer-events:none}
+.endDesk #duelFoot:empty,.endDesk:not(:has(#blueClock)) #duelFoot{display:none}
+.endDesk #myCards{bottom:46px;--cw:138px}
+.endDesk #myCards .inHand{height:193px}
+.endDesk #myCards .inHand[aria-pressed=true]{transform:translateY(-23px)}
+.endDesk #blueClock.urgent{background:radial-gradient(circle closest-side,#b63329 76%,transparent 79%),conic-gradient(#ffcf65 var(--arc),#71394a var(--arc));box-shadow:0 0 0 3px #822d2b,0 0 16px #ffac71}
+@media(prefers-reduced-motion:no-preference){
+ .endDesk #blueClock.urgent{animation:duelTick .5s ease-out infinite alternate}
+ .endDesk #endMsg.duelTalk{animation:duelTalkIn .16s ease-out}
+ @keyframes duelTick{to{scale:1.08}}
+ @keyframes duelTalkIn{from{opacity:.3;translate:0 6px}}
+}

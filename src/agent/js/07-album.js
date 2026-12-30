@@ -326,8 +326,8 @@ function describeReward(i){
  const region=(success?$('modal'):$('panel')).querySelector('.awardCaption');
  if(!region)return;
  clearTimeout(rewardHintTimer);
- const text=(success?['等级上限已提升至 Lv.'+limit(),'特质点 · 当前可分配 '+points()+' 点','钻石 · 已到账 '+promotionReward.gems+' 颗']:['等级上限<br>Lv.'+(limit()+10),'特质点<br>+'+promotionReward.traits,'钻石<br>+'+promotionReward.gems])[i];
+ const text=(success?['等级上限已提升至 Lv.'+limit(),'特质点 · 当前可分配 '+points()+' 点','钻石 · 已到账 '+promotionReward.gems+' 颗']:['等级上限<br>Lv.'+(speedPreview?20:limit()+10),'特质点<br>+'+promotionReward.traits,'钻石<br>+'+promotionReward.gems])[i];
  region.innerHTML=text;
- rewardHintTimer=setTimeout(()=>{region.textContent=success?'已获得':'晋升奖励'},2800)
+ rewardHintTimer=setTimeout(()=>{region.textContent=success?'已获得':speedPreview?'奖励预览':'晋升奖励'},2800)
 }
 function badge(n){return `<span class="careerTag"><i class="shield r${n}"></i>${ranks[n]}</span>`}

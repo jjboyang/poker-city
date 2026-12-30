@@ -25,7 +25,7 @@ function debugB(choices){
 }
 function actionB(id){
  if(dialog==='trialPanel'){
-   if(id==='resetB'){show('reset','重置 PLAN B？','<p>小蓝将回到 Lv.27，本方案的进度和收益会清空。<br>PLAN A 的进度不受影响。</p>',act(btn('debug','取消','cta blue'),btn('resetNowB','确认重置')));return true}
+   if(id==='resetB'){show('reset','重置 PLAN B？','<p>请选择起点，本方案的进度和收益会清空。<br>PLAN A 的进度不受影响。</p>',act(btn('debug','取消','cta blue'),btn('rookieStart','Lv.10 见习'),btn('resetNowB','Lv.27 进阶')));return true}
    if(id.startsWith('view_')){
      scenario=id.slice(5);
      batch=Math.min(toCap(),scenario==='battle'?toNext():scenario==='task'?10:20);
